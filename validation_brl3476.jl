@@ -68,7 +68,10 @@ function cas(nom, which, t5)
     @printf("   pas deduit du S_g publie : %.2f pouces  (le rapport traite le 1:7\" du M16A2/M249)\n",
             twist / 0.0254)
     @printf("   k_x^-2 = %.3f   k_y^-2 = %.3f\n", m * D^2 / Ix, m * D^2 / Iy)
-    println("\n   Mach     S_g pub   S_g nous   ecart      S_d pub   S_d nous   ecart")
+    # Le verdict ok/ECART porte sur S_g seul (tolerance 6 %), et la premiere ligne est a
+    # 0 % par construction : le pas en est deduit. S_d n'est que montre -- pres de son
+    # zero transsonique (M855, Mach 1,07) un ecart relatif ne veut rien dire.
+    println("\n   Mach     S_g pub   S_g nous   ecart  (S_g)       S_d pub   S_d nous   ecart")
     esg = Float64[]
     for i in axes(t5, 1)
         ma, sgr, sdr = t5[i, 1], t5[i, 2], t5[i, 3]
@@ -79,11 +82,13 @@ function cas(nom, which, t5)
                                     aero.CMpa(ma), aero.CMq_CMad(ma),
                                     m * D^2 / Ix, m * D^2 / Iy)
         push!(esg, ecart(sg, sgr))
-        @printf("   %5.3f   %7.2f   %8.2f  %+6.1f%%   %8.2f   %8.2f  %+7.1f%%  %s\n",
-                ma, sgr, sg, ecart(sg, sgr), sdr, sd, ecart(sd, sdr), marque(ecart(sg, sgr), 6))
+        @printf("   %5.3f   %7.2f   %8.2f  %+6.1f%%  %-11s %8.2f   %8.2f  %+7.1f%%\n",
+                ma, sgr, sg, ecart(sg, sgr), i == 1 ? "(pas deduit)" : marque(ecart(sg, sgr), 6),
+                sdr, sd, ecart(sd, sdr))
     end
-    @printf("\n   S_g : ecart median %+.1f %%, maximum %.1f %%\n",
-            sort(esg)[cld(length(esg), 2)], maximum(abs.(esg)))
+    e = esg[2:end]                       # sans la ligne qui a fixe le pas
+    @printf("\n   S_g, hors ligne de calage : ecart median %+.1f %%, maximum %.1f %%\n",
+            sort(e)[cld(length(e), 2)], maximum(abs.(e)))
     return esg
 end
 

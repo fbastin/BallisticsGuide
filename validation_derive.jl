@@ -136,16 +136,18 @@ println("""
 
   2. Le cylindre plein ajoutait 15 cm de derive parasite a 1000 yd (46,6 au lieu
      de 31,9), ce qui compte a cette distance. L'estimateur geometrique tombe a
-     1,5 %, soit 0,5 cm -- sous le bruit de tout le reste.
+     0,8 %, soit 0,3 cm -- sous le bruit de tout le reste.
 
-  3. Controle croise a trois voies. La formule empirique de Litz, celle que sert
-     pas-de-rayure.php, donne 29,4 cm ; l'integration de l'angle de repos ci-dessus
-     31,9 cm ; et le solveur 6-DOF complet, une fois sa perturbation initiale
-     ramenee a peu de chose, 30 a 34 cm. Trois chemins sans rien de commun --
-     correlation ajustee sur des tirs, integration depuis les coefficients de
-     tunnel, integration rigide a six degres de liberte -- se rejoignent a 10 %.
+  3. Controle croise : la formule empirique de Litz, celle que sert
+     pas-de-rayure.php, donne 29,5 cm ; l'integration de l'angle de repos
+     ci-dessus 31,9 cm. Le solveur 6-DOF complet, sans perturbation initiale,
+     donne 23,5 cm, et les 9,3 po (23,6 cm) publies par McCoy pour ce cas : il
+     ne rejoint plus les deux autres depuis la correction de sa portance du
+     2026-12-09 (il donnait 30 a 34 cm avant). L'ecart oppose l'equilibre
+     LINEAIRE du lacet de repos, que supposent Litz et l'integration ci-dessus,
+     au mouvement de lacet complet ; voir validation_derive_91.jl, constat 3.
 
-     (Au lacet initial publie de 25 rad/s le 6-DOF donne 52,8 cm : l'ecart est le
+     (Au lacet initial publie de 25 rad/s le 6-DOF donne 42,8 cm : l'ecart est le
      saut aerodynamique de la perturbation de bouche, un effet physique reel, et
      non un desaccord entre les methodes.)
 """)

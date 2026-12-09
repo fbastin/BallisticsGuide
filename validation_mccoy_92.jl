@@ -12,7 +12,8 @@
 # vent au lieu de C_N_alpha le long de la normale au corps) sur la theorie
 # lineaire : l'exposant de croissance du bras lent avec les constantes du
 # paragraphe 10.11. Elle a ramene les quatre portees de -0,3/-2,0/-0,5/-2,5 %
-# a moins de 0,2 %.
+# a moins de 0,2 % ; le passage des moments de tan(alpha) a sin(alpha), le
+# meme jour, les laisse a moins de 0,3 % (Ch7/70 : -0,1 -> -0,3 %).
 #
 # Sorties publiees (p. 201, table 9.4, figure 9.11) :
 #   charge 1, 45 deg : portee 3760 m,  duree > 28,5 s,  sommet ~1000 m
@@ -58,7 +59,10 @@ function trajectoires()
         tj = solve_6dof(mccoy_105mm_m1_shot(twist_cal = 18, charge = ch, qe_deg = qe))
         e = tj[end]
         h = maximum(p.y for p in tj)
-        y1 = rad2deg(maximum(p.alpha_t for p in tj[1:min(400, end)]))
+        # Premier maximum sur un vol a part, releve toutes les 0,2 ms et arrete a 4 s : le
+        # releve du vol entier (10 ms) le rabotait, 2,94 au lieu de 3,00 deg sur le Ch7/45.
+        y1 = rad2deg(maximum(p.alpha_t for p in solve_6dof(mccoy_105mm_m1_shot(
+                 twist_cal = 18, charge = ch, qe_deg = qe, record_every = 2, max_time_s = 4.0))))
         @printf("   Ch%d %2d deg   %6.0f m (%+5.1f%%)  %5.1f s (%+5.1f%%)  %5.0f m (%+5.1f%%)  %.2f deg\n",
                 ch, qe, e.x, ec(e.x, xr), e.t, ec(e.t, tr_), h, ec(h, hr), y1)
     end
@@ -98,7 +102,7 @@ function sommet()
                 ch, qe, a, 3.2 * sind(a)^2 / 0.124 * 100, ec(tj[end].x, xr))
     end
     println("""
-   A 70 degres la montee sommitale porte le lacet a 17-25 degres, ou la
+   A 70 degres la montee sommitale porte le lacet a 18-26 degres, ou la
    trainee de lacet vaut deux a cinq fois C_D0 ; McCoy choisit ce site comme
    cas le plus defavorable, quelques degres sous l'angle de basculement.
    Jusqu'au 2026-12-09 les portees y tombaient a -2,0 et -2,5 %, et ce lacet
@@ -106,7 +110,7 @@ function sommet()
    en C_N_alpha le long de la normale au corps a cote d'une trainee le long de
    la vitesse, ajoutait une trainee induite parasite C_N_alpha.alpha.sin(alpha),
    pres de trois fois C_D0 a 25 degres. Portance en axes vent, meme lacet
-   sommital : les quatre portees tiennent a 0,2 %.
+   sommital : les quatre portees tiennent a 0,3 %.
    L'effet Eotvos, absent du solveur, ne vaut que ~13 m sur 7300.""")
 end
 

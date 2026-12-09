@@ -129,7 +129,13 @@ sg_miller(b::Balle, twist_m) = miller_stability(
     bullet_length_in = b.L / 0.0254, twist_in = twist_m / 0.0254,
     muzzle_vel_fps = b.v0 / 0.3048)
 
-litz_m(t, sg) = 0.0254 * spin_drift_inches(t, sg, 1)
+# La formule de Litz telle qu'il l'a publiee, ecrite ICI. `spin_drift_inches` ne la sert
+# plus depuis le 2026-10-02 : la bibliotheque y a adopte le candidat de la section 5, et
+# ce banc, qui appelait la fonction, comparait depuis le candidat a lui-meme (rapport
+# Litz/physique constant, colonnes « Litz » et « candidat » identiques ; constate le
+# 2026-12-09). Le banc juge la correlation publiee ; la section 5 juge ce que sert le site.
+litz_m(t, sg) = 0.0254 * 1.25 * (sg + 1.2) * t^1.83
+site_m(t, sg) = 0.0254 * spin_drift_inches(t, sg, 1)
 
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -259,11 +265,13 @@ function principal()
     # et la dependance en Sg que la theorie impose sur l'axe du pas. C'est un
     # changement d'une ligne : ni modele de plus, ni coefficient a mesurer.
     #
-    # ⚠️ Ce n'est PAS applique au site. La formule de Litz est ajustee sur des
-    # tirs reels, la ligne ci-dessous sur une theorie du premier ordre : le
-    # candidat corrige une forme, il n'apporte pas d'etalonnage neuf.
+    # Applique depuis le 2026-10-02 : c'est la forme que sert `spin_drift_inches`, donc le
+    # site. Elle corrige une forme, elle n'apporte pas d'etalonnage neuf : la formule de Litz
+    # est ajustee sur des tirs reels, ce candidat sur une theorie du premier ordre.
     litz_corrige(t, sg) = 0.0254 * 1.25 * (1.75 + 1.2) * sqrt(sg / 1.75) * t^1.83
-    println("\n5. CE QU'UNE FORME EN sqrt(Sg) RATTRAPERAIT (candidat, non applique)")
+    abs(litz_corrige(1.9, 3.0) - site_m(1.9, 3.0)) < 1e-12 ||
+        error("spin_drift_inches ne sert plus le candidat : la section 5 est a revoir")
+    println("\n5. LA FORME EN sqrt(Sg) (candidat de ce banc, servie par le site depuis le 2026-10-02)")
     println("   .308 168 gr a 1000 yd, balayage du pas\n")
     println("    pas      Sg      physique    Litz  ecart     candidat  ecart")
     println("   ------  ------   ---------  ------ -------   --------- -------")
@@ -304,8 +312,10 @@ println("""
      devient un biais CONSTANT de -7,5 % sur tout le balayage. Un biais constant
      n'est pas une erreur de forme, c'est un ecart d'etalonnage entre une
      correlation ajustee sur des tirs reels et une theorie du premier ordre --
-     et 7,5 % tombe dans la dispersion de 10 % deja constatee entre les trois
-     methodes (validation_derive.jl).
+     et l'etalonnage absolu de la theorie lineaire n'est pas meilleur : sur le
+     cas 9.1, le 6-DOF complet donne 23,5 cm et McCoy publie 23,6 cm, 26 %
+     SOUS l'integration lineaire (31,9 cm) ; Litz, 29,4 cm, tombe entre les
+     deux (validation_derive.jl, constat 3 de validation_derive_91.jl).
 
   4. L'EXPOSANT 1,83 EST TROP BAS POUR LE DOMAINE COURANT.  L'integration rend
      2,00 jusque vers 1000 yd, et ne descend a 1,90 qu'au-dela. Rapporte a un
@@ -353,7 +363,8 @@ println("""
   - Il ne compare pas a des TIRS. Les deux membres sont des modeles ; ce qui est
     etabli est un desaccord de forme entre eux, pas laquelle des deux formes
     colle au reel. La theorie de l'angle de repos est du premier ordre en
-    incidence, et son etalonnage absolu vaut les ~10 % du controle a trois voies.
+    incidence, et son etalonnage absolu est en defaut de ~25 % sur le cas 9.1
+    (6-DOF complet et McCoy a 23,5 cm, theorie lineaire a 31,9 cm).
   - Le resultat de la section 1 est structurel et ne depend d'aucun etalonnage :
     il tiendrait meme si les deux methodes etaient decalees de 30 %. C'est
     pourquoi les ecarts sont donnes RECALES sur la zone d'ajustement de Litz.

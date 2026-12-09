@@ -23,20 +23,22 @@
 # RÉVISION DU 2026-12-09 — l'écart venait du solveur. Sa portance était C_Nα·α le long de la normale au CORPS, à côté
 # d'une traînée le long de la vitesse : la composante normale de la traînée comptait deux fois (pente C_Lα + C_D0,
 # traînée induite parasite). Portance en axes vent, comme chez McCoy : le 6-DOF sans perturbation donne 9,28 po,
-# pour 9,3 publiés. Le constat 3 ne tient donc plus comme explication : ses 12,6 po d'« équilibre » sont ceux d'un
+# pour 9,3 publiés ; 9,24 po depuis le passage, le même jour, des moments en sin α (ils étaient en tan α). Le constat 3 ne tient donc plus comme explication : ses 12,6 po d'« équilibre » sont ceux d'un
 # lacet de repos linéaire, alors que, même sans perturbation, le bras lent du 6-DOF croît (il n'est pas amorti aux
 # petits lacets, §10.11) et atteint ~5° à 1 000 yd. Les constats 1 et 2 restent ; leurs chiffres sont ceux qu'imprime
 # le script (ceux du commit 5468d1f datent d'avant la correction).
 #
 # Le constat 1 tourne sur une COPIE du module dont l'état initial porte la perturbation sur q et r selon un angle φ
-# (q = 25 cos φ, r = 25 sin φ) ; rien n'est modifié dans src/.
+# (q = 25 cos φ, r = 25 sin φ) ; rien n'est modifié dans src/. Depuis le 2026-12-09 le 6-DOF se zérote sur sa propre
+# trajectoire, saut compris : chaque tir perturbé est donc tiré à l'angle de départ du tir non perturbé, sans quoi le
+# zérotage effacerait la partie verticale de l'écart qu'on mesure.
 
 using Printf
 const PHI = Ref(0.0)
 let src = read(joinpath(@__DIR__, "src", "CompetitionBallistics.jl"), String),
-    old = "p0, sp.initial_pitch_rate, 0.0)"
+    old = "p0, q0, 0.0)"
     count(old, src) == 1 || error("état initial du 6-DOF introuvable : ce script est à revoir")
-    include_string(Main, replace(src, old => "p0, sp.initial_pitch_rate*cos(Main.PHI[]), sp.initial_pitch_rate*sin(Main.PHI[]))"),
+    include_string(Main, replace(src, old => "p0, q0*cos(Main.PHI[]), q0*sin(Main.PHI[]))"),
                    "CompetitionBallistics (copie, perturbation orientable)")
 end
 import .CompetitionBallistics.SixDOF: mccoy_308_168_shot, solve_6dof, initial_spin_rate,
@@ -47,8 +49,11 @@ const PO = 0.0254
 
 function constat1()
     println("1. Écart au tir non perturbé à 1 000 yd, selon l'orientation φ des 25 rad/s (φ = 0 : nez vers la gauche)")
-    fin(rate) = solve_6dof(mccoy_308_168_shot(initial_pitch_rate = rate, record_every = 50))[end]
-    e0 = fin(0.0)
+    tir0 = solve_6dof(mccoy_308_168_shot(initial_pitch_rate = 0.0, record_every = 50))
+    angle = rad2deg(atan(tir0[1].v, tir0[1].u))
+    fin(rate) = solve_6dof(mccoy_308_168_shot(initial_pitch_rate = rate, record_every = 50,
+                                             launch_angle_deg = angle))[end]
+    e0 = tir0[end]
     @printf("   sans perturbation : dérive %.2f po\n", e0.z / PO)
     dy, dz = Float64[], Float64[]
     for deg in (0, 90, 180, 270)

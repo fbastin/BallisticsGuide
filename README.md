@@ -105,7 +105,8 @@ built to catch *different* failure modes:
 
 1. **Parity (Julia ↔ JavaScript)** — the two ports are separate hand-written
    implementations of the same manual. They are run on the same grid of inputs
-   (86 cases over 21 functions, plus 45 reference data values) and compared at
+   (121 cases over 29 functions, plus 45 reference data values, as of 2026-12-09;
+   the script prints the current count) and compared at
    1e-9 relative tolerance. Catches port drift. `--selftest` perturbs one
    ballistic coefficient by 1 % and verifies the guard bites.
 2. **Frozen third-party reference (JavaScript ↔ `py-ballisticcalc`)** — parity
@@ -138,13 +139,19 @@ python3 scripts/check_js_parity.py            # add --selftest to verify the gua
 python3 scripts/check_ballistics_reference.py --selftest   # guard self-check
 python3 scripts/check_ballistics_reference.py              # 14 cases, 162 points
 
-# 3. (optional, deliberate) regenerate the frozen reference — it is provenance-stamped
+# 3. the 6-DOF against McCoy's published cases (9.1, 9.2) and §10.11's linear theory,
+#    with written tolerances; exits 1 on any departure (about ten seconds)
+julia scripts/check_6dof_validation.jl --verbose
+julia scripts/check_6dof_validation.jl --selftest   # guard self-check
+
+# 4. (optional, deliberate) regenerate the frozen reference — it is provenance-stamped
 #    (library version, engine, date) and must not be refreshed casually:
 python3 scripts/gen_ballistics_reference.py   # requires py-ballisticcalc
 ```
 
-All three print `OK` on a healthy checkout, and GitHub Actions runs them on
-every push and pull request. If a divergence appears, the rule is:
+Checks 1–3 pass on a healthy checkout, and GitHub Actions runs them on
+every push and pull request. The `validation_*.jl` scripts at the root print the
+longer comparisons behind check 3; they explain, they do not gate. If a divergence appears, the rule is:
 **arbitrate against the published tables (McCoy, Litz) or measured data — never
 align one implementation to the other.** The frozen reference is a second opinion,
 not an oracle; two implementations can share the same error (ours did, for months).
