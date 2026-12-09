@@ -2389,6 +2389,11 @@ function mccoy_308_168_aero()
         Clp      = Ma -> DragModels.interp_table(MCCOY_308_168_CLP, Ma),
         CMq_CMad = Ma -> DragModels.interp_table(MCCOY_308_168_CMQ, Ma),
         CMpa     = mccoy_308_168_cmpa,
+        # Appendix A gives no Magnus FORCE for this bullet (Appendix B does, for the
+        # 105 mm). Until 2026-12-09 the set inherited the struct's placeholder 0.1:
+        # 0.004 mrad on the 1000-yard zero, 0.01 in of drift, but an invented number
+        # in a set marked `:measured`.
+        CNpa     = 0.0,
         provenance = :measured,
     )
 end
@@ -2933,15 +2938,24 @@ at 1000 yards, with the measured moments of inertia of Table 9.2 and a muzzle ya
 LEFT of the line of fire, as the book states (p. 196): `initial_pitch_rate` > 0.
 Any keyword overrides a default.
 
-Published results to check a run against: muzzle gyroscopic stability factor
-**1.70**; pitch-yaw amplitude of about **1.75°** over 180–200 yards (Figure 9.3)
-and about **2.2°** over 580–600 yards (Figure 9.4); and, over the whole 1000
-yards, an amplitude that never exceeds 5 degrees. The published drift (9.3 in at
-1000 yards, Figure 9.8) excludes the aerodynamic jump (validation_derive_91.jl); the
-run without tip-off gives 9.24 in since the corrections of 2026-12-09 (12.12 in
-before them). McCoy's launch elevation for the 1000-yard zero is 14.68 mrad; the
-6-DOF, zeroed on its own trajectory since the same day, finds 14.68 mrad too
-(14.48 without the tip-off).
+Published results to check a run against (pp. 196–198): muzzle gyroscopic stability
+factor **1.70**, **5.8** at 1000 yards; pitch-yaw amplitude of about **1.75°** over
+180–200 yards (Figure 9.3), about **2.2°** over 580–600 yards (Figure 9.4) and
+**5.0°** over 870–900 yards (Figure 9.5), the coning then "levelled off" at about 5°
+out to 1000 yards; a slow-mode coning that takes about **47, 62 and 77 feet** per
+revolution at 200, 600 and 900 yards. The published drift (9.3 in at 1000 yards,
+Figure 9.8) excludes the aerodynamic jump (validation_derive_91.jl); the run without
+tip-off gives 9.25 in since the corrections of 2026-12-09 (12.12 in before them).
+McCoy's launch elevation for the 1000-yard zero is 14.68 mrad; the 6-DOF, zeroed on
+its own trajectory since the same day, finds 14.68 mrad too (14.48 without the
+tip-off).
+
+Past 950 yards the run shows what the book does not: on a 5.2° slow arm the fast
+arm sees the steep α² slope of the Magnus moment (an effective C_Mpα near +2.3
+instead of the tabulated +0.06), and subsonic pitch damping, (C_Mq + C_Mα̇) = +1.2,
+no longer holds it. It grows from 0.03° at 955 yards to 0.29° at 1000, which is why
+the largest yaw over the flight is 5.47°, and to 3.7° at 1100 yards: the bullet goes
+dynamically unstable just beyond McCoy's target.
 """
 function mccoy_308_168_shot(; kwargs...)
     lb_in2 = 0.45359237 * 6.4516e-4        # 1 lb·in² -> kg·m²
@@ -3035,11 +3049,14 @@ actually attained; the drop column reaches its round-off floor near 1e-6 m.
     | | published | here |
     |---|---:|---:|
     | muzzle Sg | 1.70 | **1.701** |
+    | Sg at 1000 yd | 5.8 | **5.78** |
     | first maximum yaw | 2.0° | **1.97°** |
     | 180–200 yd (Fig. 9.3) | ~1.75° | **1.70°** |
     | 580–600 yd (Fig. 9.4) | ~2.2° | **2.32°** |
-    | over 1000 yd | never > 5° | **5.47°** |
-    | drift at 1000 yd, no tip-off | 9.3 in (Fig. 9.8) | **9.24 in** |
+    | 870–900 yd (Fig. 9.5) | 5.0° | **5.06°** |
+    | slow arm, 900–1000 yd | "about 5°" | **5.1–5.2°** |
+    | slow-mode revolution, 200 / 600 / 900 yd | ~47 / 62 / 77 ft | **47.1 / 62.8 / 76.9 ft** |
+    | drift at 1000 yd, no tip-off | 9.3 in (Fig. 9.8) | **9.25 in** |
     | launch elevation, 1000 yd zero | 14.68 mrad | **14.68 mrad** |
 
     Getting here took **four** corrections. The first three were found together,
@@ -3073,6 +3090,9 @@ actually attained; the drop column reaches its round-off floor near 1e-6 m.
     6. (2026-12-09) `zero_range_yd` was met by a point-mass model, and the 6-DOF
        missed its own zero by −0.20 m at 1000 yd (the tip-off's vertical jump). It
        is now met by the 6-DOF itself, and lands on McCoy's 14.68 mrad.
+    7. (2026-12-09) the set inherited the struct's placeholder Magnus force,
+       C_Npα = 0.1, where Appendix A gives none; it is now zero. 0.004 mrad on the
+       zero, 0.01 in of drift: a provenance fix, not a physical one.
 
     Cross-checks that now agree: the growth rate in the linear regime matches
     McCoy's λ_S (to 0.3 %, since correction 4), and the amplitude settles inside

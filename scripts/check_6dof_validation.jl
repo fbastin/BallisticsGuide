@@ -13,16 +13,26 @@
 # CE QUI EST TENU (McCoy, Modern Exterior Ballistics, 2e éd.) :
 #   - la théorie linéaire du §10.11 : exposant de croissance du bras lent entre 100 et 300 m,
 #     mesuré sur le 6-DOF contre celui que donne λ_S le long du même parcours ;
-#   - le cas 9.1 (.308, 168 gr) : S_g à la bouche, quatre amplitudes de lacet, dérive à
-#     1 000 yd sans perturbation, élévation du zéro à 1 000 yd ;
+#   - le cas 9.1 (.308, 168 gr) : S_g à la bouche et à 1 000 yd, quatre amplitudes de lacet
+#     (figures 9.2 à 9.5), le bras lent « stabilisé à environ 5° » de 900 à 1 000 yd, la
+#     distance par tour du cône lent à 200, 600 et 900 yd, dérive à 1 000 yd sans
+#     perturbation, élévation du zéro à 1 000 yd ;
 #   - le cas 9.2 (105 mm HE M1, pas 1/18) : portée, durée de vol et sommet des quatre
 #     trajectoires de la p. 201, S_g des deux pas, oscillation à l'apogée (figure 9.11).
 #
 # LES TOLÉRANCES sont celles de la lecture des sources, pas celles de nos résultats : les
 # chiffres du livre sont arrondis (S_g 1,70 ; portées à 10 m ou 100 m), et les amplitudes de
-# lacet se lisent sur des figures. Une seule est élargie EN CONNAISSANCE DE CAUSE : le livre dit
-# que le lacet ne dépasse « jamais » 5° sur 1 000 yd, le solveur atteint 5,47° (noté le
-# 2026-12-09, non expliqué) ; la borne est 5,5°, pour qu'une aggravation se voie.
+# lacet se lisent sur des figures.
+#
+# LE LACET MAXIMAL SUR 1 000 YD N'EST PLUS TENU. Le livre dit qu'il ne dépasse « jamais » 5° ;
+# le solveur atteint 5,47°, et une borne à 5,5° le tenait jusqu'au 2026-12-09, faute
+# d'explication. L'explication : le bras LENT plafonne bien vers 5,1-5,2°, où la théorie
+# quasi linéaire place son équilibre (λ_S = 0) ; c'est le bras RAPIDE qui s'éveille après
+# 950 yd. Sur un cône de 5,2°, il voit la pente en α² du moment de Magnus (C_Mpα effectif
+# voisin de +2,3 au lieu des +0,06 tabulés), et l'amortissement subsonique, C_Mq + C_Mα̇ =
+# +1,2, ne le retient plus : 0,03° à 955 yd, 0,29° à 1 000, 3,7° à 1 100. Le « jamais » de
+# McCoy résume ses figures 9.2 à 9.5, qui s'arrêtent à 900 yd. On tient donc ce qu'il écrit :
+# 5,0° sur 870-900 yd, et le bras lent, moyenne des extrêmes, « about 5 » jusqu'à 1 000.
 #
 # Julia seul, bibliothèque standard : une dizaine de secondes, le double pour l'autotest.
 
@@ -30,7 +40,7 @@ include(joinpath(@__DIR__, "..", "src", "CompetitionBallistics.jl"))
 using Printf
 import .CompetitionBallistics.SixDOF: AeroCoefficients6DOF, mccoy_308_168_shot, mccoy_308_168_aero,
        mccoy_105mm_m1_shot, mccoy_105mm_m1_aero, solve_6dof, initial_spin_rate,
-       gyroscopic_stability_6dof, MCCOY_308_168_CMA0, MCCOY_105_CMA0
+       gyroscopic_stability_6dof, MCCOY_308_168_CMA0, MCCOY_105_CMA0, _body_axes
 import .CompetitionBallistics.DragModels: interp_table
 
 const VERBOSE = "--verbose" in ARGS
@@ -43,12 +53,6 @@ function tenir(nom, valeur, publie, tol; unite = "")
     ok = abs(valeur - publie) <= tol
     ok || push!(ECHECS, @sprintf("%s : %.4g%s pour %.4g%s attendu (tolérance ±%.3g)", nom, valeur, unite, publie, unite, tol))
     VERBOSE && @printf("  %-4s %-52s %10.4f   réf. %9.4f ± %.3g\n", ok ? "ok" : "ÉCART", nom, valeur, publie, tol)
-end
-function borne(nom, valeur, max)
-    N[] += 1
-    ok = valeur <= max
-    ok || push!(ECHECS, @sprintf("%s : %.4g dépasse la borne %.4g", nom, valeur, max))
-    VERBOSE && @printf("  %-4s %-52s %10.4f   borne %.4g\n", ok ? "ok" : "ÉCART", nom, valeur, max)
 end
 ecart_pct(x, ref) = 100 * (x / ref - 1)
 
@@ -88,11 +92,42 @@ function cas91()
                                    π * d^2 / 4, d, sp.Iy, v0, interp_table(MCCOY_308_168_CMA0, v0 / 340.3))
     tenir("9.1 S_g à la bouche", Sg, 1.70, 0.005)
     tr = solve_6dof(mccoy_308_168_shot(record_every = 5))
-    env(a, b) = rad2deg(maximum(p.alpha_t for p in tr if a <= p.x / 0.9144 <= b))
+    fin = tr[end]
+    tenir("9.1 S_g à 1 000 yd, figure 9.6", gyroscopic_stability_6dof(sp.Ix, fin.p_spin, 1.225, π * d^2 / 4, d,
+          sp.Iy, fin.v_total, interp_table(MCCOY_308_168_CMA0, fin.mach)), 5.8, 0.1)
+    yd(p) = p.x / 0.9144
+    env(a, b) = rad2deg(maximum(p.alpha_t for p in tr if a <= yd(p) <= b))
     tenir("9.1 premier maximum de lacet, 0-30 yd (°)", env(0, 30), 2.0, 0.1)
     tenir("9.1 lacet 180-200 yd, figure 9.3 (°)", env(180, 200), 1.75, 0.15)
     tenir("9.1 lacet 580-600 yd, figure 9.4 (°)", env(580, 600), 2.2, 0.2)
-    borne("9.1 lacet maximal sur 1 000 yd (°), « jamais > 5 »", rad2deg(maximum(p.alpha_t for p in tr)), 5.5)
+    tenir("9.1 lacet 870-900 yd, figure 9.5 (°)", env(870, 900), 5.0, 0.15)
+    # Bras lent : milieu des extrêmes par fenêtre de 25 yd, le bras rapide s'y annulant.
+    lent = [(env(a, a + 25) + rad2deg(minimum(p.alpha_t for p in tr if a <= yd(p) <= a + 25))) / 2
+            for a in 900:25:975]
+    tenir("9.1 bras lent 900-1000 yd, « about 5 degrees » (°)", sum(lent) / length(lent), 5.0, 0.25)
+    # Distance par tour du cône lent : pente de la phase de l'axe autour de sa position moyenne,
+    # repérée dans le plan normal à la vitesse (β à droite, α en haut).
+    function tour_ft(y0)
+        pts = [p for p in tr if abs(yd(p) - y0) <= 40]
+        ab = map(pts) do p
+            b1 = _body_axes(p.q0, p.q1, p.q2, p.q3)[1]
+            vh = (p.u, p.v, p.w) ./ p.v_total
+            ez = (-vh[3], 0.0, vh[1]) ./ hypot(vh[1], vh[3])
+            eu = (ez[2]*vh[3] - ez[3]*vh[2], ez[3]*vh[1] - ez[1]*vh[3], ez[1]*vh[2] - ez[2]*vh[1])
+            (sum(b1 .* eu), sum(b1 .* ez))
+        end
+        ma = sum(first, ab) / length(ab); mb = sum(last, ab) / length(ab)
+        ph = [atan(a - ma, b - mb) for (a, b) in ab]
+        for k in 2:length(ph)
+            ph[k] = ph[k-1] + rem2pi(ph[k] - ph[k-1], RoundNearest)
+        end
+        X = [p.x for p in pts]; xm = sum(X) / length(X); fm = sum(ph) / length(ph)
+        pente = sum((X .- xm) .* (ph .- fm)) / sum((X .- xm) .^ 2)
+        return 2π / abs(pente) / 0.3048
+    end
+    for (y0, pub) in ((200, 47.0), (600, 62.0), (900, 77.0))
+        tenir("9.1 cône lent à $y0 yd, distance par tour (ft)", tour_ft(y0), pub, 2.0)
+    end
     tenir("9.1 élévation du zéro à 1 000 yd (mrad)", 1000 * atan(tr[1].v, tr[1].u), 14.68, 0.02)
     tenir("9.1 hauteur au zéro, 1 000 yd (m)", tr[end].y, 0.0, 0.001)
     sans = solve_6dof(mccoy_308_168_shot(initial_pitch_rate = 0.0, record_every = 50))
