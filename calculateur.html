@@ -47,7 +47,7 @@
           <option value="308_175">308 Win / 175 gr Sierra MK</option>
           <option value="308_185">308 Win / 185 gr Berger Juggernaut</option>
           <option value="65cm_147">6.5 Creedmoor / 147 gr Hornady ELD-M</option>
-          <option value="6mm_105">6mm / 105 gr Berger Hybrid</option>
+          <option value="6mm_105">6mm BR / 105 gr Berger Hybrid</option>
           <option value="7mm_180">7mm / 180 gr Berger Hybrid</option>
           <option value="338_300">338 Lapua / 300 gr Berger Hybrid</option>
         </select>
@@ -118,8 +118,15 @@
           <input type="number" id="humid" value="0" step="5" min="0" max="100">
         </div>
         <div class="field">
+          <label for="presKind">Type de pression</label>
+          <select id="presKind" title="Station : lue sur place, l'altitude n'y ajoute rien. QNH : ramenée au niveau de la mer (bulletins météo), corrigée par l'altitude.">
+            <option value="station">Station (lue sur place)</option>
+            <option value="qnh">QNH (niveau de la mer)</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="altFt">Altitude (ft)</label>
-          <input type="number" id="altFt" value="0" step="100">
+          <input type="number" id="altFt" value="0" step="100" title="Lue seulement pour une pression QNH.">
         </div>
       </div>
 
@@ -131,9 +138,10 @@
           <input type="number" id="windMph" value="10" step="1">
         </div>
         <div class="field">
-          <label for="windAng">Direction (&deg;)</label>
-          <input type="number" id="windAng" value="90" step="15" min="0" max="360">
+          <label for="windAng">Provenance (&deg;)</label>
+          <input type="number" id="windAng" value="90" step="15" min="0" max="360" title="D'où vient le vent, en sens antihoraire depuis midi : 0 = de face, 90 = de gauche (9 h, pousse à droite), 180 = de dos, 270 = de droite (3 h).">
         </div>
+        <p class="field-full card-note">Provenance : 0&deg; = de face, 90&deg; = de gauche (9&nbsp;h, pousse la balle à droite), 180&deg; = de dos, 270&deg; = de droite (3&nbsp;h).</p>
       </div>
 
       <!-- Cible -->
@@ -200,10 +208,10 @@ const EB  = CompetitionBallistics.ExteriorBallistics;
 
 const PRESETS = {
   "65cm_140": { massGr:140, calIn:.264, bc:.311, lenIn:1.34, mv:2700, twistIn:8 },
-  "308_175":  { massGr:175, calIn:.308, bc:.259, lenIn:1.24, mv:2600, twistIn:10 },
+  "308_175":  { massGr:175, calIn:.308, bc:.243, lenIn:1.24, mv:2600, twistIn:10 },
   "308_185":  { massGr:185, calIn:.308, bc:.283, lenIn:1.30, mv:2580, twistIn:10 },
   "65cm_147": { massGr:147, calIn:.264, bc:.351, lenIn:1.42, mv:2650, twistIn:7.5 },
-  "6mm_105":  { massGr:105, calIn:.243, bc:.275, lenIn:1.10, mv:2950, twistIn:7.5 },
+  "6mm_105":  { massGr:105, calIn:.243, bc:.275, lenIn:1.256, mv:2670, twistIn:7.5 },
   "7mm_180":  { massGr:180, calIn:.284, bc:.350, lenIn:1.50, mv:2750, twistIn:8.5 },
   "338_300":  { massGr:300, calIn:.338, bc:.419, lenIn:1.82, mv:2750, twistIn:9.4 },
 };
@@ -246,6 +254,7 @@ function compute() {
     pressureInhg:  val('presInhg'),
     humidityPct:   val('humid'),
     altitudeFt:    val('altFt'),
+    pressureIsSeaLevel: document.getElementById('presKind').value === 'qnh',
     windSpeedMph:  val('windMph'),
     windAngleDeg:  val('windAng'),
     targetRangeYd: val('rangeYd'),
@@ -268,7 +277,7 @@ function compute() {
 
   // Atmosphere
   const T_K = BU.fahrenheitToKelvin(p.tempF);
-  const P_Pa = BU.inhgToPa(p.pressureInhg);
+  const P_Pa = BU.inhgToPa(EB.stationPressureInhg(p));
   const rho = ATM.airDensity({ P: P_Pa, T: T_K, H: p.humidityPct });
   const da = ATM.densityAltitude(rho);
   const mach0 = BU.fpsToMs(p.muzzleVelFps) / ATM.speedOfSound(T_K);

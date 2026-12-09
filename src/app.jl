@@ -41,6 +41,15 @@ app.layout = html_div() do
             
             html_label("Ballistic Coefficient (G7):"),
             dcc_input(id="bc", type="number", value=0.311, step=0.001),
+
+            # Spin drift depends on Miller's S_g, hence on bullet length and twist: until
+            # 2026-12-09 the app left them at the library defaults (1.24 in, 1:10) whatever
+            # the bullet chosen.
+            html_label("Bullet Length (inches):"),
+            dcc_input(id="length", type="number", value=1.34, step=0.001),
+
+            html_label("Twist (inches per turn, right-hand):"),
+            dcc_input(id="twist", type="number", value=8.0, step=0.1),
             
             html_label("Muzzle Velocity (fps):"),
             dcc_input(id="mv", type="number", value=2700.0, step=1),
@@ -63,7 +72,7 @@ app.layout = html_div() do
             html_label("Wind Speed (mph):"),
             dcc_input(id="wind-speed", type="number", value=10.0, step=1),
             
-            html_label("Wind Angle (deg):"),
+            html_label("Wind from (deg; 0 = head, 90 = from the left, 270 = from the right):"),
             dcc_input(id="wind-angle", type="number", value=90.0, step=5),
             
             html_hr(),
@@ -106,13 +115,16 @@ callback!(app,
     Output("mass", "value"),
     Output("caliber", "value"),
     Output("bc", "value"),
+    Output("length", "value"),
+    Output("twist", "value"),
     Input("bullet-dropdown", "value")
 ) do bullet_name
     if isnothing(bullet_name) || !haskey(COMMON_BULLETS, bullet_name)
-        return 140.0, 0.264, 0.311
+        return 140.0, 0.264, 0.311, 1.34, 8.0
     end
     profile = COMMON_BULLETS[bullet_name]
-    return profile.mass_gr, profile.caliber_in, profile.bc_g7
+    return profile.mass_gr, profile.caliber_in, profile.bc_g7,
+           profile.length_in, profile.twist_in
 end
 
 # Callback to update graphs and table
@@ -123,6 +135,8 @@ callback!(app,
     Input("mass", "value"),
     Input("caliber", "value"),
     Input("bc", "value"),
+    Input("length", "value"),
+    Input("twist", "value"),
     Input("mv", "value"),
     Input("sh", "value"),
     Input("zero", "value"),
@@ -131,11 +145,13 @@ callback!(app,
     Input("wind-speed", "value"),
     Input("wind-angle", "value"),
     Input("max-range", "value")
-) do mass, caliber, bc, mv, sh, zero, temp, pressure, wind_speed, wind_angle, max_range
+) do mass, caliber, bc, len, twist, mv, sh, zero, temp, pressure, wind_speed, wind_angle, max_range
     # Ensure all inputs are numeric
     mass = Float64(mass)
     caliber = Float64(caliber)
     bc = Float64(bc)
+    len = Float64(len)
+    twist = Float64(twist)
     mv = Float64(mv)
     sh = Float64(sh)
     zero = Float64(zero)
@@ -157,7 +173,9 @@ callback!(app,
         pressure_inhg = pressure,
         wind_speed_mph = wind_speed,
         wind_angle_deg = wind_angle,
-        target_range_yd = max_range
+        target_range_yd = max_range,
+        bullet_length_in = len,
+        twist_in = twist
     )
 
     traj = solve_trajectory(params)
@@ -213,4 +231,7 @@ callback!(app,
     return fig_drop, fig_wind, table_data
 end
 
-run_server(app, "0.0.0.0", 8050, debug=true)
+# Local by default, without the debug server (it exposes tracebacks and hot reload).
+# To serve on a network on purpose: BALLISTICS_HOST=0.0.0.0; to debug: BALLISTICS_DEBUG=1.
+run_server(app, get(ENV, "BALLISTICS_HOST", "127.0.0.1"), 8050,
+           debug = get(ENV, "BALLISTICS_DEBUG", "0") == "1")

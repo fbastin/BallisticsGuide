@@ -184,39 +184,28 @@ const BallisticUtils = (() => {
     return Math.max(0.0, Math.min(score, 100.0));
   };
 
-  const bcFromTwoChronographs = (v1Fps, v2Fps, distFt, calIn, massGr, model = "G7", tempF = 59.0, presInhg = 29.92, rho0 = 1.225) => {
+  // BC (lb/in²) à partir de deux chronographes distants de distFt, dans l'air de la
+  // mesure. Sous une traînée en v², intégrée sur la DISTANCE :
+  //     dv/dx = -k v   =>   ln(v1/v2) = k x,   k = (rho/2) Cd (pi/4) C0 / BC
+  // où C0 = 0.0254^2 / 0.45359237 (= 1/703.07) convertit la densité sectionnelle
+  // (lb/in², définie sur d²) en kg/m² — le même appariement SD <-> table que
+  // solveTrajectory. D'où BC = rho Cd pi C0 x / (8 ln(v1/v2)). Le facteur pi/4 de
+  // l'aire manquait jusqu'au 2026-12-09 : le BC sortait 4/pi = 1,27 fois trop grand.
+  // Le BC ne dépend ni de la masse ni du calibre ; les deux arguments sont gardés
+  // pour la compatibilité. Pas de renormalisation : rho est celui de la mesure.
+  const bcFromTwoChronographs = (v1Fps, v2Fps, distFt, calIn, massGr, model = "G7", tempF = 59.0, presInhg = 29.92, humidityPct = 0.0) => {
     const v1 = fpsToMs(v1Fps);
     const v2 = fpsToMs(v2Fps);
+    if (!(v1 > v2 && v2 > 0)) throw new RangeError("v1Fps must exceed v2Fps > 0");
     const dist = distFt * 0.3048;
     const T = fahrenheitToKelvin(tempF);
-    
-    // Inline simplified atmosphere to avoid cyclic dependencies
-    const P_Pa = inhgToPa(presInhg);
-    const R_air = 287.0528;
-    const rho = P_Pa / (R_air * T);
-    const aS = Math.sqrt(1.4 * R_air * T);
-
-    const vAvg = (v1 + v2) / 2.0;
-    const Ma = vAvg / aS;
-    
-    // We assume DragModels is available when this function is called
-    // If called directly before DragModels is initialized, it will throw.
+    // Atmosphère et tables résolues à l'appel : ces modules sont définis plus bas.
+    const { airDensity, speedOfSound } = CompetitionBallistics.Atmosphere;
+    const rho = airDensity({ P: inhgToPa(presInhg), T, H: humidityPct });
+    const Ma = (v1 + v2) / 2.0 / speedOfSound(T);
     const cdStd = CompetitionBallistics.DragModels.dragCoefficient(model, Ma);
-
-    // Décroissance de vitesse sous une traînée en v^2, intégrée sur la DISTANCE :
-    //     dv/dx = -k v   =>   ln(v1/v2) = k x
-    // La forme en (1/v2 - 1/v1) qui figurait ici est celle de l'intégration sur le
-    // TEMPS ; appliquée à une distance, elle rendait un BC ~10^5 fois trop grand.
-    //
-    // k est la constante de retardation du solveur, k = (rho/2) Cd C0 / BC, où C0
-    // convertit la densité sectionnelle (lb/in^2, définie sur d^2) vers le SI :
-    //     C0 = 0.0254^2 / 0.45359237
-    // C'est le même appariement SD <-> table de traînée que dans solveTrajectory.
     const C0 = 0.0254 * 0.0254 / 0.45359237;
-    const bc = (rho * cdStd * C0 * dist) / (2.0 * Math.log(v1 / v2));
-    // Pas de renormalisation par rho0 : rho est déjà celui de la mesure, donc le BC
-    // obtenu est le vrai BC du projectile, indépendant des conditions.
-    return Math.abs(bc);
+    return rho * cdStd * Math.PI * C0 * dist / (8.0 * Math.log(v1 / v2));
   };
 
   return {
@@ -245,7 +234,7 @@ const BallisticUtils = (() => {
 const ReferenceData = (() => {
 
   const COMMON_BULLETS = {
-    "Berger 105 Hybrid (6mm)":       { name: "Berger 105 Hybrid (6mm)",       massGr: 105.0, caliberIn: 0.243, bcG7: 0.275, lengthIn: 1.10, twistIn: 8.0 },
+    "Berger 105 Hybrid (6mm)":       { name: "Berger 105 Hybrid (6mm)",       massGr: 105.0, caliberIn: 0.243, bcG7: 0.275, lengthIn: 1.256, twistIn: 7.5 },
     "Berger 140 Hybrid (6.5mm)":     { name: "Berger 140 Hybrid (6.5mm)",     massGr: 140.0, caliberIn: 0.264, bcG7: 0.311, lengthIn: 1.34, twistIn: 8.0 },
     "Hornady 147 ELD-M (6.5mm)":     { name: "Hornady 147 ELD-M (6.5mm)",     massGr: 147.0, caliberIn: 0.264, bcG7: 0.351, lengthIn: 1.42, twistIn: 7.5 },
     "Berger 180 Hybrid (7mm)":       { name: "Berger 180 Hybrid (7mm)",       massGr: 180.0, caliberIn: 0.284, bcG7: 0.350, lengthIn: 1.50, twistIn: 8.5 },
@@ -691,7 +680,9 @@ const ExteriorBallistics = (() => {
     altitudeFt:      0.0,
     pressureIsSeaLevel: false,   // true = la pression saisie est un QNH, à ramener via altitudeFt
     windSpeedMph:    0.0,
-    windAngleDeg:    90.0,
+    windAngleDeg:    90.0,        // d'où VIENT le vent, sens antihoraire depuis midi :
+                                  // 0° = face, 90° = de gauche (9 h, pousse à droite),
+                                  // 270° = de droite ; vent (x, z) = W·(−cos θ, +sin θ)
     targetRangeYd:   1000.0,
     inclineDeg:      0.0,
     latitudeDeg:     45.0,

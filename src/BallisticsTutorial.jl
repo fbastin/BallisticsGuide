@@ -545,7 +545,8 @@ md"""
 begin
     println("=== Season Temperature Shift at 1000 yd ===")
     println("  (6.5 CM, 140 Berger, H4350 σ_T=0.5 fps/°F)")
-    println("  Temp (°F)  │  MV (fps)  │  Drop Shift (MOA)")
+    println("  (zeroed at $(Int(params_65cm.temp_F))°F, not re-zeroed; + = impacts higher)")
+    println("  Temp (°F)  │  MV (fps)  │  POI Shift (MOA)")
     println("─────────────┼────────────┼──────────────────")
 
     shifts = temperature_shift_table(params_65cm,
@@ -553,13 +554,14 @@ begin
         range_yd=1000.0,
         sigma_T=0.5)
 
-    ref_moa = shifts[4].shift_moa  # 59°F as reference
     for s in shifts
         @printf("    %5.0f    │   %6.0f   │     %+5.1f\n",
-                s.temp_F, s.velocity_fps, s.shift_moa - ref_moa)
+                s.temp_F, s.velocity_fps, s.shift_moa)
     end
-    println("\n  Total swing 0°F to 120°F: $(round(abs(shifts[end].shift_moa - shifts[1].shift_moa), digits=1)) MOA")
-    println("  → With a temp-stable powder, you need ≈ 2-3 MOA of DOPE adjustment across seasons")
+    swing = abs(shifts[end].shift_moa - shifts[1].shift_moa)
+    println("\n  Total swing 0°F to 120°F: $(round(swing, digits=1)) MOA")
+    println("  → Even with a temp-stable powder (σ_T = 0.5 fps/°F), DOPE moves by")
+    println("    $(round(swing, digits=1)) MOA at 1000 yd across the seasons: velocity and air density both count")
 end
 
 # ╔═╡ 00000045-0000-0000-0000-000000000001
@@ -596,14 +598,15 @@ begin
     println("  (At ~15 kHz barrel resonance, this is $(round(bt/1000 * 15000, digits=1)) oscillation cycles)")
 
     bore_area = π * (0.264/2)^2  # in²
-    p_est = pressure_estimate_psi(
+    p_min = pressure_estimate_psi(
         charge_gr=41.0, bullet_weight_gr=140.0,
         bore_area_in2=bore_area, barrel_length_in=22.0,
         muzzle_vel_fps=2700.0)
-    println("\n=== Rough Pressure Estimate (6.5 CM) ===")
-    println("  Estimated peak pressure: $(round(p_est, digits=0)) psi")
-    println("  SAAMI MAP: 62,000 psi")
-    println("  Margin: $(round((62000 - p_est)/62000*100, digits=1))%")
+    println("\n=== Pressure from velocity (6.5 CM) ===")
+    println("  Le Duc lower bound on peak chamber pressure: $(round(Int, p_min)) psi")
+    println("  (energy balance alone cannot place the peak: a real load is above this")
+    println("   bound by Le Duc's ratio 8(b+L)²/(27bL); give `leduc_b_in` for an estimate.")
+    println("   Velocity never tells you a load is safe — SAAMI MAP for 6.5 CM: 62,000 psi.)")
 end
 
 # ╔═╡ 00000049-0000-0000-0000-000000000001
@@ -776,11 +779,16 @@ begin
     println("║  MV: 2700 fps  SD: 6 fps  Zero: 100 yd              ║")
     println("╠═══════════════════════════════════════════════════════╣")
 
-    # Match conditions: 75°F, 29.65 inHg, 45% RH, 3500 ft altitude
+    # Match conditions: 75°F, 29.65 inHg, 45% RH, 3500 ft altitude. 29.65 inHg at
+    # 3500 ft can only be a weather-report (sea-level, QNH) pressure — station pressure
+    # there is near 26.4 inHg — so it is flagged as such and brought down to 3500 ft.
+    # Until 2026-12-09 the Julia solver ignored `altitude_ft` and this card was computed
+    # at sea-level density.
     match_params = ShotParameters(
         mass_grains=140.0, caliber_in=0.264, bc=0.311, drag_model=:G7,
         muzzle_vel_fps=2700.0, sight_height_in=1.5, zero_range_yd=100.0,
         temp_F=75.0, pressure_inhg=29.65, humidity_pct=45.0, altitude_ft=3500.0,
+        pressure_is_sea_level=true,
         wind_speed_mph=0.0,  # calm — we'll add wind separately
         target_range_yd=1200.0,
         twist_in=8.0, twist_direction=1, bullet_length_in=1.34,
@@ -791,7 +799,7 @@ begin
     match_traj = solve_trajectory(match_params)
     sg_match = miller_sg(match_params)
 
-    println("║  Conditions: 75°F, 29.65 inHg, 45%RH, 3500 ft      ║")
+    println("║  Conditions: 75°F, 29.65 inHg QNH, 45%RH, 3500 ft  ║")
     println("║  Lat: 39°N, Azimuth: 180° (South)                   ║")
     println("╠═════════╤═════════╤═════════╤════════╤═══════════════╣")
     println("║ Rng(yd) │Elev(MOA)│Wind/mph │ ToF(s) │ Rem. Vel(fps)║")
@@ -813,8 +821,10 @@ begin
             if pt.drop_m < 0; elev = elev; else elev = -elev; end
             v_fps = ms_to_fps(pt.v_total)
 
-            # Find matching wind point
-            wpt = wind_traj[findfirst(p -> p.range_m >= pt.range_m, wind_traj)]
+            # Find matching wind point. The wind trajectory can end a hair short of the
+            # calm one (different last step): fall back to its last point.
+            j = findfirst(p -> p.range_m >= pt.range_m, wind_traj)
+            wpt = wind_traj[something(j, lastindex(wind_traj))]
             wind_per_mph = m_to_inches(wpt.windage_m)
 
             @printf("║  %5.0f  │ %+6.1f  │ %5.1f   │ %5.3f  │    %7.0f    ║\n",

@@ -196,6 +196,21 @@ CAS = [
       dict(m=168, d=0.308, bc=0.462, v=2600, zr=100, tr=1000, lat=50, az=90, w=0, inc=0, hum=100),
       dict(m=140, d=0.264, bc=0.610, v=2700, zr=200, tr=800, lat=-33, az=45, w=10, inc=0, hum=55)]),
 
+    # Pression QNH ramenée par l'altitude (2026-12-09) : le JS le faisait seul, le Julia
+    # ignorait `altitude_ft`. La chute, et le S_g de Miller qui pilote la dérive gyroscopique,
+    # passent tous deux par la pression station ; un QNH non ramené donnerait la densité du
+    # niveau de la mer. Le dernier cas vérifie qu'une pression station ignore l'altitude.
+    ("solve_trajectory · QNH et altitude @500",
+     "(r = EB.solve_trajectory(EB.ShotParameters(mass_grains={m}, caliber_in={d}, bc={bc}, "
+     "muzzle_vel_fps={v}, zero_range_yd={zr}, target_range_yd={tr}, pressure_inhg={P}, altitude_ft={alt}, "
+     "pressure_is_sea_level={qnh}))[501]; r.drop_m + 1000 * r.spin_drift_m)",
+     "(r => r.dropM + 1000 * r.spinDriftM)(EB.solveTrajectory({{...EB.DEFAULT_SHOT, massGrains:{m}, caliberIn:{d}, bc:{bc}, "
+     "muzzleVelFps:{v}, zeroRangeYd:{zr}, targetRangeYd:{tr}, pressureInhg:{P}, altitudeFt:{alt}, "
+     "pressureIsSeaLevel:{qnh}}})[500])",
+     [dict(m=140, d=0.264, bc=0.311, v=2700, zr=100, tr=1000, P=29.65, alt=3500, qnh="true"),
+      dict(m=175, d=0.308, bc=0.243, v=2600, zr=100, tr=1000, P=30.10, alt=8000, qnh="true"),
+      dict(m=175, d=0.308, bc=0.243, v=2600, zr=100, tr=1000, P=25.00, alt=8000, qnh="false")]),
+
     ("solve_trajectory · dérive @500",
      "EB.solve_trajectory(EB.ShotParameters(mass_grains={m}, caliber_in={d}, bc={bc}, "
      "muzzle_vel_fps={v}, zero_range_yd={zr}, target_range_yd={tr}, latitude_deg={lat}, "
@@ -285,6 +300,18 @@ CAS = [
       for at in ("breech", "mean", "base")]
      + [dict(v=972.093, P=349.853e6, m=0.003639, c=0.0018, d=0.00556, L=0.46, at="base"),
         dict(v=928, P=1500e5, m=130 * GR, c=47.5 * GR, d=0.00782, L=0.5488, at="breech")]),
+
+    # BC tiré de deux chronographes (2026-12-09). Il ne tournait pas en Julia (DragModels non
+    # importé) et le JS rendait 4/π fois trop : rien ne les confrontait. Valeurs : la grille
+    # du manuel (2700 -> 2553 fps sur 300 ft) et un aller-retour avec le solveur, CB G1 0,462
+    # à 85 °F, 27,5 inHg et 60 % d'humidité (2528,5 fps à 100 yd ; l'estimateur rend 0,4619).
+    ("bc_from_two_chronographs",
+     "CompetitionBallistics.ReloadingAnalysis.bc_from_two_chronographs({v1}, {v2}, {x}; "
+     "caliber_in={d}, mass_gr={m}, drag_model=:{dm}, temp_F={T}, pressure_inhg={P}, humidity_pct={H})",
+     "BU.bcFromTwoChronographs({v1}, {v2}, {x}, {d}, {m}, '{dm}', {T}, {P}, {H})",
+     [dict(v1=2700, v2=2553, x=300, d=0.308, m=168, dm="G7", T=59, P=29.92, H=0),
+      dict(v1=2700, v2=2528.5, x=300, d=0.308, m=168, dm="G1", T=85, P=27.5, H=60),
+      dict(v1=3000, v2=2400, x=600, d=0.264, m=140, dm="G7", T=20, P=30.5, H=30)]),
 
     ("leduc_anchor · b",
      "(r = IB.leduc_anchor(v0={v}, P_max={P}, m_bullet={m}, m_charge={c}, d_bore={d}, "

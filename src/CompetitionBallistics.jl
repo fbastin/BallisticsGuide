@@ -7,12 +7,15 @@
 #
 # Modules:
 #   - BallisticUtils      : Unit conversions, sectional density, stability
+#   - ReferenceData       : Reference bullets and loads used by the examples
 #   - Atmosphere          : ICAO standard atmosphere, humidity, density altitude
-#   - InteriorBallistics  : Le Duc model, pressure, burn rate, temp sensitivity
+#   - InteriorBallistics  : Le Duc model, pressure, burn rate, temp sensitivity,
+#                           barrel-length corrections (power law, Powley)
 #   - DragModels          : G1/G7 BRL tabular data with interpolation
 #   - ExteriorBallistics  : Full 3-DOF solver (RK4), Coriolis, spin drift, wind
 #   - ReloadingAnalysis   : Ladder test analysis, ES/SD, vertical dispersion,
 #                           charge weight optimization, seating depth sensitivity
+#   - SixDOF              : Rigid-body 6-DOF solver, McCoy and BRL measured sets
 #
 # Usage:
 #   include("CompetitionBallistics.jl")
@@ -132,7 +135,9 @@ end
                        muzzle_vel_fps=2800, temp_F=59, pressure_inhg=29.92)
 
 Gyroscopic stability factor Sg using the Miller twist rule.
-Returns Sg; values > 1.3 indicate adequate stability.
+Returns Sg: above 1 the bullet is gyroscopically stable; from about 1.5 it
+realises its full BC (Litz, Applied Ballistics, p. 161), below that residual yaw
+costs measurable BC.
 
 The base formula is quoted at 2800 fps in standard atmosphere; the velocity and
 atmospheric corrections bring it to the actual conditions. Both are Miller's own
@@ -193,9 +198,11 @@ struct BulletProfile
     twist_in::Float64 # Recommended twist
 end
 
-# Data from Chapter 11 of the manual and Tireur.org integration
+# Data from Table tab:bullet_data of the manual and Tireur.org integration. The 105 Hybrid
+# carried 1.10 in and a 1:8 twist until 2026-12-09, against Berger's published 1.256 in and
+# the manual's 1:7.5 (fixed in the manual in v3.8, here only afterwards).
 const COMMON_BULLETS = Dict{String, BulletProfile}(
-    "Berger 105 Hybrid (6mm)" => BulletProfile("Berger 105 Hybrid (6mm)", 105.0, 0.243, 0.275, 1.10, 8.0),
+    "Berger 105 Hybrid (6mm)" => BulletProfile("Berger 105 Hybrid (6mm)", 105.0, 0.243, 0.275, 1.256, 7.5),
     "Berger 140 Hybrid (6.5mm)" => BulletProfile("Berger 140 Hybrid (6.5mm)", 140.0, 0.264, 0.311, 1.34, 8.0),
     "Hornady 147 ELD-M (6.5mm)" => BulletProfile("Hornady 147 ELD-M (6.5mm)", 147.0, 0.264, 0.351, 1.42, 7.5),
     "Berger 180 Hybrid (7mm)" => BulletProfile("Berger 180 Hybrid (7mm)", 180.0, 0.284, 0.350, 1.50, 8.5),
@@ -496,8 +503,9 @@ Barrel-length correction by Powley's expansion-ratio rule, in the form of the kw
 calculator (after Davis, Handloading, NRA, 1981):
 v = v_ref · √(1 − R(L)^(−1/4)) / √(1 − R(L_ref)^(−1/4)), R(L) = 1 + A·(L − case_length)/U.
 Lengths in m, `case_capacity` U in m³ (usable, under the bullet), `bore` in m (A = π·bore²/4).
-On 43 published cut-down series it beat the fixed exponent on 15 of 18 rifles
-(tireur_reloaded docs/BARREL_LENGTH.md, 2026-10-11); the site's estimators use it for rifles.
+On 45 published cut-down series it beat the fixed exponent on 17 of 20 rifles, including
+the 7 barrels of three sources independent of Marr (tireur_reloaded docs/BARREL_LENGTH.md,
+2026-10-12); the site's estimators use it for rifles.
 Not tested on handguns.
 """
 function powley_barrel_correction(v_ref::Real, L_barrel::Real, L_ref::Real;
@@ -831,7 +839,7 @@ using Printf
 
 export TrajectoryPoint, ShotParameters,
        solve_trajectory, find_zero_angle,
-       miller_sg, spin_drift_inches,
+       miller_sg, spin_drift_inches, station_pressure_inhg,
        coriolis_horizontal, eotvos_vertical,
        wind_deflection_lag_rule,
        aerodynamic_jump, inclined_fire_effective_range,
@@ -871,13 +879,17 @@ Base.@kwdef struct ShotParameters
 
     # ── Atmosphere ──
     temp_F::Float64             = 59.0      # ambient temperature [°F]
-    pressure_inhg::Float64      = 29.92     # barometric pressure [inHg]
+    pressure_inhg::Float64      = 29.92     # barometric pressure [inHg], station unless flagged
     humidity_pct::Float64       = 0.0       # relative humidity [%]
-    altitude_ft::Float64        = 0.0       # station altitude [ft]
+    altitude_ft::Float64        = 0.0       # station altitude [ft]; read only with the flag below
+    pressure_is_sea_level::Bool = false     # true: pressure_inhg is a QNH, brought down via altitude_ft
 
     # ── Wind ──
     wind_speed_mph::Float64     = 0.0       # wind speed [mph]
-    wind_angle_deg::Float64     = 90.0      # 0°=head, 90°=full right cross
+    wind_angle_deg::Float64     = 90.0      # where the wind comes FROM, counter-clockwise from
+                                            # 12 o'clock: 0° = headwind, 90° = from the left
+                                            # (9 o'clock, pushes right), 270° = from the right;
+                                            # wind (x, z) = W·(−cos θ, +sin θ), z to the right
 
     # ── Geometry ──
     target_range_yd::Float64    = 1000.0    # maximum range to compute [yd]
@@ -909,6 +921,21 @@ function ShotParameters(p::ShotParameters; kw...)
     return ShotParameters(; merge(base, values(kw))...)
 end
 
+"""
+    station_pressure_inhg(p) -> P [inHg]
+
+Pressure the bullet actually flies in. A station pressure (read on site) is used as is;
+a sea-level pressure (QNH, as in weather reports, `pressure_is_sea_level = true`) is
+brought down to `altitude_ft` with the ICAO ratio P_std(h)/P0. The only place where
+`altitude_ft` is read, for both the trajectory and Miller's S_g — same rule as
+`stationPressureInhg` in the JS port. Until 2026-12-09 the Julia side ignored
+`altitude_ft` altogether.
+"""
+function station_pressure_inhg(p)
+    p.pressure_is_sea_level || return p.pressure_inhg
+    return p.pressure_inhg * (std_pressure(p.altitude_ft * 0.3048) / Atmosphere.P0)
+end
+
 # ── Helper: convert to SI ──
 function _to_si(p::ShotParameters)
     (
@@ -916,7 +943,7 @@ function _to_si(p::ShotParameters)
         d   = inches_to_m(p.caliber_in),
         v0  = fps_to_ms(p.muzzle_vel_fps),
         T   = fahrenheit_to_kelvin(p.temp_F),
-        P   = inhg_to_pa(p.pressure_inhg),
+        P   = inhg_to_pa(station_pressure_inhg(p)),
         H   = p.humidity_pct,
         w   = p.wind_speed_mph * 0.44704,
         sh  = inches_to_m(p.sight_height_in),
@@ -940,7 +967,7 @@ function miller_sg(p::ShotParameters)
         twist_in        = p.twist_in,
         muzzle_vel_fps  = p.muzzle_vel_fps,
         temp_F          = p.temp_F,
-        pressure_inhg   = p.pressure_inhg,
+        pressure_inhg   = station_pressure_inhg(p),
     )
 end
 
@@ -1284,6 +1311,7 @@ module ReloadingAnalysis
 
 using ..BallisticUtils
 using ..Atmosphere
+using ..DragModels
 using ..ExteriorBallistics
 using Statistics
 
@@ -1311,37 +1339,35 @@ end
 
 """
     velocity_vertical_dispersion(p::ShotParameters, σ_v_fps;
-                                 range_yd=1000, Δv=5.0) -> σ_y [inches]
+                                 range_yd=p.target_range_yd, dv=5.0) -> σ_y [inches]
 
-Estimate vertical group dispersion at range due to velocity SD.
-Uses numerical differentiation: ∂y/∂v₀ ≈ [y(v+Δv) - y(v-Δv)] / (2Δv).
+Vertical group dispersion at `range_yd` due to a muzzle-velocity SD, by central
+difference ∂y/∂v₀ ≈ [y(v+Δv) − y(v−Δv)]/(2Δv) AT THE LAUNCH ANGLE OF `p` — the shots of
+a group leave the same barrel at the same angle (S_v of the dispersion chapter). Until
+2026-12-09 each variant was re-zeroed at `zero_range_yd`, which removed part of the
+effect: −6 % with a 100 yd zero, −19 % with a 300 yd zero.
 """
 function velocity_vertical_dispersion(p::ShotParameters, sigma_v_fps::Real;
                                        range_yd::Real=0.0,
                                        dv::Real=5.0)
     R = range_yd > 0 ? range_yd : p.target_range_yd
     range_m = yards_to_m(R)
+    base = ShotParameters(p; target_range_yd = R)
 
-    # Trajectory at v0 + Δv
-    p_hi = ShotParameters(p; muzzle_vel_fps = p.muzzle_vel_fps + dv,
-                          target_range_yd = R)
-    traj_hi = solve_trajectory(p_hi)
-    y_hi = _drop_at_range(traj_hi, range_m)
+    y_hi = _drop_at_range(solve_trajectory(_at_launch_angle_of(base,
+               ShotParameters(base; muzzle_vel_fps = p.muzzle_vel_fps + dv))), range_m)
+    y_lo = _drop_at_range(solve_trajectory(_at_launch_angle_of(base,
+               ShotParameters(base; muzzle_vel_fps = p.muzzle_vel_fps - dv))), range_m)
 
-    # Trajectory at v0 - Δv
-    p_lo = ShotParameters(p; muzzle_vel_fps = p.muzzle_vel_fps - dv,
-                          target_range_yd = R)
-    traj_lo = solve_trajectory(p_lo)
-    y_lo = _drop_at_range(traj_lo, range_m)
+    dy_dv = (y_hi - y_lo) / (2.0 * fps_to_ms(dv))          # m per m/s
+    return m_to_inches(abs(dy_dv) * fps_to_ms(sigma_v_fps))
+end
 
-    # Sensitivity dy/dv [m per m/s]
-    dv_ms = fps_to_ms(dv)
-    dy_dv = (y_hi - y_lo) / (2.0 * dv_ms)
-
-    # Vertical σ in meters, then inches
-    sigma_v_ms = fps_to_ms(sigma_v_fps)
-    sigma_y_m  = abs(dy_dv) * sigma_v_ms
-    return m_to_inches(sigma_y_m)
+# `q`, a variant of `p`, fired at `p`'s launch angle. solve_trajectory always zeroes at
+# zero_range_yd and adds the dial on top, so the dial absorbs the change of zero angle.
+function _at_launch_angle_of(p::ShotParameters, q::ShotParameters)
+    Δ = (find_zero_angle(p) - find_zero_angle(q)) / moa_to_rad(1.0)
+    return ShotParameters(q; elevation_moa = q.elevation_moa + Δ)
 end
 
 function _drop_at_range(traj::Vector{TrajectoryPoint}, range_m::Real)
@@ -1388,27 +1414,35 @@ end
 
 """
     seating_depth_sensitivity(p::ShotParameters, jump_offsets_in;
-                              range_yd=100) -> Vector{NamedTuple}
+                              fps_per_thou, range_yd=p.target_range_yd)
+        -> Vector{NamedTuple}
 
-Estimate the effect of seating depth changes on group vertical via the
-velocity sensitivity they produce. Assumes each 0.001" of jump change
-produces approximately 3–8 fps change (user-adjustable).
+Point-of-impact effect of seating-depth changes through the velocity change they
+cause. `jump_offsets_in` are changes of jump [in] (+ = more jump); `fps_per_thou` is
+the velocity change per +0.001 in of jump, with its sign, and must come from the
+shooter's own measurements: no published coefficient was found (the 5 fps default this
+function carried until 2026-12-09 had no source, and would mean 135–360 fps over
+Berger's 0.015–0.060 in jump test). Each offset is fired at `p`'s launch angle; returns
+the drop at `range_yd` and its shift from the nominal load (+ = higher).
+
+Until 2026-12-09 each offset was re-zeroed at `zero_range_yd`, and the default range was
+100 yd — the usual zero — so the function returned ≈ 0 for every offset.
 """
 function seating_depth_sensitivity(p::ShotParameters,
                                     jump_offsets_in::AbstractVector{<:Real};
-                                    range_yd::Real=100.0,
-                                    fps_per_thou::Real=5.0)
+                                    fps_per_thou::Real,
+                                    range_yd::Real=0.0)
+    R = range_yd > 0 ? range_yd : p.target_range_yd
+    range_m = yards_to_m(R)
+    base = ShotParameters(p; target_range_yd = R)
+    drop0 = _drop_at_range(solve_trajectory(base), range_m)
     results = []
     for offset in jump_offsets_in
-        # Velocity change per offset in thousandths
         dv = offset * 1000.0 * fps_per_thou
-        p_mod = ShotParameters(p; muzzle_vel_fps=p.muzzle_vel_fps + dv,
-                               target_range_yd=range_yd)
-        traj = solve_trajectory(p_mod)
-        range_m = yards_to_m(range_yd)
-        drop = _drop_at_range(traj, range_m)
+        q = _at_launch_angle_of(base, ShotParameters(base; muzzle_vel_fps = p.muzzle_vel_fps + dv))
+        drop = _drop_at_range(solve_trajectory(q), range_m)
         push!(results, (offset_in=offset, delta_v_fps=dv,
-                        drop_in=m_to_inches(drop)))
+                        drop_in=m_to_inches(drop), shift_in=m_to_inches(drop - drop0)))
     end
     return results
 end
@@ -1432,11 +1466,17 @@ function charge_weight_node(charges::AbstractVector{<:Real},
 end
 
 """
-    temperature_shift_table(p::ShotParameters; temps_F, range_yd=1000,
-                            σ_T=1.0) -> Vector{NamedTuple}
+    temperature_shift_table(p::ShotParameters; temps_F, range_yd=p.target_range_yd,
+                            sigma_T=1.0) -> Vector{NamedTuple}
 
-Compute trajectory shift at `range_yd` across a range of temperatures,
-accounting for both velocity change (propellant) and air density change.
+Point-of-impact shift at `range_yd` across temperatures, from both the propellant's
+velocity change (`sigma_T`, fps per °F) and the air-density change, for a rifle zeroed
+at `p.temp_F` and NOT re-zeroed: every row is fired at `p`'s launch angle. Each row
+gives the velocity, the drop, and the shift from the reference temperature,
+`shift_in` and `shift_moa` (+ = impacts higher, dial down).
+
+Until 2026-12-09 each temperature was re-zeroed at `zero_range_yd`, and `shift_moa`
+was the absolute drop in MOA (negative), not a shift.
 """
 function temperature_shift_table(p::ShotParameters;
                                   temps_F::AbstractVector{<:Real}=
@@ -1445,22 +1485,16 @@ function temperature_shift_table(p::ShotParameters;
                                   sigma_T::Real=1.0)
     R = range_yd > 0 ? range_yd : p.target_range_yd
     range_m = yards_to_m(R)
-    ref_T = p.temp_F
+    base = ShotParameters(p; target_range_yd = R)
+    drop0 = _drop_at_range(solve_trajectory(base), range_m)
     results = []
-
     for T in temps_F
-        dT = T - ref_T
-        v_new = p.muzzle_vel_fps + sigma_T * dT
-        p_mod = ShotParameters(p;
-            muzzle_vel_fps = v_new,
-            temp_F         = T,
-            target_range_yd = R
-        )
-        traj = solve_trajectory(p_mod)
-        drop = _drop_at_range(traj, range_m)
-        push!(results, (temp_F=T, velocity_fps=v_new,
-                        drop_in=m_to_inches(drop),
-                        shift_moa=drop_to_moa(m_to_inches(drop), R)))
+        v_new = p.muzzle_vel_fps + sigma_T * (T - p.temp_F)
+        q = _at_launch_angle_of(base, ShotParameters(base; muzzle_vel_fps = v_new, temp_F = T))
+        drop = _drop_at_range(solve_trajectory(q), range_m)
+        shift = m_to_inches(drop - drop0)
+        push!(results, (temp_F=T, velocity_fps=v_new, drop_in=m_to_inches(drop),
+                        shift_in=shift, shift_moa=drop_to_moa(shift, R)))
     end
     return results
 end
@@ -1468,46 +1502,44 @@ end
 """
     bc_from_two_chronographs(v1_fps, v2_fps, distance_ft;
                              caliber_in, mass_gr, drag_model=:G7,
-                             temp_F=59, pressure_inhg=29.92) -> BC
+                             temp_F=59, pressure_inhg=29.92, humidity_pct=0) -> BC [lb/in²]
 
-Estimate BC from two chronograph readings separated by `distance_ft`.
-Uses the drag equation integrated over the interval.
+Estimate the BC from two chronograph readings `distance_ft` apart, in the air of the
+measurement (temperature, station pressure, humidity).
+
+Over the interval the solver's retardation is dv/dx = −k·v with
+k = (ρ/2)·C_D,std(M)·(π/4)·C0 / BC, C0 = 0.0254²/0.45359237 = 1/703.07 converting a
+sectional density in lb/in² to kg/m². Integrated over DISTANCE: ln(v1/v2) = k·Δx, so
+
+    BC = ρ·C_D,std·π·C0·Δx / (8·ln(v1/v2)),
+
+with C_D,std taken at the mean Mach of the interval. The BC does not depend on the
+bullet's mass or calibre (the measured slowdown fixes i·A/m directly); the two
+keywords are kept for compatibility. No renormalisation to standard air: ρ is the
+measurement's, so the result is the projectile's own BC.
+
+Until 2026-12-09 this function could not run (`DragModels` was not imported) and,
+written with 1/v2 − 1/v1 (the TIME integral) and without C0, it would have returned
+~10⁵ times the BC. The JS port had the right integral but lacked the π/4.
 """
 function bc_from_two_chronographs(v1_fps::Real, v2_fps::Real,
                                    distance_ft::Real;
-                                   caliber_in::Real,
-                                   mass_gr::Real,
+                                   caliber_in::Real=0.0,
+                                   mass_gr::Real=0.0,
                                    drag_model::Symbol=:G7,
                                    temp_F::Real=59.0,
-                                   pressure_inhg::Real=29.92)
+                                   pressure_inhg::Real=29.92,
+                                   humidity_pct::Real=0.0)
     v1 = fps_to_ms(v1_fps)
     v2 = fps_to_ms(v2_fps)
+    v1 > v2 > 0 || throw(ArgumentError("v1_fps must exceed v2_fps > 0"))
     dist = distance_ft * 0.3048
-    d = inches_to_m(caliber_in)
-    m = grains_to_kg(mass_gr)
     T = fahrenheit_to_kelvin(temp_F)
-    P = inhg_to_pa(pressure_inhg)
-    ρ = air_density(P=P, T=T)
-    A = π * d^2 / 4.0
-    a_s = speed_of_sound(T)
-
-    # Average velocity & Mach
-    v_avg = (v1 + v2) / 2.0
-    Ma = v_avg / a_s
+    ρ = air_density(P=inhg_to_pa(pressure_inhg), T=T, H=humidity_pct)
+    Ma = (v1 + v2) / 2.0 / speed_of_sound(T)
     cd_std = drag_coefficient(drag_model, Ma)
-
-    # From drag equation: dv/dx = -ρ·Cd·A·v / (2m)
-    # Integrating: ln(v2/v1) = -ρ·Cd_std·A·dist / (2·BC·d²) ... via BC definition
-    # BC = -ρ·Cd_std·π·dist / (8·ln(v2/v1))  ... but BC is in the denominator
-    # Actually: using BC form: decel = ρ·Cd_std·π·v² / (8·BC)
-    # ∫ dv/v² = -ρ·Cd_std·π/(8·BC) · ∫dx
-    # 1/v1 - 1/v2 = ρ·Cd_std·π·dist / (8·BC)
-
-    bc = ρ * cd_std * π * dist / (8.0 * (1.0/v2 - 1.0/v1))
-    # Convert to standard conditions (ρ₀)
-    bc *= Atmosphere.rho0 / ρ
-
-    return abs(bc)  # BC should be positive
+    C0 = 0.0254^2 / 0.45359237
+    return ρ * cd_std * π * C0 * dist / (8.0 * log(v1 / v2))
 end
 
 """
@@ -1537,33 +1569,49 @@ function load_consistency_score(es_fps::Real, sd_fps::Real)
 end
 
 """
-    pressure_estimate_psi(; charge_gr, case_capacity_gr_h2o,
-                           bullet_weight_gr, bore_area_in2,
-                           barrel_length_in, muzzle_vel_fps) -> P_est [psi]
+    pressure_estimate_psi(; charge_gr, bullet_weight_gr, bore_area_in2,
+                           barrel_length_in, muzzle_vel_fps,
+                           leduc_b_in=nothing) -> P [psi]
 
-Rough chamber pressure estimate from observed muzzle velocity using
-energy balance: P_avg ≈ m_e · v₀² / (2 · A · L_travel).
-This is an approximation; actual peak pressure is ~1.5–2× the average.
+Chamber (breech) pressure from the muzzle velocity, by energy balance under the
+Lagrange gradient: the travel-averaged breech pressure is
+
+    P̄ = (m + C/2)·v0² / (2·A·L)
+
+(m + C/2 is `lagrange_mass(:breech)`, as in the Le Duc model of `InteriorBallistics`;
+`barrel_length_in` is used as the bullet travel L — pass barrel minus case length for
+a closer value). The peak is P̄ times Le Duc's ratio 8(b + L)²/(27·b·L):
+
+- with `leduc_b_in` (Le Duc's b, e.g. from `leduc_anchor` on a published load), this
+  is Le Duc's peak pressure;
+- without it, the ratio is set to its minimum 32/27 (b = L), and the result is a
+  LOWER BOUND: under Le Duc no load reaching v0 over L peaks below it. It is not an
+  estimate of a real load's pressure and says nothing about its safety margin.
+
+Until 2026-12-09 this function mixed fps with g in in/s² (144 times too low: ~200 psi
+for a .308) and multiplied by an unsourced fixed 1.6; on the manual's .308 example Le
+Duc's ratio is 2.18.
 """
 function pressure_estimate_psi(;
     charge_gr::Real,
     bullet_weight_gr::Real,
     bore_area_in2::Real,
     barrel_length_in::Real,
-    muzzle_vel_fps::Real
+    muzzle_vel_fps::Real,
+    leduc_b_in::Union{Nothing,Real}=nothing
 )
-    m_e = (bullet_weight_gr + charge_gr / 3.0) / 7000.0  # lb
-    v0  = muzzle_vel_fps  # fps
-    A   = bore_area_in2   # in²
-    L   = barrel_length_in # in (approximate travel)
-
-    # Work = F·d = P_avg·A·L = ½·m_e·v²
-    # But in imperial: ½·(m/g)·v² = P·A·L, with g = 32.174 ft/s² = 386.09 in/s²
-    P_avg = m_e * v0^2 / (2.0 * 386.09 * A * L)
-
-    # Peak pressure ≈ 1.6 × average for typical rifle cartridges
-    P_peak = 1.6 * P_avg
-    return P_peak
+    m  = grains_to_kg(bullet_weight_gr + charge_gr / 2.0)   # Lagrange, breech
+    A  = bore_area_in2 * 0.0254^2                           # m²
+    L  = inches_to_m(barrel_length_in)                      # m
+    v0 = fps_to_ms(muzzle_vel_fps)                          # m/s
+    P_mean = m * v0^2 / (2.0 * A * L)                       # Pa
+    ratio = if leduc_b_in === nothing
+        32.0 / 27.0
+    else
+        b = inches_to_m(leduc_b_in)
+        8.0 * (b + L)^2 / (27.0 * b * L)
+    end
+    return P_mean * ratio / 6894.757293168
 end
 
 end # module ReloadingAnalysis
@@ -1577,6 +1625,7 @@ module SixDOF
 using ..Atmosphere
 using ..DragModels
 using ..BallisticUtils
+using ..ExteriorBallistics: station_pressure_inhg
 using LinearAlgebra
 
 export AeroCoefficients6DOF, ShotParameters6DOF, State6DOF,
@@ -1609,8 +1658,8 @@ Base.@kwdef struct AeroCoefficients6DOF
     # Cd0 as a function of Mach (zero-yaw drag); defaults to G7 × form factor
     # Spline, comme `drag_coefficient` et comme le portage JS : sur un test de
     # décimation (un nœud sur deux retiré puis reconstruit), elle retrouve les valeurs
-    # enlevées avec deux fois moins d'erreur médiane que l'interpolation linéaire sur
-    # G7, six fois moins sur G1. Ce défaut-ci reste de toute façon un bouche-trou,
+    # enlevées avec 1,8 fois moins d'erreur médiane que l'interpolation linéaire sur
+    # G7, 7,7 fois moins sur G1 (tables à 84 et 79 nœuds, recompté le 2026-12-09). Ce défaut-ci reste de toute façon un bouche-trou,
     # signalé par `provenance` — les jeux mesurés fournissent leur propre table.
     Cd0_func::Function                = (Ma) -> cd_g7_spline(Ma)
     Cda2::Union{Float64,Function}     = 3.5     # yaw drag coefficient C_{D,δ²}
@@ -1863,15 +1912,17 @@ Base.@kwdef struct ShotParameters6DOF
     temp_F::Float64             = 59.0
     pressure_inhg::Float64      = 29.92
     humidity_pct::Float64       = 0.0
-    altitude_ft::Float64        = 0.0
+    altitude_ft::Float64        = 0.0       # read only when pressure_is_sea_level
+    pressure_is_sea_level::Bool = false     # true: pressure_inhg is a QNH (station_pressure_inhg)
 
-    # Wind
+    # Wind (same convention as ShotParameters: where the wind comes FROM, counter-
+    # clockwise from 12 o'clock; 90° = from the left, 9 o'clock, pushes right)
     wind_speed_mph::Float64     = 0.0
     wind_angle_deg::Float64     = 90.0
 
     # Target
     target_range_yd::Float64    = 1000.0
-    zero_range_yd::Float64      = 100.0
+    zero_range_yd::Float64      = 100.0     # the 6-DOF trajectory itself is back at muzzle height here (no sight height)
 
     # Aerodynamic coefficients
     aero::AeroCoefficients6DOF  = AeroCoefficients6DOF()
@@ -2003,10 +2054,10 @@ bullet here with measured values — using its published contour
 
 | | measured | this function | solid cylinder |
 |---|---:|---:|---:|
-| Ix | 7.23e-8 kg·m² | +0.4 % | +15 % |
-| Iy | 5.38e-7 kg·m² | +2 % | **+71 %** |
-| Iy/Ix | 7.44 | +2 % | +49 % |
-| CG from base | 0.474 in | −1 % | — |
+| Ix | 7.23e-8 kg·m² | −0.2 % | +15 % |
+| Iy | 5.38e-7 kg·m² | +2.4 % | **+71 %** |
+| Iy/Ix | 7.44 | +2.6 % | +49 % |
+| CG from base | 0.474 in | −0.5 % | — |
 
 The `Iy/Ix` ratio is what governs both the gyroscopic coupling in the rate
 equations and the yaw of repose, so that is the column that matters. The
@@ -2022,6 +2073,15 @@ function bullet_inertia(mass_kg::Real, caliber_m::Real, length_m::Real;
     g = geometry
     L = length_m / caliber_m                    # total length, in calibers
     d3 = caliber_m^3                            # calibers³ → m³
+    # A contour that cannot exist would integrate to a plausible-looking number:
+    # a boat tail whose base radius comes out negative gave 19 686 kg/m³ without a
+    # word until 2026-12-09.
+    r_base = 0.5 - g.bt_len_cal * tand(g.bt_deg)
+    r_base > 0 || throw(ArgumentError(
+        "boat tail of $(g.bt_len_cal) cal at $(g.bt_deg)° leaves a base radius of $(round(r_base, digits=3)) cal"))
+    0 <= g.meplat_cal < 1 || throw(ArgumentError("meplat of $(g.meplat_cal) cal: must lie in [0, 1)"))
+    0 < g.nose_frac && g.bt_len_cal + g.nose_frac * L <= L || throw(ArgumentError(
+        "nose ($(g.nose_frac) of $(round(L, digits=2)) cal) and boat tail ($(g.bt_len_cal) cal) overlap"))
     r(z) = _profile(g, L, z)
 
     # Volume-based quantities, all in caliber units; density restores the scale.
@@ -2160,16 +2220,23 @@ function dynamic_stability_6dof(CLa::Real, CD::Real, CMpa::Real,
 end
 
 """
-    dynamic_stability_6dof(aero, mach, m, d, Ix, Iy) -> Sd
+    dynamic_stability_6dof(aero, mach, m, d, Ix, Iy; alpha=0.0) -> Sd
 
-Convenience method taking the module's own coefficient set. The lift-curve slope
-is recovered from the normal-force slope as `C_Lα = C_Nα − C_D`, and the drag is
-read from `aero.Cd0_func` at the given Mach number.
+Convenience method taking the module's own coefficient set, each coefficient read at
+`mach` and total yaw `alpha` [rad] — constants and tables alike, as `solve_6dof` reads
+them. The lift-curve slope is recovered from the normal-force slope as
+`C_Lα = C_Nα − C_D`, the drag from `aero.Cd0_func`. For a yaw-dependent `C_Mpα`, pass
+the `alpha` of the motion being described (see the warning above).
+
+Until 2026-12-09 this method passed the coefficient fields on as they were, and every
+measured set — whose coefficients are tables, i.e. functions — threw a MethodError.
 """
 function dynamic_stability_6dof(aero::AeroCoefficients6DOF, mach::Real,
-                                 m::Real, d::Real, Ix::Real, Iy::Real)
+                                 m::Real, d::Real, Ix::Real, Iy::Real;
+                                 alpha::Real=0.0)
     CD = aero.Cd0_func(mach)
-    return dynamic_stability_6dof(aero.CNa - CD, CD, aero.CMpa, aero.CMq_CMad,
+    c(x) = _as_coef(x)(mach, alpha)
+    return dynamic_stability_6dof(c(aero.CNa) - CD, CD, c(aero.CMpa), c(aero.CMq_CMad),
                                   m * d^2 / Ix, m * d^2 / Iy)
 end
 
@@ -2247,17 +2314,10 @@ function _interp1(xs::Vector{Float64}, ys::Vector{Float64}, x::Real)
     return ys[i] + (x - xs[i]) / (xs[i+1] - xs[i]) * (ys[i+1] - ys[i])
 end
 
-"""
-    mccoy_308_168_cmpa(mach, alpha_t) -> C_Mpα
-
-Magnus moment coefficient of the reference bullet, interpolated in Mach and in
-total angle of attack. `alpha_t` is in radians; the table's yaw axis is in square
-degrees, so it is converted here.
-
-Interpolation is done along yaw first, inside each of the two bracketing Mach
-rows, then between them — the yaw breakpoints are not the same from one Mach to
-the next, so a plain rectangular bilinear scheme would not apply.
-"""
+# Interpolation along yaw first, inside each of the two bracketing Mach rows, then
+# between them — the yaw breakpoints differ from one Mach to the next, so a plain
+# rectangular bilinear scheme would not apply. `alpha_t` in radians; the tables'
+# yaw axis is in square degrees.
 function _interp_yaw_table(rows, mach::Real, alpha_t::Real)
     a2 = rad2deg(alpha_t)^2
     mach <= rows[1][1] && return _interp1(rows[1][2], rows[1][3], a2)
@@ -2270,6 +2330,13 @@ function _interp_yaw_table(rows, mach::Real, alpha_t::Real)
     return lo + f * (hi - lo)
 end
 
+"""
+    mccoy_308_168_cmpa(mach, alpha_t) -> C_Mpα
+
+Magnus moment coefficient of the reference bullet, interpolated in Mach and in
+total angle of attack (`alpha_t` in radians; the table's yaw axis is in square
+degrees, converted here). Yaw first within each bracketing Mach row, then Mach.
+"""
 mccoy_308_168_cmpa(mach::Real, alpha_t::Real) =
     _interp_yaw_table(MCCOY_308_168_CMPA_TABLE, mach, alpha_t)
 
@@ -2642,7 +2709,10 @@ function _brl_interp(tab::AbstractMatrix, name::AbstractString, which::Symbol)
     return function (Ma)
         if Ma < lo_w || Ma > hi_w
             @warn "BRL-MR-3476 : $name du $which extrapolé hors de la bande de tir" *
-                  " (Mach $(round(Ma, digits=3)) hors de [$lo, $hi]) — valeur bloquée au bord" maxlog = 1
+                  " (Mach $(round(Ma, digits=3)) hors de [$lo, $hi]) — valeur bloquée au bord" maxlog = 1 _id = Symbol(name, "_", which)
+            # `_id` : `maxlog` compte par instruction, pas par courbe. Sans lui, le premier
+            # avertissement de la session taisait tous les autres (constaté le 2026-12-09 :
+            # celui du C_D0 de la L110 cachait son C_Mα et son C_Lα, et ceux de la M856).
         end
         return DragModels.interp_table(tab, Ma)
     end
@@ -2821,11 +2891,13 @@ end
 A 5.56 mm NATO shot with the **measured** moments of inertia of Table 1 and the
 measured aerodynamics of [`brl3476_aero`](@ref).
 
-⚠️ Two inputs are *not* from the report and are set to service values: the twist,
-taken as the 1:7″ of the M16A2 and M249 that the report discusses in its
+⚠️ Four inputs are *not* from the report. Two are set to service values: the
+twist, taken as the 1:7″ of the M16A2 and M249 that the report discusses in its
 dispersion section, and the muzzle velocity, taken as the highest Mach of the test
-series converted at ICAO sea level (Mach 2.730 → 3048 fps for the M855). Override
-them for any specific rifle.
+series converted at ICAO sea level (Mach 2.730 → 3048 fps for the M855). Two are
+borrowed from [`mccoy_308_168_shot`](@ref) for want of anything better: the
+25 rad/s tip-off rate, measured on a .308 rifle, and the 600-yard zero and target
+range. Override them for any specific rifle.
 """
 function brl3476_shot(which::Symbol = :m855; kwargs...)
     p = BRL3476_PHYSICAL[which]
@@ -2866,8 +2938,10 @@ Published results to check a run against: muzzle gyroscopic stability factor
 and about **2.2°** over 580–600 yards (Figure 9.4); and, over the whole 1000
 yards, an amplitude that never exceeds 5 degrees. The published drift (9.3 in at
 1000 yards, Figure 9.8) excludes the aerodynamic jump (validation_derive_91.jl); the
-run without tip-off gives 9.28 in since the lift correction of 2026-12-09, 12.12 in
-before it.
+run without tip-off gives 9.24 in since the corrections of 2026-12-09 (12.12 in
+before them). McCoy's launch elevation for the 1000-yard zero is 14.68 mrad; the
+6-DOF, zeroed on its own trajectory since the same day, finds 14.68 mrad too
+(14.48 without the tip-off).
 """
 function mccoy_308_168_shot(; kwargs...)
     lb_in2 = 0.45359237 * 6.4516e-4        # 1 lb·in² -> kg·m²
@@ -2956,7 +3030,7 @@ actually attained; the drop column reaches its round-off floor near 1e-6 m.
 
 !!! note "Validated against the published reference case"
     Checked against [`mccoy_308_168_shot`](@ref), last on 2026-12-09 after the lift
-    correction (item 4 below):
+    correction (item 4 below), the sin α moments and the 6-DOF zero (items 5–6):
 
     | | published | here |
     |---|---:|---:|
@@ -2965,8 +3039,8 @@ actually attained; the drop column reaches its round-off floor near 1e-6 m.
     | 180–200 yd (Fig. 9.3) | ~1.75° | **1.70°** |
     | 580–600 yd (Fig. 9.4) | ~2.2° | **2.32°** |
     | over 1000 yd | never > 5° | **5.47°** |
-    | drift at 1000 yd, no tip-off | 9.3 in (Fig. 9.8) | **9.28 in** |
-    | drop at the 1000 yd zero | ≈ 0 | **−0.20 m** |
+    | drift at 1000 yd, no tip-off | 9.3 in (Fig. 9.8) | **9.24 in** |
+    | launch elevation, 1000 yd zero | 14.68 mrad | **14.68 mrad** |
 
     Getting here took **four** corrections. The first three were found together,
     and no two of them were enough:
@@ -2992,6 +3066,13 @@ actually attained; the drop column reaches its round-off floor near 1e-6 m.
        epicyclic frequency: the growth exponent of the slow arm between 100 and
        300 m, in the linear regime of §10.11's constants, was 1.052 against
        McCoy's 1.283; it is now 1.280.
+    5. (2026-12-09) the overturning and Magnus moments grew as tan α (crossflow
+       over the axial speed) and the Magnus force as α, where McCoy's vector forms
+       give sin α: 6 % too much moment at 20° of yaw, 11 % at 26°. Negligible on the
+       bullet; on the 70° shell it moved the Ch7/70 range from −0.1 to −0.3 %.
+    6. (2026-12-09) `zero_range_yd` was met by a point-mass model, and the 6-DOF
+       missed its own zero by −0.20 m at 1000 yd (the tip-off's vertical jump). It
+       is now met by the 6-DOF itself, and lands on McCoy's 14.68 mrad.
 
     Cross-checks that now agree: the growth rate in the linear regime matches
     McCoy's λ_S (to 0.3 %, since correction 4), and the amplitude settles inside
@@ -3009,12 +3090,12 @@ actually attained; the drop column reaches its round-off floor near 1e-6 m.
     | | range | time of flight | summit |
     |---|---:|---:|---:|
     | Charge 1, 45° | −0.0 % | +0.2 % | −0.2 % |
-    | Charge 1, 70° | +0.2 % | −0.5 % | −0.3 % |
+    | Charge 1, 70° | +0.1 % | −0.2 % | −0.3 % |
     | Charge 7, 45° | −0.1 % | +0.0 % | −0.1 % |
-    | Charge 7, 70° | −0.1 % | −0.2 % | +0.2 % |
+    | Charge 7, 70° | −0.3 % | −0.1 % | +0.2 % |
 
     Muzzle `Sg` comes out 3.13 and 1.62 against the published 3.1 and 1.6. The
-    sharpest check is Figure 9.11: at apogee the solver swings between **0.14° and
+    sharpest check is Figure 9.11: at apogee the solver swings between **0.15° and
     4.10°**, where the figure's inset gives a coning circle of `K_S` = 1.9° about a
     yaw of repose of 2.1° — 0.2° to 4.0°.
 
@@ -3022,8 +3103,8 @@ actually attained; the drop column reaches its round-off floor near 1e-6 m.
     summital yaw surge — 25° and 17.5° at apogee, where yaw drag runs 4.6 and 2.3
     times `C_D0` — was held responsible. It was not: the spurious induced drag of
     the body-normal lift (correction 4) added nearly three times `C_D0` more at
-    that yaw. With the wind-axis lift the yaw surge is still there, as large, and
-    the ranges come within 0.2 %. Note that the solver still carries no Coriolis
+    that yaw. With the wind-axis lift the yaw surge is still there, as large
+    (26° and 18° with the sin α moments), and the ranges come within 0.3 %. Note that the solver still carries no Coriolis
     term; over these 70 s flights the Eötvös contribution is only about 13 m in
     7300."""
 function solve_6dof(sp::ShotParameters6DOF)
@@ -3034,23 +3115,9 @@ function solve_6dof(sp::ShotParameters6DOF)
     v0  = fps_to_ms(sp.muzzle_vel_fps)
     tw  = inches_to_m(sp.twist_in)
     T_K = fahrenheit_to_kelvin(sp.temp_F)
-    P_Pa = inhg_to_pa(sp.pressure_inhg)
+    P_Pa = inhg_to_pa(station_pressure_inhg(sp))
     rho = air_density(P=P_Pa, T=T_K, H=sp.humidity_pct)
     a_s = speed_of_sound(T_K)
-
-    # Air properties at height `h` above the muzzle. The given temperature and
-    # pressure describe the launch point; the ICAO lapse carries them upward from
-    # there, so this reduces exactly to the constants above at h = 0. Holding them
-    # constant is harmless over the few metres a flat-fire trajectory rises, and
-    # badly wrong for artillery: a 70° shot tops out near 6 km, where the density
-    # is half its sea-level value.
-    @inline function air_at(h::Float64)
-        h <= 0.0 && return (rho, a_s)
-        T = T_K - Atmosphere.L * h
-        T <= 1.0 && return (rho, a_s)
-        P = P_Pa * (T / T_K)^(Atmosphere.g0 / (Atmosphere.L * Atmosphere.R_air))
-        return (air_density(P=P, T=T, H=sp.humidity_pct), speed_of_sound(T))
-    end
     A   = π * d^2 / 4.0
     tr  = yards_to_m(sp.target_range_yd)
 
@@ -3069,12 +3136,15 @@ function solve_6dof(sp::ShotParameters6DOF)
         `provenance = :measured`.""" maxlog=1
     end
 
-    # Resolve every coefficient to a (Mach, alpha_t) function, once.
-    f_Cda2 = _as_coef(aero.Cda2);  f_CNa  = _as_coef(aero.CNa)
-    f_CMa  = _as_coef(aero.CMa);   f_Clp  = _as_coef(aero.Clp)
-    f_CMqa = _as_coef(aero.CMq_CMad)
-    f_CNpa = _as_coef(aero.CNpa);  f_CMpa = _as_coef(aero.CMpa)
-    dt = sp.dt
+    # Resolve every coefficient to a (Mach, alpha_t) function, once. They travel in a
+    # NamedTuple to `_fly6`, whose specialization on it is the function barrier that
+    # lets the compiler see their concrete types: captured straight from the fields
+    # (typed `Union{Float64,Function}`), every call in the inner loop was dispatched
+    # at run time and allocated — 486 allocations per RK4 step until 2026-12-09.
+    coefs = (Cda2 = _as_coef(aero.Cda2), CNa = _as_coef(aero.CNa),
+             CMa = _as_coef(aero.CMa), Clp = _as_coef(aero.Clp),
+             CMqa = _as_coef(aero.CMq_CMad), CNpa = _as_coef(aero.CNpa),
+             CMpa = _as_coef(aero.CMpa), Cd0 = aero.Cd0_func)
 
     # Wind
     w_ang = deg2rad(sp.wind_angle_deg)
@@ -3085,22 +3155,63 @@ function solve_6dof(sp::ShotParameters6DOF)
     alpha0 = deg2rad(sp.initial_yaw_deg)
     p0 = sp.twist_direction * initial_spin_rate(v0, tw)
 
-    # Find zero angle (simplified 2D iteration). Still a first-order step, and
-    # deliberately so: this is a point-mass translation with no fast rotational
-    # mode, where Euler at `dt` is accurate and the loop only has to land a
-    # launch angle to 1e-6 m of drop at the zero range.
+    sp.integrator in (:rk4, :euler) ||
+        throw(ArgumentError("integrator must be :rk4 or :euler, got :$(sp.integrator)"))
+    sp.record_every >= 1 || throw(ArgumentError("record_every must be >= 1"))
+
+    ctx = (; m, d, A, Ix, Iy, rho, a_s, T_K, P_Pa, H = Float64(sp.humidity_pct), v0,
+           p0 = Float64(p0), alpha0, q0 = Float64(sp.initial_pitch_rate),
+           dt = Float64(sp.dt), wx, wz, rk4 = sp.integrator === :rk4, coefs)
+
+    # Zero: the launch angle at which the 6-DOF trajectory ITSELF is back at muzzle
+    # height at `zero_range_yd` (the 6-DOF carries no sight height), aerodynamic jump and yaw drag included — what sighting
+    # in on a target does. Until 2026-12-09 the angle came from a point-mass model
+    # on the zero-yaw drag, and the 6-DOF missed its own zero: −0.20 m at 1000 yd on
+    # McCoy's .308 with its 25 rad/s tip-off, nearly all of it the vertical jump.
+    # The point-mass angle now only starts a secant iteration (`_zero6`).
     # A quadrant elevation, when given, replaces the zeroing entirely: artillery
     # is laid on an angle, not sighted in on a target.
     zr = yards_to_m(sp.zero_range_yd)
     theta0 = sp.launch_angle_deg === nothing ?
-             atan(Atmosphere.g0 * zr / (2 * v0^2)) : deg2rad(sp.launch_angle_deg)
-    for _ in 1:(sp.launch_angle_deg === nothing ? 30 : 0)
+             _zero6(ctx, zr, sp.max_time_s) : deg2rad(sp.launch_angle_deg)
+
+    return _fly6(ctx, theta0, tr, sp.stop_on_impact, sp.record_every, sp.max_time_s).results
+end
+
+# Launch angle putting the 6-DOF trajectory back at muzzle height at `zr` [m], to 10 µm:
+# secant iteration on full 6-DOF flights to the zero range, started from the
+# point-mass zero. Two or three flights usually suffice.
+function _zero6(ctx::C, zr::Float64, max_time_s::Real) where {C}
+    function height_at_zero(θ)
+        r = _fly6(ctx, θ, zr, false, typemax(Int), max_time_s)
+        a, b = r.s_prev, r.s
+        return a[2] + (zr - a[1]) / (b[1] - a[1]) * (b[2] - a[2])
+    end
+    θa = _pointmass_zero(ctx, zr); ya = height_at_zero(θa)
+    abs(ya) < 1e-5 && return θa
+    θb = θa - ya / zr;             yb = height_at_zero(θb)
+    for _ in 1:8
+        abs(yb) < 1e-5 && break
+        θa, ya, θb = θb, yb, θb - yb * (θb - θa) / (yb - ya)
+        yb = height_at_zero(θb)
+    end
+    abs(yb) < 1e-5 || @warn "6-DOF zero not converged: $(yb) m at $(zr) m"
+    return θb
+end
+
+# Point-mass zero on the zero-yaw drag, Euler at the 6-DOF's `dt`, in the muzzle's air:
+# the starting point of `_zero6`.
+function _pointmass_zero(ctx::C, zr::Float64) where {C}
+    (; m, A, rho, a_s, v0, dt, coefs) = ctx
+    f_Cd0 = coefs.Cd0
+    theta0 = atan(Atmosphere.g0 * zr / (2 * v0^2))
+    for _ in 1:30
         xt, yt = 0.0, 0.0
         vxt = v0 * cos(theta0); vyt = v0 * sin(theta0)
         while xt < zr
             vt = sqrt(vxt^2 + vyt^2)
             Ma = vt / a_s
-            cd = aero.Cd0_func(Ma)
+            cd = f_Cd0(Ma)
             D = rho * cd * A / (2m)
             vxt += (-D * vt * vxt) * dt
             vyt += (-D * vt * vyt - Atmosphere.g0) * dt
@@ -3108,6 +3219,50 @@ function solve_6dof(sp::ShotParameters6DOF)
         end
         abs(yt) < 1e-6 && break
         theta0 -= yt / zr * cos(theta0)
+    end
+    return theta0
+end
+
+@inline _dot3(a, b) = a[1]*b[1] + a[2]*b[2] + a[3]*b[3]
+@inline _norm3(a) = sqrt(_dot3(a, a))
+@inline _cross3(a, b) = (a[2]*b[3] - a[3]*b[2], a[3]*b[1] - a[1]*b[3], a[1]*b[2] - a[2]*b[1])
+@inline _scale3(k, a) = (k*a[1], k*a[2], k*a[3])
+@inline _sub3(a, b) = (a[1]-b[1], a[2]-b[2], a[3]-b[3])
+
+# The three body axes, in the inertial frame: the columns of `quat_to_dcm`.
+@inline function _body_axes(q0, q1, q2, q3)
+    return ((1-2(q2^2+q3^2), 2(q1*q2+q0*q3), 2(q1*q3-q0*q2)),
+            (2(q1*q2-q0*q3), 1-2(q1^2+q3^2), 2(q2*q3+q0*q1)),
+            (2(q1*q3+q0*q2), 2(q2*q3-q0*q1), 1-2(q1^2+q2^2)))
+end
+
+"""
+    _fly6(ctx, theta0, xstop, stop_on_impact, record_every, max_time_s)
+        -> (results, s, s_prev)
+
+One 6-DOF flight at launch elevation `theta0` [rad]: RK4 (or the legacy Euler
+scheme) on the 13-component state, until the range passes `xstop` — or, with
+`stop_on_impact`, until the shot comes back to the muzzle height. Returns the recorded
+states and the last two raw states, which `solve_6dof` interpolates to place the zero.
+"""
+function _fly6(ctx::C, theta0::Float64, xstop::Float64, stop_on_impact::Bool,
+               record_every::Int, max_time_s::Real) where {C}
+    (; m, d, A, Ix, Iy, rho, a_s, T_K, P_Pa, H, v0, p0, alpha0, q0, dt, wx, wz, rk4, coefs) = ctx
+    f_Cda2, f_CNa, f_CMa, f_Clp = coefs.Cda2, coefs.CNa, coefs.CMa, coefs.Clp
+    f_CMqa, f_CNpa, f_CMpa, f_Cd0 = coefs.CMqa, coefs.CNpa, coefs.CMpa, coefs.Cd0
+
+    # Air properties at height `h` above the muzzle. The given temperature and
+    # pressure describe the launch point; the ICAO lapse carries them upward from
+    # there, so this reduces exactly to the constants above at h = 0. Holding them
+    # constant is harmless over the few metres a flat-fire trajectory rises, and
+    # badly wrong for artillery: a 70° shot tops out near 6 km, where the density
+    # is half its sea-level value.
+    @inline function air_at(h::Float64)
+        h <= 0.0 && return (rho, a_s)
+        T = T_K - Atmosphere.L * h
+        T <= 1.0 && return (rho, a_s)
+        P = P_Pa * (T / T_K)^(Atmosphere.g0 / (Atmosphere.L * Atmosphere.R_air))
+        return (air_density(P=P, T=T, H=H), speed_of_sound(T))
     end
 
     # ── State vector, 13 components ──────────────────────────────────────
@@ -3118,19 +3273,20 @@ function solve_6dof(sp::ShotParameters6DOF)
 
     # Derivative of the state, as a pure function of the state alone. Writing it
     # this way is what lets an integrator sample the slope more than once inside
-    # a step; everything else it needs is captured from the enclosing scope.
+    # a step; everything else it needs is captured from the enclosing scope. All
+    # vectors are tuples: nothing here allocates.
     function derivs6(s::NTuple{13,Float64})
         y_pos = s[2]                        # height above the muzzle, for `air_at`
         u, v_y, w_z = s[4], s[5], s[6]
         q0_q, q1_q, q2_q, q3_q = s[7], s[8], s[9], s[10]
         p_s, q_p, r_y = s[11], s[12], s[13]
 
-        R = quat_to_dcm(q0_q, q1_q, q2_q, q3_q)
-        b1 = R[:, 1]                        # body x-axis in the inertial frame
+        b1, b2, b3 = _body_axes(q0_q, q1_q, q2_q, q3_q)   # body axes, inertial frame
 
-        vrel = [u - wx, v_y, w_z - wz]      # velocity relative to the air
-        vrel_mag = norm(vrel)
-        cos_alpha = clamp(dot(vrel, b1) / (vrel_mag + 1e-20), -1.0, 1.0)
+        vrel = (u - wx, v_y, w_z - wz)      # velocity relative to the air
+        vrel_mag = _norm3(vrel)
+        vhat = _scale3(1 / (vrel_mag + 1e-20), vrel)
+        cos_alpha = clamp(_dot3(vrel, b1) / (vrel_mag + 1e-20), -1.0, 1.0)
         alpha_t = acos(cos_alpha)           # total angle of attack
 
         rho_h, a_h = air_at(y_pos)          # thins out with height; see `air_at`
@@ -3143,11 +3299,12 @@ function solve_6dof(sp::ShotParameters6DOF)
         c_CMa  = f_CMa(Ma, alpha_t);   c_Clp  = f_Clp(Ma, alpha_t)
         c_CMqa = f_CMqa(Ma, alpha_t)
         c_CNpa = f_CNpa(Ma, alpha_t);  c_CMpa = f_CMpa(Ma, alpha_t)
+        c_Cd0  = f_Cd0(Ma)
 
         # --- Forces (inertial frame) ---
         # Yaw drag follows the source's form, C_D = C_D0 + C_Dδ² sin²α_t.
-        Cd_total = aero.Cd0_func(Ma) + c_Cda2 * sin(alpha_t)^2
-        F_drag = -qbar * A * Cd_total * vrel / (vrel_mag + 1e-20)
+        Cd_total = c_Cd0 + c_Cda2 * sin(alpha_t)^2
+        F_drag = _scale3(-qbar * A * Cd_total, vhat)
 
         # Lift, in McCoy's wind-axis form: ½ρS·C_Lα·[V² x̂ − (V·x̂)V], i.e.
         # qbar·A·C_Lα·(b1 − cos α·v̂) — magnitude sin α, perpendicular to the
@@ -3166,12 +3323,13 @@ function solve_6dof(sp::ShotParameters6DOF)
         # shots, added nearly three times C_D0 of drag: the "summital yaw surge"
         # once blamed for their −2.0 and −2.5 % ranges. With the wind-axis lift the
         # §9.1 drift without tip-off comes out at 9.28 in, and every 105 mm range
-        # within 0.2 % (validation_mccoy_92.jl).
+        # within 0.2 % (validation_mccoy_92.jl); 9.24 in and 0.3 % once the
+        # moments below went from tan α to sin α, the same day.
         #
         # `AeroCoefficients6DOF.CNa` stays the NORMAL-force derivative it is
         # documented as; the lift slope is recovered from it here.
-        c_CLa = c_CNa - aero.Cd0_func(Ma)
-        F_lift = qbar * A * c_CLa * (b1 - cos_alpha * vrel / (vrel_mag + 1e-20))
+        c_CLa = c_CNa - c_Cd0
+        F_lift = _scale3(qbar * A * c_CLa, _sub3(b1, _scale3(cos_alpha, vhat)))
 
         # `vrel` is the bullet's velocity THROUGH the air, so the crossflow the
         # body actually meets is its negative — hence the leading minus. With the
@@ -3182,22 +3340,24 @@ function solve_6dof(sp::ShotParameters6DOF)
         # only flips the sign of the C_Lα term in McCoy's damping exponents — the
         # yaw then grows where it should decay. `n_hat` now orients only the
         # Magnus force below.
-        v_perp = vrel - dot(vrel, b1) * b1
-        v_perp_mag = norm(v_perp)
-        n_hat = v_perp_mag > 1e-10 ? -v_perp / v_perp_mag : zeros(3)
+        v_perp = _sub3(vrel, _scale3(_dot3(vrel, b1), b1))
+        v_perp_mag = _norm3(v_perp)
 
-        F_magnus = zeros(3)
+        F_magnus = (0.0, 0.0, 0.0)
         if v_perp_mag > 1e-10 && abs(p_s) > 1e-3
-            magnus_dir = cross(b1, n_hat)
-            magnus_dir_mag = norm(magnus_dir)
+            n_hat = _scale3(-1 / v_perp_mag, v_perp)
+            magnus_dir = _cross3(b1, n_hat)
+            magnus_dir_mag = _norm3(magnus_dir)
             if magnus_dir_mag > 1e-10
-                F_magnus = qbar * A * c_CNpa * (p_s * d / vrel_mag) *
-                           alpha_t * (magnus_dir / magnus_dir_mag)
+                # Magnitude ∝ sin α, as McCoy's (x̂ × V)-form; it read α until 2026-12-09.
+                F_magnus = _scale3(qbar * A * c_CNpa * (p_s * d / vrel_mag) *
+                                   sin(alpha_t) / magnus_dir_mag, magnus_dir)
             end
         end
 
-        F_grav = [0.0, -m * Atmosphere.g0, 0.0]
-        F_total = F_drag + F_lift + F_magnus + F_grav
+        F_total = (F_drag[1] + F_lift[1] + F_magnus[1],
+                   F_drag[2] + F_lift[2] + F_magnus[2] - m * Atmosphere.g0,
+                   F_drag[3] + F_lift[3] + F_magnus[3])
 
         # --- Moments (body frame) ---
         # BRL aeroballistic normalization: angular rates are made dimensionless
@@ -3207,9 +3367,14 @@ function solve_6dof(sp::ShotParameters6DOF)
         # silently halves all four. Like the lift sign above, the error spares the
         # epicyclic frequency and lands entirely on the damping exponents.
         pdv = p_s * d / (vrel_mag + 1e-20)
-        v_body = R' * vrel
-        alpha_p = -v_body[3] / (v_body[1] + 1e-20)   # pitch plane
-        beta_y  =  v_body[2] / (v_body[1] + 1e-20)   # yaw plane
+        # Crossflow components over |V|: the sines of the two yaw angles, as in
+        # McCoy's vector form (moments ∝ V × x̂, magnitude V² sin α). Until
+        # 2026-12-09 they were divided by the AXIAL speed instead, i.e. tangents:
+        # the overturning and Magnus moments came out 6 % too large at 20° of yaw,
+        # 11 % at 26°, and singular at 90°.
+        v_body = (_dot3(b1, vrel), _dot3(b2, vrel), _dot3(b3, vrel))
+        alpha_p = -v_body[3] / (vrel_mag + 1e-20)    # pitch plane
+        beta_y  =  v_body[2] / (vrel_mag + 1e-20)    # yaw plane
 
         # `alpha_p` and `beta_y` above are the angles of the VELOCITY relative to
         # the body; the body's own displacement from the flow is their negative.
@@ -3221,7 +3386,7 @@ function solve_6dof(sp::ShotParameters6DOF)
         #
         # The Magnus moment carries the opposite sign to the one first written
         # here. Its own sign decides the limit cycle: C_Mpα is negative at small
-        # yaw and positive past about 2.4° (Appendix A), so it must FEED the slow
+        # yaw, crosses zero near 2.1° and peaks near 2.4° (Appendix A), so it must FEED the slow
         # arm near zero and DAMP it once the yaw opens — that reversal is what
         # caps the motion. Written the other way round the two roles swap and the
         # yaw runs away, which is exactly what the solver used to do.
@@ -3253,14 +3418,19 @@ function solve_6dof(sp::ShotParameters6DOF)
         )
     end
 
-    # Quantities that are reported but never integrated.
+    # Quantities that are reported but never integrated. The Mach number is the
+    # one the forces see — air-relative speed over the local speed of sound; until
+    # 2026-12-09 it used the ground speed and the muzzle's speed of sound (0.302
+    # instead of 0.325 at the summit of the 105 mm Ch7/70 shot). `v_total` stays
+    # the ground speed.
     function diagnostics6(s::NTuple{13,Float64})
         u, v_y, w_z = s[4], s[5], s[6]
         v_total = sqrt(u^2 + v_y^2 + w_z^2)
-        b1 = quat_to_dcm(s[7], s[8], s[9], s[10])[:, 1]
-        vrel = [u - wx, v_y, w_z - wz]
-        cos_alpha = clamp(dot(vrel, b1) / (norm(vrel) + 1e-20), -1.0, 1.0)
-        return (acos(cos_alpha), v_total / a_s, v_total)
+        b1 = _body_axes(s[7], s[8], s[9], s[10])[1]
+        vrel = (u - wx, v_y, w_z - wz)
+        vrel_mag = _norm3(vrel)
+        cos_alpha = clamp(_dot3(vrel, b1) / (vrel_mag + 1e-20), -1.0, 1.0)
+        return (acos(cos_alpha), vrel_mag / air_at(s[2])[2], v_total)
     end
 
     # Classical fourth-order Runge-Kutta on the whole 13-component state.
@@ -3289,15 +3459,6 @@ function solve_6dof(sp::ShotParameters6DOF)
                 s[11] + k[11] * dt, s[12] + k[12] * dt, s[13] + k[13] * dt)
     end
 
-    step = if sp.integrator === :rk4
-        step_rk4
-    elseif sp.integrator === :euler
-        step_euler
-    else
-        throw(ArgumentError("integrator must be :rk4 or :euler, got :$(sp.integrator)"))
-    end
-    sp.record_every >= 1 || throw(ArgumentError("record_every must be >= 1"))
-
     # Initial state. The bullet leaves the bore pointing along its velocity, so the
     # attitude must carry the launch elevation `theta0` — the previous version left
     # the axis on the inertial x-axis and so injected a spurious initial angle of
@@ -3308,26 +3469,28 @@ function solve_6dof(sp::ShotParameters6DOF)
     s = (0.0, 0.0, 0.0,
          v0 * cos(theta0), v0 * sin(theta0), 0.0,
          cos(tilt/2), 0.0, 0.0, sin(tilt/2),
-         p0, sp.initial_pitch_rate, 0.0)
+         p0, q0, 0.0)
+    s_prev = s
 
     results = State6DOF[]
     t = 0.0
     n = 0
 
-    # Flat fire stops at the target range; a lofted shot stops when it comes back
-    # down, which is the only end it has. `t > 0.1` keeps the muzzle out of it.
-    stop = sp.stop_on_impact ?
-           ((st, tt) -> st[2] < 0.0 && tt > 0.1) :
-           ((st, tt) -> st[1] > tr)
-    while !stop(s, t) && t < sp.max_time_s
-        if n % sp.record_every == 0
-            alpha_t, mach, v_total = diagnostics6(s)
+    # Flat fire stops past `xstop`; a lofted shot stops when it comes back down,
+    # which is the only end it has. `t > 0.1` keeps the muzzle out of it.
+    while !(stop_on_impact ? (s[2] < 0.0 && t > 0.1) : (s[1] > xstop)) && t < max_time_s
+        if n % record_every == 0
+            # Names distinct from the closures' locals: a name shared with the
+            # enclosing function is shared by reference, and boxed (an allocation
+            # on every use) — that was most of the per-step cost until 2026-12-09.
+            rec_alpha, rec_mach, rec_v = diagnostics6(s)
             push!(results, State6DOF(t, s[1], s[2], s[3], s[4], s[5], s[6],
                   s[7], s[8], s[9], s[10], s[11], s[12], s[13],
-                  alpha_t, mach, v_total))
+                  rec_alpha, rec_mach, rec_v))
         end
 
-        s = step(s)
+        s_prev = s
+        s = rk4 ? step_rk4(s) : step_euler(s)
 
         # Renormalize the quaternion: any integrator drifts off the unit sphere.
         # How fast it drifts is also the cheapest accuracy check available — the
@@ -3343,14 +3506,14 @@ function solve_6dof(sp::ShotParameters6DOF)
     end
 
     # With decimated output the last sample would otherwise fall short of the end.
-    if n % sp.record_every != 0
-        alpha_t, mach, v_total = diagnostics6(s)
+    if n % record_every != 0
+        rec_alpha, rec_mach, rec_v = diagnostics6(s)
         push!(results, State6DOF(t, s[1], s[2], s[3], s[4], s[5], s[6],
               s[7], s[8], s[9], s[10], s[11], s[12], s[13],
-              alpha_t, mach, v_total))
+              rec_alpha, rec_mach, rec_v))
     end
 
-    return results
+    return (results = results, s = s, s_prev = s_prev)
 end
 
 end # module SixDOF
@@ -3431,7 +3594,7 @@ for r in temp_table
 end
 
 # ── Example 6: BC from two chronographs ──
-bc_est = bc_from_two_chronographs(2700.0, 2475.0, 300.0,
+bc_est = bc_from_two_chronographs(2700.0, 2580.0, 300.0,
             caliber_in=0.264, mass_gr=140.0, drag_model=:G7)
 println("\nEstimated BC (G7) from two chronos: $(round(bc_est, digits=3))")
 
