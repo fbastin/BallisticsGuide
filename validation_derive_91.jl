@@ -20,6 +20,14 @@
 #     600 yd. Le 6-DOF sans perturbation (12,1 po), qui n'impose pas l'équilibre mais le laisse s'établir, et la formule
 #     empirique de Litz (11,6 po) donnent l'équilibre. Comment le livre a obtenu sa courbe n'est pas établi.
 #
+# RÉVISION DU 2026-12-09 — l'écart venait du solveur. Sa portance était C_Nα·α le long de la normale au CORPS, à côté
+# d'une traînée le long de la vitesse : la composante normale de la traînée comptait deux fois (pente C_Lα + C_D0,
+# traînée induite parasite). Portance en axes vent, comme chez McCoy : le 6-DOF sans perturbation donne 9,28 po,
+# pour 9,3 publiés. Le constat 3 ne tient donc plus comme explication : ses 12,6 po d'« équilibre » sont ceux d'un
+# lacet de repos linéaire, alors que, même sans perturbation, le bras lent du 6-DOF croît (il n'est pas amorti aux
+# petits lacets, §10.11) et atteint ~5° à 1 000 yd. Les constats 1 et 2 restent ; leurs chiffres sont ceux qu'imprime
+# le script (ceux du commit 5468d1f datent d'avant la correction).
+#
 # Le constat 1 tourne sur une COPIE du module dont l'état initial porte la perturbation sur q et r selon un angle φ
 # (q = 25 cos φ, r = 25 sin φ) ; rien n'est modifié dans src/.
 

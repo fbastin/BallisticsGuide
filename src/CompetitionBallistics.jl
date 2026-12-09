@@ -2865,9 +2865,9 @@ Published results to check a run against: muzzle gyroscopic stability factor
 **1.70**; pitch-yaw amplitude of about **1.75°** over 180–200 yards (Figure 9.3)
 and about **2.2°** over 580–600 yards (Figure 9.4); and, over the whole 1000
 yards, an amplitude that never exceeds 5 degrees. The published drift (9.3 in at
-1000 yards, Figure 9.8) is NOT reproduced: it excludes the aerodynamic jump and follows
-from the book's own yaw-of-repose curve (Figure 9.7), which starts from zero at the
-muzzle where linear equilibrium already gives 0.0022°; see validation_derive_91.jl.
+1000 yards, Figure 9.8) excludes the aerodynamic jump (validation_derive_91.jl); the
+run without tip-off gives 9.28 in since the lift correction of 2026-12-09, 12.12 in
+before it.
 """
 function mccoy_308_168_shot(; kwargs...)
     lb_in2 = 0.45359237 * 6.4516e-4        # 1 lb·in² -> kg·m²
@@ -2955,18 +2955,21 @@ actually attained; the drop column reaches its round-off floor near 1e-6 m.
     physical into a run.
 
 !!! note "Validated against the published reference case"
-    Checked on 2026-08-13 against [`mccoy_308_168_shot`](@ref):
+    Checked against [`mccoy_308_168_shot`](@ref), last on 2026-12-09 after the lift
+    correction (item 4 below):
 
     | | published | here |
     |---|---:|---:|
     | muzzle Sg | 1.70 | **1.701** |
     | first maximum yaw | 2.0° | **1.97°** |
-    | 180–200 yd (Fig. 9.3) | ~1.75° | **1.53°** |
-    | 580–600 yd (Fig. 9.4) | ~2.2° | **2.09°** |
-    | over 1000 yd | never > 5° | **5.19°** |
-    | drop at the 1000 yd zero | ≈ 0 | **−0.24 m** |
+    | 180–200 yd (Fig. 9.3) | ~1.75° | **1.70°** |
+    | 580–600 yd (Fig. 9.4) | ~2.2° | **2.32°** |
+    | over 1000 yd | never > 5° | **5.47°** |
+    | drift at 1000 yd, no tip-off | 9.3 in (Fig. 9.8) | **9.28 in** |
+    | drop at the 1000 yd zero | ≈ 0 | **−0.20 m** |
 
-    Getting here took **three** corrections, and no two of them were enough:
+    Getting here took **four** corrections. The first three were found together,
+    and no two of them were enough:
 
     1. the normal force was applied along `+v_perp` — that is, along the bullet's
        own crossflow rather than the air's, so the lift pointed the wrong way;
@@ -2982,9 +2985,17 @@ actually attained; the drop column reaches its round-off floor near 1e-6 m.
     normal force over-damps to extinction (0.02° by 600 yd), which reads as a
     refutation and is not one.
 
+    4. (2026-12-09) the lift was the normal force `C_Nα·α` along the BODY normal,
+       next to a drag along −v̂: the drag's normal component was counted twice,
+       for an effective lift slope `C_Lα + C_D0` and a spurious induced drag. It
+       is now McCoy's wind-axis lift (see `derivs6`). This one, too, spared the
+       epicyclic frequency: the growth exponent of the slow arm between 100 and
+       300 m, in the linear regime of §10.11's constants, was 1.052 against
+       McCoy's 1.283; it is now 1.280.
+
     Cross-checks that now agree: the growth rate in the linear regime matches
-    McCoy's λ_S, and the amplitude settles inside the 1.90° limit cycle that eq.
-    (13.62)–(13.65) predict from the same coefficients. §10.11 states the mechanism
+    McCoy's λ_S (to 0.3 %, since correction 4), and the amplitude settles inside
+    the 1.90° limit cycle that eq. (13.62)–(13.65) predict from the same coefficients. §10.11 states the mechanism
     outright — the slow arm is undamped at small yaw, and `C_Mpα` becoming less
     negative at larger yaw is what bounds it.
 
@@ -2997,23 +3008,24 @@ actually attained; the drop column reaches its round-off floor near 1e-6 m.
 
     | | range | time of flight | summit |
     |---|---:|---:|---:|
-    | Charge 1, 45° | −0.3 % | +0.2 % | −0.3 % |
-    | Charge 1, 70° | −2.2 % | +0.2 % | −0.4 % |
-    | Charge 7, 45° | −0.5 % | −0.1 % | −0.6 % |
-    | Charge 7, 70° | −4.3 % | +0.0 % | −1.4 % |
+    | Charge 1, 45° | −0.0 % | +0.2 % | −0.2 % |
+    | Charge 1, 70° | +0.2 % | −0.5 % | −0.3 % |
+    | Charge 7, 45° | −0.1 % | +0.0 % | −0.1 % |
+    | Charge 7, 70° | −0.1 % | −0.2 % | +0.2 % |
 
     Muzzle `Sg` comes out 3.13 and 1.62 against the published 3.1 and 1.6. The
-    sharpest check is Figure 9.11: at apogee the solver swings between **0.25° and
-    4.02°**, where the figure's inset gives a coning circle of `K_S` = 1.9° about a
+    sharpest check is Figure 9.11: at apogee the solver swings between **0.14° and
+    4.10°**, where the figure's inset gives a coning circle of `K_S` = 1.9° about a
     yaw of repose of 2.1° — 0.2° to 4.0°.
 
-    The two 70° ranges are the weakest numbers here, and the cause is identified
-    rather than hidden: it is not base drag — no single factor on `C_D0` aligns all
-    four cases — but the summital yaw surge, which reaches 21–26° there against
-    1.5–4° at 45°, and where yaw drag runs three to five times `C_D0`. Range in that
-    regime is governed by the accuracy of a 20° yaw, not by the integration. Note
-    also that the solver still carries no Coriolis term; over these 70 s flights
-    the Eötvös contribution is only about 13 m in 7300."""
+    Until 2026-12-09 the two 70° ranges fell short by 2.0 and 2.5 %, and the
+    summital yaw surge — 25° and 17.5° at apogee, where yaw drag runs 4.6 and 2.3
+    times `C_D0` — was held responsible. It was not: the spurious induced drag of
+    the body-normal lift (correction 4) added nearly three times `C_D0` more at
+    that yaw. With the wind-axis lift the yaw surge is still there, as large, and
+    the ranges come within 0.2 %. Note that the solver still carries no Coriolis
+    term; over these 70 s flights the Eötvös contribution is only about 13 m in
+    7300."""
 function solve_6dof(sp::ShotParameters6DOF)
     # Convert to SI
     m   = grains_to_kg(sp.mass_grains)
@@ -3137,24 +3149,42 @@ function solve_6dof(sp::ShotParameters6DOF)
         Cd_total = aero.Cd0_func(Ma) + c_Cda2 * sin(alpha_t)^2
         F_drag = -qbar * A * Cd_total * vrel / (vrel_mag + 1e-20)
 
+        # Lift, in McCoy's wind-axis form: ½ρS·C_Lα·[V² x̂ − (V·x̂)V], i.e.
+        # qbar·A·C_Lα·(b1 − cos α·v̂) — magnitude sin α, perpendicular to the
+        # velocity, on the side the nose points. The drag above already acts
+        # along −v̂, so the lift has to be taken in the same (wind) axes.
+        #
+        # ⚠️ UNTIL 2026-12-09 THIS WAS `qbar·A·C_Nα·α` ALONG THE BODY NORMAL, with
+        # C_Nα = C_Lα + C_D0 (the sets below are built that way). A body-normal
+        # force is right only when paired with an AXIAL force along −b1; paired with
+        # a drag along −v̂, the C_D0·α part of C_Nα counted the drag's normal
+        # component a second time. Effective lift slope C_Lα + C_D0 (+12 % on the
+        # .308 168 gr), plus a spurious induced drag C_Nα·α·sin α. In McCoy's
+        # damping exponents it slowed the slow arm's growth by 18 %, left the §9.1
+        # drift at 12.1 in against 9.3 published — a gap that commit 5468d1f
+        # attributed to Figure 9.7 — and, at the 25° summital yaw of the 70° 105 mm
+        # shots, added nearly three times C_D0 of drag: the "summital yaw surge"
+        # once blamed for their −2.0 and −2.5 % ranges. With the wind-axis lift the
+        # §9.1 drift without tip-off comes out at 9.28 in, and every 105 mm range
+        # within 0.2 % (validation_mccoy_92.jl).
+        #
+        # `AeroCoefficients6DOF.CNa` stays the NORMAL-force derivative it is
+        # documented as; the lift slope is recovered from it here.
+        c_CLa = c_CNa - aero.Cd0_func(Ma)
+        F_lift = qbar * A * c_CLa * (b1 - cos_alpha * vrel / (vrel_mag + 1e-20))
+
         # `vrel` is the bullet's velocity THROUGH the air, so the crossflow the
         # body actually meets is its negative — hence the leading minus. With the
-        # nose pitched up, `v_perp` points down while the normal force must point
-        # up. Taking `+v_perp` inverts the lift, and that inversion hides well: it
-        # leaves the epicyclic frequency untouched (P and M are set by C_Mα and
-        # the spin, not by the forces) and only flips the sign of the C_Lα term in
-        # McCoy's damping exponents — the yaw then grows where it should decay.
-        # `n_hat` also orients the Magnus force below, so both follow from this
-        # one direction.
+        # nose pitched up, `v_perp` points down while `n_hat` must point up — the
+        # side the lift above falls on. Taking `+v_perp` inverted the lift until
+        # 2026-08-13, and that inversion hid well: it leaves the epicyclic frequency
+        # untouched (P and M are set by C_Mα and the spin, not by the forces) and
+        # only flips the sign of the C_Lα term in McCoy's damping exponents — the
+        # yaw then grows where it should decay. `n_hat` now orients only the
+        # Magnus force below.
         v_perp = vrel - dot(vrel, b1) * b1
         v_perp_mag = norm(v_perp)
-        if v_perp_mag > 1e-10
-            n_hat = -v_perp / v_perp_mag
-            F_lift = qbar * A * c_CNa * alpha_t * n_hat
-        else
-            n_hat = zeros(3)
-            F_lift = zeros(3)
-        end
+        n_hat = v_perp_mag > 1e-10 ? -v_perp / v_perp_mag : zeros(3)
 
         F_magnus = zeros(3)
         if v_perp_mag > 1e-10 && abs(p_s) > 1e-3

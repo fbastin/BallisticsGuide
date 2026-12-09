@@ -8,7 +8,11 @@
 #
 # Rien ici n'a servi a calibrer quoi que ce soit : les trois corrections du
 # 2026-08-13 (signe de la force normale, signe du Magnus, convention BRL) ont
-# ete etablies sur le cas 9.1 seul.
+# ete etablies sur le cas 9.1 seul, et celle du 2026-12-09 (portance en axes
+# vent au lieu de C_N_alpha le long de la normale au corps) sur la theorie
+# lineaire : l'exposant de croissance du bras lent avec les constantes du
+# paragraphe 10.11. Elle a ramene les quatre portees de -0,3/-2,0/-0,5/-2,5 %
+# a moins de 0,2 %.
 #
 # Sorties publiees (p. 201, table 9.4, figure 9.11) :
 #   charge 1, 45 deg : portee 3760 m,  duree > 28,5 s,  sommet ~1000 m
@@ -83,7 +87,7 @@ function lacet()
 end
 
 function sommet()
-    println("\n=== 4. D'ou vient le residu de portee a 70 degres ===")
+    println("\n=== 4. Le lacet sommital a 70 degres, et ce qu'il ne coute pas ===")
     println("   cas         lacet a l'apogee   surcroit de trainee   ecart de portee")
     for (ch, qe, xr) in [(1,45,3760.0), (1,70,2320.0), (7,45,11500.0), (7,70,7300.0)]
         tj = solve_6dof(mccoy_105mm_m1_shot(twist_cal = 18, charge = ch, qe_deg = qe))
@@ -94,16 +98,16 @@ function sommet()
                 ch, qe, a, 3.2 * sind(a)^2 / 0.124 * 100, ec(tj[end].x, xr))
     end
     println("""
-   Ce n'est pas la trainee de base : aucun facteur unique sur C_D0 n'aligne les
-   quatre cas (a x0,90 le Ch7/70 tombe juste mais le Ch7/45 part a +3,6 %).
-   Le residu est propre au site eleve, et la lecture est directe : a 45 degres
-   McCoy note que << le lacet de repos au sommet n'est pas grand >>, on trouve
-   1,5 et 4,0 degres, et la portee tombe a 0,5 %. A 70 degres la montee
-   sommitale porte le lacet a 21-26 degres, ou la trainee de lacet vaut trois a
-   cinq fois C_D0 : la portee y depend de l'exactitude d'un lacet de 20 degres
-   bien plus que de l'integration. McCoy choisit d'ailleurs ce site comme cas le
-   plus defavorable, quelques degres sous l'angle de basculement de l'obus.
-   L'effet Eotvos, absent du solveur, ne vaut lui que ~13 m sur 7300.""")
+   A 70 degres la montee sommitale porte le lacet a 17-25 degres, ou la
+   trainee de lacet vaut deux a cinq fois C_D0 ; McCoy choisit ce site comme
+   cas le plus defavorable, quelques degres sous l'angle de basculement.
+   Jusqu'au 2026-12-09 les portees y tombaient a -2,0 et -2,5 %, et ce lacet
+   en etait tenu pour responsable. Il ne l'etait pas : la portance, appliquee
+   en C_N_alpha le long de la normale au corps a cote d'une trainee le long de
+   la vitesse, ajoutait une trainee induite parasite C_N_alpha.alpha.sin(alpha),
+   pres de trois fois C_D0 a 25 degres. Portance en axes vent, meme lacet
+   sommital : les quatre portees tiennent a 0,2 %.
+   L'effet Eotvos, absent du solveur, ne vaut que ~13 m sur 7300.""")
 end
 
 stabilite(); trajectoires(); lacet(); sommet()

@@ -147,7 +147,7 @@ with Reloading Guide and Julia Implementations}\\[2cm]
 {\large\itshape Merging Core Theory, Advanced Effects, and Practical Shooting Tools\\
 Drag Models (G1--G8), Coriolis \& E\"otv\"os Effects, Spin Drift,\\
 Aerodynamic Jump, Wind Deflection, and Handloading Data}\\[1.5cm]
-{\large Version 3.8 --- \today}
+{\large Version 3.9 --- \today}
 \end{titlepage}
 
 \begin{abstract}
@@ -166,6 +166,8 @@ Version 3.6 (2026-10-20) gives a source to the three tables of the reloading cha
 Version 3.7 (2026-10-20) adds to the 6-DOF chapter a worked comparison of the 6-DOF, a point mass and the 3-DOF G7 solver on the same shot (Table~\ref{tab:model_comparison}): with the same drag, the point mass stays within 1.7\,\% of the 6-DOF, while the choice of drag curve moves the result by 2.5 to 4.2\,\%. The binding constraint is the data, as the chapter says.
 
 Version 3.8 (2026-10-22) corrects the length of the Berger 105\,gr Hybrid Target in the 6mm BR worked example: 1.282\,in, attributed to Berger, is the value of a collective length list; Berger publishes 1.256\,in \citep{berger_charts}. The muzzle $S_g$ rises from 1.49 to 1.58, above the 1.5 threshold of full BC, and the spin drift at 1000 yards from 8.2 to 8.5 inches.
+
+Version 3.9 (2026-12-09) corrects the lift force of the 6-DOF solver. It applied the normal-force derivative $C_{N_\alpha} = C_{L_\alpha} + C_{D_0}$ along the body normal, next to a drag along the velocity, which counts the normal component of the drag twice (Section~\ref{sec:6dof_forces}). With McCoy's wind-axis lift, the growth rate of the slow mode matches his linear theory to 0.3\,\% (it was 18\,\% low), the ranges of the four 105\,mm trajectories come within 0.2\,\% of the published ones (they were up to 2.5\,\% short), and the drift of the .308 example without tip-off is 9.28 inches against 9.3 published (it was 12.1). Table~\ref{tab:model_comparison} has been recomputed: the point mass now stays within 0.5\,\% of the 6-DOF with McCoy's initial yaw rate, and the G7 runs 3.3 to 4.0\,\% above it.
 \end{abstract}
 
 \pagenumbering{roman}
@@ -1515,16 +1517,16 @@ When shooting at extreme long range, or when using modern high-BC bullets that b
 \toprule
 \textbf{Model} & \textbf{Drag} & \textbf{$T_c = 0.15$} & \textbf{$T_c = 0.40$} \\
 \midrule
-6-DOF, McCoy's initial yaw rate (25\,rad/s) & measured & 6.51\,cm & 17.54\,cm \\
-6-DOF, no initial yaw rate & measured & 6.45\,cm & 17.32\,cm \\
+6-DOF, McCoy's initial yaw rate (25\,rad/s) & measured & 6.46\,cm & 17.33\,cm \\
+6-DOF, no initial yaw rate & measured & 6.54\,cm & 17.63\,cm \\
 Point mass & measured, zero-yaw $C_{D0}$ & 6.43\,cm & 17.24\,cm \\
-3-DOF, G7 BC 0.209 & G7, BC fitted to the 6-DOF remaining velocity & 6.79\,cm & 18.19\,cm \\
-3-DOF, G7 BC 0.212 & G7, BC fitted to the 6-DOF time of flight & 6.71\,cm & 17.98\,cm \\
+3-DOF, G7 BC 0.212 & G7, BC fitted to the 6-DOF remaining velocity & 6.72\,cm & 18.01\,cm \\
+3-DOF, G7 BC 0.213 & G7, BC fitted to the 6-DOF time of flight & 6.68\,cm & 17.91\,cm \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-With the same drag, the point mass stays within 1.2 to 1.7\,\% of the full 6-DOF, and most of that gap is the yaw-induced drag of McCoy's initial yaw rate: without it, the 6-DOF falls to 6.45 and 17.32\,cm. The G7 runs are 2.5 to 4.2\,\% higher, about twice as far off, and the cause is the drag curve, not the degrees of freedom: the G7 form factor of this bullet falls from 1.19 at Mach 2.3 to 1.11 at Mach 1.1, which no single ballistic coefficient can follow. The ratio between the two powders is 2.7 in every model. The yaw-induced drag is the one effect that shows in absolute terms: with the same zero-yaw drag, the 6-DOF arrives at 1000 yards at 306.8\,m/s instead of 313.3\,m/s, and 25\,cm lower. It depends on an initial yaw rate that no shooter knows for a given rifle; a 3-DOF run whose ballistic coefficient is fitted to an observed trajectory absorbs it, as the BC~0.209 row does for the remaining velocity.
+With the same drag, the point mass stays within 0.5\,\% of the full 6-DOF with McCoy's initial yaw rate, and within 2.2\,\% of the 6-DOF without it. The G7 runs are 3.3 to 4.0\,\% higher than the first, and the cause is the drag curve, not the degrees of freedom: the G7 form factor of this bullet falls from 1.19 at Mach 2.3 to 1.11 at Mach 1.1, which no single ballistic coefficient can follow. The ratio between the two powders is 2.7 in every model. The yaw-induced drag is the one effect that shows in absolute terms: with the same zero-yaw drag, the 6-DOF arrives at 1000 yards at 308.6\,m/s instead of 313.3\,m/s, and 20\,cm lower. It depends on an initial yaw rate that no shooter knows for a given rifle; a 3-DOF run whose ballistic coefficient is fitted to an observed trajectory absorbs it, as the BC~0.212 row does for the remaining velocity.
 
 A 6-DOF model treats the bullet as a spinning rigid body. It tracks three translational coordinates (forward, up, sideways) and three rotational coordinates (yaw, pitch, roll). By doing this, a 6-DOF solver predicts yaw, precession, nutation, spin decay, and all complex gyroscopic phenomena from absolute first principles. This chapter develops the full 6-DOF equations of motion.
 
@@ -1622,22 +1624,25 @@ For small angles, this decomposes into:
 where $\gamma$ is the flight path angle.
 
 \subsection{Aerodynamic Force Components}
+\label{sec:6dof_forces}
 
 All forces are expressed in terms of dimensionless coefficients, reference area $A = \pi d^2/4$, and dynamic pressure $\bar{q} = \frac{1}{2}\rho v^2$:
 
-\textbf{Axial drag force} (opposing velocity along the symmetry axis):
+Drag and lift are written in \emph{wind axes}, as \citet{mccoy1999modern} writes them: drag along $-\hat{\vvec}$, lift perpendicular to $\vvec$ in the plane of $\vvec$ and $\bm{b}_1$.
+
+\textbf{Drag force} (opposing the velocity):
 \begin{equation}
-  F_{\mathrm{drag}} = -\bar{q}\,A\,C_{D_0}(\Mach) - \bar{q}\,A\,C_{D_{\alpha^2}}(\Mach)\,\alpha_t^2
+  \bm{F}_{\mathrm{drag}} = -\bar{q}\,A\,\left[C_{D_0}(\Mach) + C_{D_{\delta^2}}(\Mach)\,\sin^2\alpha_t\right]\hat{\vvec}
   \label{eq:6dof_drag}
 \end{equation}
-where $C_{D_0}$ is the zero-yaw drag coefficient and $C_{D_{\alpha^2}}$ is the yaw-drag coefficient.
+where $C_{D_0}$ is the zero-yaw drag coefficient and $C_{D_{\delta^2}}$ is the yaw-drag coefficient.
 
-\textbf{Normal (lift) force} (perpendicular to the symmetry axis, in the yaw plane):
+\textbf{Lift force} (perpendicular to the velocity, on the side the nose points):
 \begin{equation}
-  F_N = \bar{q}\,A\,C_{N_\alpha}(\Mach)\,\alpha_t
+  \bm{F}_{\mathrm{lift}} = \bar{q}\,A\,C_{L_\alpha}(\Mach)\left[\bm{b}_1 - \cos\alpha_t\,\hat{\vvec}\right]
   \label{eq:6dof_lift}
 \end{equation}
-where $C_{N_\alpha}$ is the normal force derivative (lift-curve slope).
+whose magnitude is $\bar{q}\,A\,C_{L_\alpha}\sin\alpha_t$. $C_{L_\alpha}$ is the lift-force derivative. Coefficient sets often give the normal-force derivative instead, $C_{N_\alpha} \approx C_{L_\alpha} + C_{D_0}$, which belongs to \emph{body} axes: perpendicular to $\bm{b}_1$, and paired with an axial force along $-\bm{b}_1$. Mixing the two frames --- $C_{N_\alpha}$ along the body normal with a drag along $-\hat{\vvec}$ --- counts the normal component of the drag twice. The lift slope becomes $C_{L_\alpha} + C_{D_0}$, and a spurious induced drag $C_{N_\alpha}\alpha_t\sin\alpha_t$ appears. The solver of this manual made that mistake until version~3.9.
 
 \textbf{Magnus force} (perpendicular to both the spin axis and the velocity--axis plane):
 \begin{equation}
@@ -1753,7 +1758,7 @@ The aerodynamic coefficients are functions of Mach number. Typical values for a 
 \midrule
 Zero-yaw drag & $C_{D_0}$ & 0.15--0.30 & From G7 table via BC \\
 Yaw drag & $C_{D_{\alpha^2}}$ & 2.0--5.0 & Drag increase with yaw \\
-Lift-curve slope & $C_{N_\alpha}$ & 2.0--3.5 & Normal force per rad \\
+Normal-force derivative & $C_{N_\alpha}$ & 2.0--3.5 & Per rad; $C_{L_\alpha} = C_{N_\alpha} - C_{D_0}$ \\
 Overturning moment & $C_{M_\alpha}$ & 2.0--4.0 & Destabilizing (positive) \\
 Spin damping & $C_{l_p}$ & $-0.005$ to $-0.02$ & Retards spin \\
 Pitch damping & $C_{M_q}+C_{M_{\dot\alpha}}$ & $-5$ to $-15$ & Damps yaw oscillation \\
@@ -2027,7 +2032,7 @@ using .CompetitionBallistics.SixDOF
 aero = AeroCoefficients6DOF(
     Cd0_func  = (Ma) -> cd_g7(Ma) * 1.02,  # from BC
     Cda2      = 3.5,       # yaw drag
-    CNa       = 2.8,       # lift-curve slope
+    CNa       = 2.8,       # normal force (C_La = CNa - C_D0)
     CMa       = 3.2,       # overturning moment
     Clp       = -0.010,    # spin damping
     CMq_CMad  = -8.0,      # pitch damping sum
