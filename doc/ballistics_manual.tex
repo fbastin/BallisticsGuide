@@ -148,7 +148,7 @@ with Reloading Guide and Julia Implementations}\\[2cm]
 {\large\itshape Merging Core Theory, Advanced Effects, and Practical Shooting Tools\\
 Drag Models (G1--G8), Coriolis \& E\"otv\"os Effects, Spin Drift,\\
 Aerodynamic Jump, Wind Deflection, and Handloading Data}\\[1.5cm]
-{\large Version 3.11 --- \today}
+{\large Version 3.12 --- \today}
 \end{titlepage}
 
 \begin{abstract}
@@ -178,6 +178,8 @@ The same version corrects the manual itself: the dynamic stability factor and cr
 
 Version 3.11 (2026-12-09) corrects the drift integration behind Section~\ref{sec:spin_drift}: the lateral velocity was not slowed by the drag, which added 35\,\% of drift at 1000 yards. Corrected, first-order theory gives the 9.3 inches McCoy publishes for his .308 example, as do his 6-DOF and the library's; Litz's formula reads 24\,\% higher. Its time exponent 1.83 holds (it was said to be too low), and a tracer drifts 35\,\% more than the formula predicts, not 42\,\%. The .308 coefficient set had inherited a placeholder Magnus force where McCoy gives none; it is now zero, and the example zeros at 14.675\,mrad (his 14.68) and drifts 9.25 inches against 9.3 published without tip-off, the 6-DOF arriving 19\,cm lower than the point mass at the same angle. Section~\ref{sec:stability6dof} explains the largest yaw of that example, $5.47^\circ$ where McCoy writes that it never exceeds 5: the slow arm levels off at 5.1 to $5.2^\circ$, and past 950 yards the fast arm becomes unstable.
 \end{abstract}
+
+Version 3.12 (2026-12-09) corrects what Section~\ref{sec:spin_drift} says of the origin of Litz's spin-drift formula. It is not fitted to Doppler radar measurements, nor to fired rounds as version 3.11 put it: Litz built it mostly from 6-DOF simulations on predicted aerodynamics, then tested it by drift firing on two bullets, within the measurement for one and 31\,\% above it for the other. Nor was it fitted at $S_g = 1.75$: his runs span 1.4 to 3.0, and three of his bullets, each simulated at two twists, follow the $\sqrt{S_g}$ law the solver uses within 0.4\,\%.
 
 \pagenumbering{roman}
 \tableofcontents
@@ -1380,16 +1382,16 @@ This equation is remarkably accurate (typically within 5\% of a complex 6-DOF so
 \section{Spin Drift}
 \label{sec:spin_drift}
 
-A spin-stabilized bullet develops a slow lateral drift in the direction of its spin. The empirical formula widely used for spin drift is Litz's \citep[eq.~6.1, p.~97]{litz2015applied}, $\Delta z = 1.25\,(S_g + 1.2)\,t^{1.83}$, fitted to Doppler radar measurements of match-grade projectiles. This manual and its solver use it with the $S_g$ dependence corrected:
+A spin-stabilized bullet develops a slow lateral drift in the direction of its spin. The formula widely used for spin drift is Litz's \citep[eq.~6.1, p.~97]{litz2015applied}, $\Delta z = 1.25\,(S_g + 1.2)\,t^{1.83}$. It is a correlation, but not one fitted to measured drift: Litz built it ``mostly'' from 6-DOF simulations of match bullets run on predicted aerodynamics, with McCoy's published .308 case and one radar track of a .50-calibre bullet (pp.~96--97). This manual and its solver use it with the $S_g$ dependence corrected:
 \begin{equation}
   \boxed{\Delta z_{\mathrm{spin}} = 1.25 \cdot 2.95\,\sqrt{S_g/1.75} \cdot t^{1.83}}
   \label{eq:spin_drift}
 \end{equation}
 where $\Delta z_{\mathrm{spin}}$ is the horizontal deflection in inches, $S_g$ is the gyroscopic stability factor, and $t$ is the time of flight in seconds.
 
-\paragraph{Why $\sqrt{S_g}$.} For a given bullet fired from barrels of different twist, the lateral acceleration from the yaw of repose is proportional to the spin rate $p$, the rate of spin decay does not depend on $p$, and $S_g \propto p^2$: drift is therefore exactly proportional to $\sqrt{S_g}$, an identity rather than a fit, confirmed to 0.00\,\% by integrating the modified point-mass drift with measured coefficients for two bullets. Litz's linear form departs from it as the bullet becomes over-stabilized: relative to the integration, $-1\,\%$ at $S_g = 1.2$, $+5\,\%$ at 2.4, $+15\,\%$ at 3.7 and $+24\,\%$ at 4.9. The corrected form replaces Litz's term $(S_g + 1.2)$ by $2.95\sqrt{S_g/1.75}$, which equals it at $S_g = 1.75$, where he fitted the formula ($1.75 + 1.2 = 2.95$), and changes match bullets at $S_g$ 1.5--2.2 by less than 3\,\%; it matters for light bullets in fast twists (a 55\,gr .223 in a 1:7 barrel, $S_g \approx 3.8$, drifts 13\,\% less than Litz's form predicts).
+\paragraph{Why $\sqrt{S_g}$.} For a given bullet fired from barrels of different twist, the lateral acceleration from the yaw of repose is proportional to the spin rate $p$, the rate of spin decay does not depend on $p$, and $S_g \propto p^2$: drift is therefore exactly proportional to $\sqrt{S_g}$, an identity rather than a fit, confirmed to 0.00\,\% by integrating the modified point-mass drift with measured coefficients for two bullets. Litz's own simulations show it too: three of his bullets, each run at two twists, follow $\sqrt{S_g}$ within 0.4\,\% at 1000 yards (pp.~107--111), where his formula makes the ratio 5 to 10\,\% too large. Litz's linear form departs from it as the bullet becomes over-stabilized: relative to the integration, $-1\,\%$ at $S_g = 1.2$, $+5\,\%$ at 2.4, $+15\,\%$ at 3.7 and $+24\,\%$ at 4.9. The corrected form replaces Litz's term $(S_g + 1.2)$ by $2.95\sqrt{S_g/1.75}$, which equals it at $S_g = 1.75$ ($1.75 + 1.2 = 2.95$), among the match bullets (his own runs span $S_g$ 1.4 to 3.0), and changes match bullets at $S_g$ 1.5--2.2 by less than 3\,\%; it matters for light bullets in fast twists (a 55\,gr .223 in a 1:7 barrel, $S_g \approx 3.8$, drifts 13\,\% less than Litz's form predicts).
 
-Two limits remain. Between different bullets at the same $S_g$, drift also scales with $I_y/I_x$ and $C_{L\alpha}/C_{M\alpha}$, which neither form captures: of four 5.56\,mm projectiles measured by the BRL and integrated at the same twist and velocity, the two ball rounds drift 17\,\% less than the formula predicts and a tracer 35\,\% more. And the formula's absolute level is not settled. On McCoy's .308 example, first-order theory with his measured coefficients gives 9.3 inches at 1000 yards, as do his 6-DOF and the library's; the formula gives 11.6, 24\,\% more, and 20\,\% more on the two ball rounds. The formula is fitted to fired rounds, the theory runs on spark-range coefficients: only measured drift can decide between them. The time exponent 1.83 holds: calibrated at 1000 yards, $t^{1.83}$ follows the integrated drift within 2\,\% from 400 to 1200 yards.
+Two limits remain. Between different bullets at the same $S_g$, drift also scales with $I_y/I_x$ and $C_{L\alpha}/C_{M\alpha}$, which neither form captures: of four 5.56\,mm projectiles measured by the BRL and integrated at the same twist and velocity, the two ball rounds drift 17\,\% less than the formula predicts and a tracer 35\,\% more. And the formula's absolute level is not settled. On McCoy's .308 example, first-order theory with his measured coefficients gives 9.3 inches at 1000 yards, as do his 6-DOF and the library's; the formula gives 11.6, 24\,\% more, and 20\,\% more on the two ball rounds. Neither figure is a measurement: the formula reproduces simulations on predicted aerodynamics, the theory runs on spark-range coefficients. Litz tested the formula afterwards by drift firing, two rifles of opposite twist fired side by side (pp.~98--103): a Berger 175\,gr bullet drifted 11.4 inches between 100 and 1000 yards (95\,\% interval 10.1 to 12.7) against 10.4 predicted, a 185\,gr bullet 6.7 inches (6.0 to 7.4) against 8.8. The formula lies within the first interval and 31\,\% above the second, and the two measured drifts stand in a ratio of 0.59 where it gives 0.85. Two bullets cannot settle the level; only more measured drift can. The time exponent 1.83 holds: calibrated at 1000 yards, $t^{1.83}$ follows the integrated drift within 2\,\% from 400 to 1200 yards.
 
 \subsection{Gyroscopic Stability Factor}
 
@@ -2062,7 +2064,7 @@ a condition symmetric about $S_d = 1$, where the right-hand side reaches its max
 \textbf{Feature} & \textbf{3-DOF} & \textbf{6-DOF} \\
 \midrule
 State variables & 6 (position + velocity) & 13 (+ quaternion + angular velocity) \\
-Spin drift & Empirical (Litz formula) & Predicted from first principles \\
+Spin drift & Correlation (Litz formula) & Predicted from first principles \\
 Yaw/precession & Not modeled & Fully resolved \\
 Magnus force & Neglected or lumped & Computed from $C_{N_{p\alpha}}$ \\
 Transonic behavior & No yaw prediction & Predicts instability onset \\

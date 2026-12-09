@@ -754,7 +754,7 @@ const ExteriorBallistics = (() => {
   // la rotation et Sg son carré : dérive ∝ √Sg, identité vérifiée à 0,00 % par intégration
   // (validation_litz_domaine.jl). La forme de Litz surestime donc les balles surstabilisées
   // (+15 % à Sg 3,7, +24 % à 4,9). On remplace son terme (Sg + 1,2) par 2,95·√(Sg/1,75), qui
-  // vaut 2,95 = 1,75 + 1,2 à Sg = 1,75 : les deux formes coïncident là où il les a ajustées.
+  // vaut 2,95 = 1,75 + 1,2 à Sg = 1,75 : les deux formes coïncident au milieu des balles de match.
   // Le facteur 1,25 de Litz reste devant (oublié dans une première écriture : −20 % partout).
   function spinDriftInches(t, sg, direction = 1) {
     return direction * 1.25 * 2.95 * Math.sqrt(Math.max(sg, 0) / 1.75) * Math.pow(t, 1.83);

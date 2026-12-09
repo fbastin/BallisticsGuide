@@ -35,9 +35,10 @@
 #           (Sg + 1.2) / sqrt(Sg)
 #
 # qui est MINIMAL en Sg = 1.2 et croit des deux cotes. Il est plat a 3 % pres
-# entre Sg = 0.8 et 2.0 -- la ou Litz a ajuste sa correlation -- et diverge
-# au-dela. La prediction est donc : Litz tient tres bien dans sa zone, et
-# SUR-ESTIME la derive des balles SUR-STABILISEES.
+# entre Sg = 0.8 et 2.0 -- la zone des balles de match -- et diverge au-dela.
+# La prediction est donc : Litz tient tres bien sur les balles de match, et
+# SUR-ESTIME la derive des balles SUR-STABILISEES. (Litz, lui, a ajuste sur des
+# calculs allant de Sg 1,36 a 3,04 : voir la LECTURE, point 2.)
 #
 # Ce script verifie cette prediction par integration, sur deux balles mesurees.
 
@@ -164,10 +165,11 @@ function balayage(b::Balle, twists_in, portee_m)
         push!(lignes, (sg, z, zl, t))
     end
     println()
-    # ecart de Litz rapporte a sa zone d'ajustement (Sg ~ 1.5-2.0)
+    # ecart de Litz rapporte au point du balayage le plus proche de Sg 1,75,
+    # au milieu des balles de match
     i0 = argmin([abs(l[1] - 1.75) for l in lignes])
     k  = lignes[i0][3] / lignes[i0][2]
-    @printf("  Recale sur Sg = %.2f (zone d'ajustement de Litz), l'ecart de Litz devient :\n",
+    @printf("  Recale sur Sg = %.2f (balles de match), l'ecart de Litz devient :\n",
             lignes[i0][1])
     print("   ")
     for (sg, z, zl, _) in lignes
@@ -204,8 +206,9 @@ function principal()
     # Sur l'axe du pas, Sg bouge par p et la derive suit sqrt(Sg). Sur l'axe de
     # la balle, Sg bouge surtout par C_Ma, et az ~ 1/C_Ma ~ Sg : la pente est
     # DEUX FOIS plus raide. Rien ne dit a priori qu'une correlation a un seul
-    # parametre puisse tenir les deux. Litz a ajuste sur des balles, pas sur des
-    # pas -- c'est donc l'axe ou son +1.2 a une chance d'etre le bon compromis.
+    # parametre puisse tenir les deux. Litz a ajuste sur les deux a la fois :
+    # quatre balles calculees chacune a deux pas, plus deux points isoles
+    # (3e ed., p. 107-112). Son +1.2 est un compromis entre les deux pentes.
     #
     # Les quatre projectiles du BRL-MR-3476 sont le seul jeu ou l'on dispose de
     # plusieurs balles MESUREES au meme calibre : deux balles ordinaires et deux
@@ -265,13 +268,14 @@ function principal()
     #   Litz     : 1.25 (Sg + 1.2) t^1.83
     #   candidat : 1.25 (Sg0 + 1.2) sqrt(Sg/Sg0) t^1.83  = 2.79 sqrt(Sg) t^1.83
     #
-    # avec Sg0 = 1.75. Meme valeur que Litz dans la zone ou Litz est ajustee,
+    # avec Sg0 = 1.75. Meme valeur que Litz au milieu des balles de match,
     # et la dependance en Sg que la theorie impose sur l'axe du pas. C'est un
     # changement d'une ligne : ni modele de plus, ni coefficient a mesurer.
     #
     # Applique depuis le 2026-10-02 : c'est la forme que sert `spin_drift_inches`, donc le
     # site. Elle corrige une forme, elle n'apporte pas d'etalonnage neuf : la formule de Litz
-    # est ajustee sur des tirs reels, ce candidat sur une theorie du premier ordre.
+    # est ajustee surtout sur des 6-DOF a aerodynamique predite (Litz, p. 96-97), ce
+    # candidat sur une theorie du premier ordre.
     litz_corrige(t, sg) = 0.0254 * 1.25 * (1.75 + 1.2) * sqrt(sg / 1.75) * t^1.83
     abs(litz_corrige(1.9, 3.0) - site_m(1.9, 3.0)) < 1e-12 ||
         error("spin_drift_inches ne sert plus le candidat : la section 5 est a revoir")
@@ -306,17 +310,21 @@ println("""
   2. LITZ DECROCHE PAR SUR-STABILISATION, PAS PAR SOUS-STABILISATION.  C'est
      l'inverse de ce que le chantier supposait. Le rapport (Sg+1.2)/sqrt(Sg)
      est MINIMAL en Sg = 1,2 et croit des deux cotes ; il est plat a 2 % pres
-     de Sg 1,0 a 2,0 -- soit toute la zone des balles de match longue distance
-     sur lesquelles Litz a ajuste -- puis diverge : +9 % a Sg 3, +17 % a Sg 4,
-     +24 % a Sg 5. La correlation est donc EXCELLENTE la ou elle a ete faite,
-     et il n'y a rien a lui reprocher de ce cote.
+     de Sg 1,0 a 2,0 -- toute la zone des balles de match longue distance --
+     puis diverge : +9 % a Sg 3, +17 % a Sg 4, +24 % a Sg 5. La correlation est
+     donc EXCELLENTE sur les balles de match. Litz l'a pourtant ajustee jusqu'a
+     Sg 3, et ses propres calculs avaient deja la forme en sqrt(Sg) : trois
+     balles simulees chacune a deux pas (.308 155 et 175 gr, 6 mm 80 gr ;
+     p. 107-111) la suivent a 0,4 % pres a 1000 yd, quand sa formule grossit
+     leur rapport de 5 a 10 %. (La table du 7 mm reprend les valeurs 6-DOF de
+     la 155 gr ; elle est laissee de cote.)
 
   3. TOUT L'ECART EN Sg TIENT DANS LA FORME (Sg + 1.2).  La section 5 le montre
      sans ambiguite : en remplacant (Sg+1.2) par 2,95 sqrt(Sg/1,75), le residu
      devient un biais CONSTANT de +24,6 % sur tout le balayage. Un biais constant
      n'est pas une erreur de forme, c'est un ecart d'etalonnage entre une
-     correlation ajustee sur des tirs reels et une theorie du premier ordre sur
-     des coefficients de couloir. Sur le cas 9.1, cette theorie (23,7 cm), le
+     correlation ajustee sur des 6-DOF a aerodynamique PREDITE (Litz, p. 96-97)
+     et une theorie du premier ordre sur des coefficients de couloir MESURES. Sur le cas 9.1, cette theorie (23,7 cm), le
      6-DOF complet (23,5 cm) et McCoy (9,3 po, 23,6 cm) concordent a 1 % ; Litz,
      29,4 cm, lit 24 % au-dessus. Sur les deux balles ordinaires de 5,56 du BRL
      (section 2), +20 %. Lequel des deux etalonnages colle aux tirs, ce banc ne
@@ -355,6 +363,14 @@ println("""
   trop a 600 yd (retire : il tient) ; tracantes sous-estimees de 42 % (au lieu
   de 26 %, la L110 a 8,6 cm pour 11,6).
 
+  MEME JOUR, PLUS TARD.  Ce banc disait la formule de Litz « ajustee sur des
+  tirs reels », dans une zone de Sg 1,0 a 2,0, et sur des balles plutot que sur
+  des pas. Litz (3e ed., p. 96-112) la tire « surtout » de 6-DOF sur
+  aerodynamique predite, plus le cas de McCoy et un suivi radar de .510 ; ses
+  calculs vont de Sg 1,36 a 3,04, quatre balles a deux pas chacune. Ses tirs
+  viennent apres (voir CE QUE CE BANC NE DIT PAS). Aucun chiffre du banc n'en
+  dependait.
+
   ─────────────────────────────────────────────────────────────────────────────
   CONSEQUENCE POUR LE 4-DOF
 
@@ -382,9 +398,15 @@ println("""
     24 %, pas laquelle des deux colle au reel. La theorie de l'angle de repos
     est du premier ordre en incidence ; sur le cas 9.1 elle concorde avec le
     6-DOF complet et avec McCoy a 1 %.
+    Les seules derives MESUREES que Litz publie (tirs simultanes a pas gauche et
+    droit, p. 98-103) ne tranchent pas : Berger 175 gr, 11,4 po de 100 a 1000 yd
+    (IC 95 % 10,1-12,7) pour 10,4 annonces ; 185 gr, 6,7 po (6,0-7,4) pour 8,8.
+    La formule est dans le premier intervalle et 31 % au-dessus du second ; le
+    rapport mesure des deux, 0,59, vaut 0,85 pour elle. Ces balles n'ont pas de
+    coefficients mesures : la theorie ne peut pas s'y confronter.
   - Le resultat de la section 1 est structurel et ne depend d'aucun etalonnage :
     il tiendrait meme si les deux methodes etaient decalees de 30 %. C'est
-    pourquoi les ecarts sont donnes RECALES sur la zone d'ajustement de Litz.
+    pourquoi les ecarts sont donnes RECALES pres de Sg 1,75.
   - Sg > 3 et temps de vol long vont rarement ensemble : une balle sur-stabilisee
     est courte, donc de faible CB, donc rarement tiree loin. L'ecart en % y est
     maximal quand la derive en cm y est petite. Sur la SS109 a 1:7 -- la
