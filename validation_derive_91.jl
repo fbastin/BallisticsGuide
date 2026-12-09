@@ -10,23 +10,25 @@
 #     orientations de la perturbation, l'écart au tir non perturbé se décompose en une partie TOURNANTE (le saut
 #     aérodynamique, opposé à la vitesse initiale du nez, comme le veut la théorie linéaire pour C_Mα > 0) et une partie
 #     FIXE, surtout verticale : la chute supplémentaire due à la traînée du lacet de 2 à 5° qu'entretient la perturbation.
-#     L'élévation de McCoy (14,68 mrad contre 14,46 sans perturbation) ne désigne donc pas un saut vers le bas.
+#     L'élévation de McCoy (14,68 mrad contre 14,48 sans perturbation) ne désigne donc pas un saut vers le bas.
 #  2. La dérive de McCoy ne contient pas le saut : 11,1 / 9,3 / 8,0 po pour 10, 12 et 14" suivent exactement l'inverse
 #     du pas, ce qu'un saut, à peu près indépendant de la rotation, casserait ; et les courbes de la figure 9.8 partent
 #     à plat de la bouche.
 #  3. Intégrée avec la portance de l'annexe A, la courbe de lacet de repos du livre (figure 9.7, relevée au pixel)
-#     donne ~9,8 po : figures 9.7 et 9.8 sont cohérentes entre elles. L'écart tient au lacet de repos lui-même : la
-#     figure le fait partir de zéro à la bouche et ne rejoindre l'équilibre linéaire (0,0022° dès la bouche) que vers
-#     600 yd. Le 6-DOF sans perturbation (12,1 po), qui n'impose pas l'équilibre mais le laisse s'établir, et la formule
-#     empirique de Litz (11,6 po) donnent l'équilibre. Comment le livre a obtenu sa courbe n'est pas établi.
+#     donne 7,5 po ; l'équilibre linéaire du lacet de repos, 9,33 po. C'est l'équilibre, pas la figure, qui rend les
+#     9,3 po publiés. La figure fait partir le lacet de repos de zéro à la bouche (0,0002° à 10 yd, quand l'équilibre
+#     vaut déjà 0,0022°) et ne le rejoint que vers 600 yd ; comment le livre a tracé ce début de courbe n'est pas
+#     établi, mais sa dérive publiée ne le suit pas.
 #
-# RÉVISION DU 2026-12-09 — l'écart venait du solveur. Sa portance était C_Nα·α le long de la normale au CORPS, à côté
-# d'une traînée le long de la vitesse : la composante normale de la traînée comptait deux fois (pente C_Lα + C_D0,
-# traînée induite parasite). Portance en axes vent, comme chez McCoy : le 6-DOF sans perturbation donne 9,28 po,
-# pour 9,3 publiés ; 9,24 po depuis le passage, le même jour, des moments en sin α (ils étaient en tan α). Le constat 3 ne tient donc plus comme explication : ses 12,6 po d'« équilibre » sont ceux d'un
-# lacet de repos linéaire, alors que, même sans perturbation, le bras lent du 6-DOF croît (il n'est pas amorti aux
-# petits lacets, §10.11) et atteint ~5° à 1 000 yd. Les constats 1 et 2 restent ; leurs chiffres sont ceux qu'imprime
-# le script (ceux du commit 5468d1f datent d'avant la correction).
+# RÉVISIONS. Le 2026-10-17, le constat 3 concluait l'inverse : figure 9,8 po, équilibre 12,6 po, et l'écart du
+# 6-DOF d'alors (12,1 po) aux 9,3 publiés imputé au début de la figure 9.7. Le 2026-12-09, la portance du 6-DOF
+# corrigée (elle comptait deux fois la traînée) l'a ramené à 9,28 po, et l'écart restant aux 12,6 po a été imputé au
+# cône lent, qui croît jusqu'à ~5° même sans perturbation. Les deux explications étaient fausses : l'intégration du
+# constat 3 oubliait que la traînée freine la vitesse latérale comme l'avance, d'où 35 % de dérive en trop à
+# 1 000 yd. Corrigée le même jour, elle donne 9,33 po. Le 6-DOF sans perturbation donne 9,25 po, et 9,32 po quand un
+# moment de Magnus constant (+0,06) supprime le cône : le cône ne change presque rien à la dérive. Équilibre
+# linéaire, 6-DOF et McCoy concordent à 1 % ; c'est la formule empirique de Litz (11,6 po) qui lit 25 % au-dessus
+# (validation_litz_domaine.jl). Les chiffres des constats 1 et 2 sont ceux qu'imprime le script.
 #
 # Le constat 1 tourne sur une COPIE du module dont l'état initial porte la perturbation sur q et r selon un angle φ
 # (q = 25 cos φ, r = 25 sin φ) ; rien n'est modifié dans src/. Depuis le 2026-12-09 le 6-DOF se zérote sur sa propre
@@ -99,7 +101,9 @@ function constat3()
         bE = 2 * Ix * p * G / (rho * S * d * v^3 * CMa)              # équilibre linéaire (McCoy ch. 10)
         bF = deg2rad(interp(FIG97, x / 0.9144))
         q = rho * S * CLa * v^2 / (2m)
-        vF += q * bF * dt; zF += vF * dt; vE += q * bE * dt; zE += vE * dt
+        # La traînée freine la vitesse latérale comme l'avance (oubliée jusqu'au 2026-12-09).
+        kd = rho * S * CD * v / (2m)
+        vF += (q * bF - kd * vF) * dt; zF += vF * dt; vE += (q * bE - kd * vE) * dt; zE += vE * dt
         x += v * dt
         if x / 0.9144 >= jal[j]
             @printf("   %5.0f yd : lacet figure %.4f°, équilibre %.4f°  |  dérive figure %5.2f po, équilibre %5.2f po\n",

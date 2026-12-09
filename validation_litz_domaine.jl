@@ -116,6 +116,10 @@ function derive_repos(b::Balle, twist_m::Float64, portee_m::Float64)
         p  += (RHO * S * b.d^2 * v * b.clp(M) / (2 * b.Ix)) * p * dt
         aR  = 2 * b.Ix * p * G / (RHO * S * b.d * v^3 * b.cma(M))
         az  = (RHO * S * b.cla(M) * v^2 / (2b.m)) * aR
+        # La traînée agit le long de la vitesse : elle freine la vitesse latérale dans la
+        # même proportion que l'avance. Oubliée jusqu'au 2026-12-09, d'où +35 % de dérive
+        # à 1 000 yd sur le .308.
+        az -= (RHO * S * b.cd0(M) * v / (2b.m)) * vz
         vz += az * dt
         z  += vz * dt
         x  += v * dt
@@ -309,29 +313,31 @@ println("""
 
   3. TOUT L'ECART EN Sg TIENT DANS LA FORME (Sg + 1.2).  La section 5 le montre
      sans ambiguite : en remplacant (Sg+1.2) par 2,95 sqrt(Sg/1,75), le residu
-     devient un biais CONSTANT de -7,5 % sur tout le balayage. Un biais constant
+     devient un biais CONSTANT de +24,6 % sur tout le balayage. Un biais constant
      n'est pas une erreur de forme, c'est un ecart d'etalonnage entre une
-     correlation ajustee sur des tirs reels et une theorie du premier ordre --
-     et l'etalonnage absolu de la theorie lineaire n'est pas meilleur : sur le
-     cas 9.1, le 6-DOF complet donne 23,5 cm et McCoy publie 23,6 cm, 26 %
-     SOUS l'integration lineaire (31,9 cm) ; Litz, 29,4 cm, tombe entre les
-     deux (validation_derive.jl, constat 3 de validation_derive_91.jl).
+     correlation ajustee sur des tirs reels et une theorie du premier ordre sur
+     des coefficients de couloir. Sur le cas 9.1, cette theorie (23,7 cm), le
+     6-DOF complet (23,5 cm) et McCoy (9,3 po, 23,6 cm) concordent a 1 % ; Litz,
+     29,4 cm, lit 24 % au-dessus. Sur les deux balles ordinaires de 5,56 du BRL
+     (section 2), +20 %. Lequel des deux etalonnages colle aux tirs, ce banc ne
+     peut pas le dire (voir plus bas).
 
-  4. L'EXPOSANT 1,83 EST TROP BAS POUR LE DOMAINE COURANT.  L'integration rend
-     2,00 jusque vers 1000 yd, et ne descend a 1,90 qu'au-dela. Rapporte a un
-     etalonnage a 1000 yd, cela fait environ +10 % de derive de trop a 600 yd.
-     C'est le meme ordre de grandeur que le defaut en Sg, et il porte, lui, sur
-     la zone ou le tir se pratique.
+  4. L'EXPOSANT 1,83 TIENT.  L'integration rend un exposant local de 1,93 vers
+     300 yd, 1,77 vers 900 yd (le transsonique freine la vitesse laterale), 1,84
+     en moyenne de 400 a 1000 yd. Calee a 1000 yd, la loi en t^1,83 suit la
+     derive integree a 2 % pres de 400 a 1200 yd (+4 % a 300 yd, sur 1,3 cm).
 
   5. LE VRAI POINT AVEUGLE N'EST PAS Sg, C'EST QUE Sg NE SUFFIT PAS.  Section 2 :
      quatre projectiles du meme calibre, meme pas, meme vitesse. Les deux balles
-     ordinaires (SS109, M855) donnent 0,95 et 0,94 -- Litz les traite tres bien.
-     Les deux tracantes, a Sg VRAI de 1,98 et 2,07, c'est-a-dire en plein dans la
-     zone d'ajustement de Litz, derivent de 14,7 et 12,0 cm quand Litz en annonce
-     8,6 et 8,4 : elle en sous-estime une de 42 %. Rien dans Sg ne pouvait le
-     voir. La derive va comme (Iy/Ix)*Sg*C_La, et le rapport Iy/Ix passe de 7,8
-     sur la SS109 a 11,9 sur la L110 -- une balle a centre de gravite tres
-     recule, que Sg ne distingue pas de sa voisine.
+     ordinaires (SS109, M855) donnent 1,20 et 1,20 : Litz les surestime de 20 %,
+     comme le .308 (point 3). Les deux tracantes, a Sg VRAI de 1,98 et 2,07,
+     c'est-a-dire en plein dans la zone d'ajustement de Litz, derivent de 11,6 et
+     9,5 cm quand Litz en annonce 8,6 et 8,4 : rapports 0,74 et 0,89. La L110
+     derive 35 % de plus que la formule ne l'annonce, 62 % de plus que ne le
+     ferait une balle ordinaire au meme Sg. Rien dans Sg ne pouvait le voir. La
+     derive va comme (Iy/Ix)*Sg*C_La, et le rapport Iy/Ix passe de 7,8 sur la
+     SS109 a 11,9 sur la L110 -- une balle a centre de gravite tres recule, que
+     Sg ne distingue pas de sa voisine.
 
      ⚠️ Deux reserves sur ce point, a ne pas gommer. Les tracantes n'ont pas de
      cote de longueur dans le rapport, ce qui a impose de calculer leur Sg par
@@ -340,15 +346,23 @@ println("""
      elle brule, son centre de gravite se deplace en vol, et le BRL la mesure
      precisement parce qu'elle est atypique.
 
+  REVISION DU 2026-12-09.  Jusqu'a cette date, l'integration oubliait que la
+  trainee freine la vitesse laterale comme l'avance : 35 % de derive en trop a
+  1000 yd sur le .308. Les points 1 et 2 n'en dependaient pas (rapports pris le
+  long de l'axe du pas, recales). Les trois autres concluaient : biais constant
+  de -7,5 % (au lieu de +24,6 %) et theorie lineaire « 26 % au-dessus » du
+  6-DOF ; exposant trop bas, 2,00 jusque vers 1000 yd, soit ~+10 % de derive de
+  trop a 600 yd (retire : il tient) ; tracantes sous-estimees de 42 % (au lieu
+  de 26 %, la L110 a 8,6 cm pour 11,6).
+
   ─────────────────────────────────────────────────────────────────────────────
   CONSEQUENCE POUR LE 4-DOF
 
   Le prealable (a) est CLOS, et il ne rouvre pas le chantier.
 
-  Les defauts 2 et 4 sont des defauts d'ALGEBRE de la correlation : ils se
-  corrigent dans la formule elle-meme, sans modele de plus, sans coefficient a
-  mesurer, sans donnee neuve. Un 4-DOF ne servirait ici a rien qu'une ligne ne
-  fasse.
+  Le defaut 2 est un defaut d'ALGEBRE de la correlation : il se corrige dans la
+  formule elle-meme, sans modele de plus, sans coefficient a mesurer, sans
+  donnee neuve. Un 4-DOF ne servirait ici a rien qu'une ligne ne fasse.
 
   Le defaut 5 est le seul qui demanderait vraiment un 4-DOF, puisqu'il faut
   connaitre Ix, Iy, C_La et C_Ma par balle pour le voir. Mais c'est aussi celui
@@ -357,19 +371,23 @@ println("""
   supposerait IntLift, avec ses 7 % d'ecart median et son biais systematique de
   +7,6 % sur C_Ma -- du meme ordre que le defaut qu'on chercherait a corriger.
 
+  L'ecart d'etalonnage du point 3, +20 a +24 %, ne se tranche pas non plus par
+  un modele : il faut des derives MESUREES.
+
   ─────────────────────────────────────────────────────────────────────────────
   CE QUE CE BANC NE DIT PAS
 
   - Il ne compare pas a des TIRS. Les deux membres sont des modeles ; ce qui est
-    etabli est un desaccord de forme entre eux, pas laquelle des deux formes
-    colle au reel. La theorie de l'angle de repos est du premier ordre en
-    incidence, et son etalonnage absolu est en defaut de ~25 % sur le cas 9.1
-    (6-DOF complet et McCoy a 23,5 cm, theorie lineaire a 31,9 cm).
+    etabli est un desaccord de forme entre eux, et un ecart d'etalonnage de 20 a
+    24 %, pas laquelle des deux colle au reel. La theorie de l'angle de repos
+    est du premier ordre en incidence ; sur le cas 9.1 elle concorde avec le
+    6-DOF complet et avec McCoy a 1 %.
   - Le resultat de la section 1 est structurel et ne depend d'aucun etalonnage :
     il tiendrait meme si les deux methodes etaient decalees de 30 %. C'est
     pourquoi les ecarts sont donnes RECALES sur la zone d'ajustement de Litz.
   - Sg > 3 et temps de vol long vont rarement ensemble : une balle sur-stabilisee
     est courte, donc de faible CB, donc rarement tiree loin. L'ecart en % y est
     maximal quand la derive en cm y est petite. Sur la SS109 a 1:7 -- la
-    combinaison de service -- l'ecart a 550 m vaut 0,9 cm.
+    combinaison de service -- le defaut de forme (recale, +3,7 % a Sg 2,4) vaut
+    0,3 cm a 550 m.
 """)

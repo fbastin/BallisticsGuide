@@ -54,6 +54,8 @@ function derive(Ix, Iy, k_cma; jalons = [200.0, 400.0, 600.0, 800.0, 1000.0])
         # angle de repos et acceleration laterale
         aR  = 2 * Ix * p * G / (rho * S * d * v^3 * CMa)
         az  = (rho * S * CLa * v^2 / (2m)) * aR
+        # la traînee freine aussi la vitesse laterale (oubliee jusqu'au 2026-12-09 : +35 %)
+        az -= (rho * S * CD * v / (2m)) * vz
         vz += az * dt
         z  += vz * dt
         x  += v * dt
@@ -127,25 +129,26 @@ principal()
 println("""
   Lecture :
 
-  1. L'ecart relatif est CONSTANT sur tout le parcours -- identique au dixieme
-     de pourcent de 200 a 1000 yd. L'angle de repos croit bien en aval (la
-     derive passe de 0,6 a 31,9 cm), mais az ~ (Iy/Ix) * Sg et aucun des deux
-     facteurs ne depend de la vitesse : l'erreur est un facteur multiplicatif,
-     pas une derive cumulative. Les chiffres calcules a la bouche valaient donc
-     deja pour toute la trajectoire.
+  1. L'ecart relatif est QUASI CONSTANT sur tout le parcours : -2,8 % partout pour
+     Sg Miller, +0,8 a +0,7 % pour l'estimateur, +44,8 a +46,1 % pour le cylindre
+     plein (dont l'Ix, donc la decroissance du spin, differe). L'angle de repos
+     croit bien en aval (la derive passe de 0,5 a 23,7 cm), mais az ~ (Iy/Ix) * Sg
+     et aucun des deux facteurs ne depend de la vitesse : l'erreur est un facteur
+     multiplicatif, pas une derive cumulative. Les chiffres calcules a la bouche
+     valaient donc deja pour toute la trajectoire.
 
-  2. Le cylindre plein ajoutait 15 cm de derive parasite a 1000 yd (46,6 au lieu
-     de 31,9), ce qui compte a cette distance. L'estimateur geometrique tombe a
-     0,8 %, soit 0,3 cm -- sous le bruit de tout le reste.
+  2. Le cylindre plein ajoutait 11 cm de derive parasite a 1000 yd (34,6 au lieu
+     de 23,7), ce qui compte a cette distance. L'estimateur geometrique tombe a
+     0,7 %, soit 0,2 cm -- sous le bruit de tout le reste.
 
-  3. Controle croise : la formule empirique de Litz, celle que sert
-     pas-de-rayure.php, donne 29,5 cm ; l'integration de l'angle de repos
-     ci-dessus 31,9 cm. Le solveur 6-DOF complet, sans perturbation initiale,
-     donne 23,5 cm, et les 9,3 po (23,6 cm) publies par McCoy pour ce cas : il
-     ne rejoint plus les deux autres depuis la correction de sa portance du
-     2026-12-09 (il donnait 30 a 34 cm avant). L'ecart oppose l'equilibre
-     LINEAIRE du lacet de repos, que supposent Litz et l'integration ci-dessus,
-     au mouvement de lacet complet ; voir validation_derive_91.jl, constat 3.
+  3. Controle croise : l'integration de l'angle de repos ci-dessus donne 23,7 cm,
+     le solveur 6-DOF complet sans perturbation initiale 23,5 cm, et McCoy publie
+     9,3 po (23,6 cm) pour ce cas : les trois concordent a 1 %. La formule
+     empirique de Litz, celle que sert pas-de-rayure.php, donne 29,5 cm, 25 %
+     au-dessus. Jusqu'au 2026-12-09, l'integration oubliait que la trainee freine
+     la vitesse laterale comme l'avance et donnait 31,9 cm ; l'ecart au 6-DOF a
+     ete impute tour a tour a la figure 9.7 du livre puis au cone lent (voir
+     validation_derive_91.jl, constat 3, et validation_litz_domaine.jl).
 
      (Au lacet initial publie de 25 rad/s le 6-DOF donne 42,8 cm : l'ecart est le
      saut aerodynamique de la perturbation de bouche, un effet physique reel, et
