@@ -162,17 +162,21 @@
           <dt>24"</dt><dd>845 m/s (2 772 fps)</dd>
           <dt>26"</dt><dd>860 m/s (2 822 fps)</dd>
         </dl>
-        <p class="card-note">Soit environ 6,7 m/s (22 pieds par seconde) par pouce, de 20 à 26 pouces.</p>
+        <p class="card-note">Soit environ 6,7 m/s (22 pieds par seconde) par pouce de 20 à 26 pouces,
+          mais 20,5 fps par pouce de 20 à 24 et 25 de 24 à 26&nbsp;: ces trois valeurs ne montrent
+          pas le gain décroissant que montrent les essais de canons raccourcis.</p>
       </div>
 
       <div class="card">
         <span class="card-num">7</span>
         <h3>Sensibilité thermique</h3>
         <p>
-          La vitesse de combustion de la poudre varie avec la température. Les poudres
-          modernes dites «&nbsp;Extreme&nbsp;» (ex. Hodgdon H4350, Varget) ont un
-          coefficient &sigma;<sub>T</sub>&nbsp;&asymp;&nbsp;0,5 fps/&deg;F, contre
-          1,5&ndash;2,0 fps/&deg;F pour les poudres classiques.
+          La vitesse de combustion de la poudre varie avec la température. Les mesures
+          publiées du coefficient &sigma;<sub>T</sub> varient d'un essai à l'autre pour la
+          même poudre&nbsp;: de 0,03 à 0,22&nbsp;fps/&deg;F pour la H4350, de 0,06 à
+          0,88&nbsp;fps/&deg;F pour la Varget, toutes deux vendues comme insensibles à la
+          température&nbsp;; d'autres poudres dépassent 1&nbsp;fps/&deg;F. Détail et
+          sources&nbsp;: tableau des poudres du manuel.
         </p>
       </div>
 
@@ -213,8 +217,10 @@
         <h3>Dérive gyroscopique (spin drift)</h3>
         <p>
           Le couple gyroscopique provoque une dérive latérale croissante avec la distance.
-          Pour un .308&nbsp;Win en pas 1:10 à droite, la dérive est d'environ
-          31&nbsp;cm à 1&nbsp;000&nbsp;m. Le calculateur utilise la formule empirique de Litz.
+          Pour un .308&nbsp;Win de 175&nbsp;gr à 2&nbsp;600&nbsp;fps en pas 1:10 à droite
+          (S<sub>g</sub>&nbsp;2,4), la dérive est d'environ 41&nbsp;cm à 1&nbsp;000&nbsp;m. Le
+          calculateur utilise la formule empirique de Litz, dont la dépendance en
+          S<sub>g</sub> est corrigée (voir le manuel).
         </p>
       </div>
 
@@ -233,20 +239,22 @@
         <span class="card-num">12</span>
         <h3>Zone transsonique</h3>
         <p>
-          Portée à laquelle les projectiles courants entrent en zone transsonique &mdash;
-          limite pratique de précision pour le tir de compétition.
+          Portée à laquelle les projectiles courants entrent en zone transsonique
+          (Mach&nbsp;1,2) &mdash; limite pratique de précision pour le tir de compétition.
         </p>
         <table class="card-table">
           <thead>
-            <tr><th>Cartouche</th><th>Balle</th><th>Transsonique</th></tr>
+            <tr><th>Cartouche</th><th>Balle</th><th>Mach 1,2</th></tr>
           </thead>
           <tbody>
-            <tr><td>.308 Win</td><td>175 SMK</td><td>&asymp; 820 m</td></tr>
-            <tr><td>6.5 CM</td><td>140 Berger</td><td>&asymp; 950 m</td></tr>
-            <tr><td>.300 WM</td><td>185 Jugg</td><td>&asymp; 1 275 m</td></tr>
-            <tr><td>.338 LM</td><td>300 Berger</td><td>&asymp; 1 500 m</td></tr>
+            <tr><td>.308 Win</td><td>175 SMK, 775 m/s</td><td>&asymp; 700 m</td></tr>
+            <tr><td>6.5 CM</td><td>140 Berger, 823 m/s</td><td>&asymp; 990 m</td></tr>
+            <tr><td>.300 WM</td><td>185 Jugg, 943 m/s</td><td>&asymp; 1 110 m</td></tr>
+            <tr><td>.338 LM</td><td>300 Berger, 838 m/s</td><td>&asymp; 1 380 m</td></tr>
           </tbody>
         </table>
+        <p class="card-note">Calculé par le solveur, atmosphère standard au niveau de la mer
+          (tableau des portées transsoniques du manuel).</p>
       </div>
 
       <div class="card">
@@ -308,8 +316,9 @@
         <p>
           La combinaison de la sensibilit&eacute; de la poudre et de la variation
           de densit&eacute; de l'air provoque un d&eacute;calage vertical significatif entre
-          saisons. Pour un 6.5&nbsp;CM / H4350 &agrave; 1&nbsp;000&nbsp;m, le d&eacute;calage total
-          entre 0&nbsp;&deg;F et 120&nbsp;&deg;F est d'environ 2&ndash;3&nbsp;MOA.
+          saisons. Pour un 6.5&nbsp;CM de 140&nbsp;gr &agrave; 2&nbsp;700&nbsp;fps et une poudre
+          &agrave; 0,5&nbsp;fps/&deg;F, le point d'impact &agrave; 1&nbsp;000&nbsp;yards se d&eacute;place
+          d'environ 5&nbsp;MOA entre 0&nbsp;&deg;F et 120&nbsp;&deg;F, sans re-z&eacute;rotage.
         </p>
       </div>
 
@@ -317,7 +326,7 @@
         <span class="card-num">17</span>
         <h3>Implications balistiques</h3>
         <p>
-          Le nouveau manuel (v2.0) d&eacute;taille comment optimiser le CB via la
+          Le manuel d&eacute;taille comment optimiser le CB via la
           profondeur de si&egrave;ge, r&eacute;duire la sensibilit&eacute; thermique et
           minimiser la dispersion verticale par une pr&eacute;paration rigoureuse.
         </p>
@@ -360,7 +369,8 @@
         <h3>Le projet</h3>
         <p>
           Ce guide est le compagnon web du manuel
-          <em>Consolidated Competition Ballistics: A Comprehensive Mathematical Manual</em> (v2.0).
+          <em>Consolidated Competition Ballistics: A Comprehensive Mathematical Manual</em>
+          (<a href="doc/ballistics_manual.pdf">PDF</a>).
           Le code source (Julia &amp; JavaScript) est disponible sur
           <a href="https://github.com/fbastin/BallisticsGuide" target="_blank" rel="noopener">GitHub</a>.
         </p>
