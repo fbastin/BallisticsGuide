@@ -1,6 +1,6 @@
 % ============================================================================
 % COMPETITION RIFLE BALLISTICS: A COMPREHENSIVE MANUAL
-% Version 2.0 - With Reloading Implications Chapter
+% Version: see the title page and the version history in the abstract
 % ============================================================================
 \documentclass[11pt,twoside,openright]{report}
 
@@ -38,6 +38,7 @@
 \DeclareSIUnit\fps{ft/s}
 \DeclareSIUnit\mph{mph}
 \DeclareSIUnit\lbf{lbf}
+\DeclareSIUnit\lb{lb}
 \DeclareSIUnit\psi{psi}
 
 % --- Code listings ---
@@ -147,13 +148,15 @@ with Reloading Guide and Julia Implementations}\\[2cm]
 {\large\itshape Merging Core Theory, Advanced Effects, and Practical Shooting Tools\\
 Drag Models (G1--G8), Coriolis \& E\"otv\"os Effects, Spin Drift,\\
 Aerodynamic Jump, Wind Deflection, and Handloading Data}\\[1.5cm]
-{\large Version 3.9 --- \today}
+{\large Version 3.10 --- \today}
 \end{titlepage}
 
 \begin{abstract}
-This manual provides a rigorous mathematical treatment of competition rifle ballistics. Version 3.1 brought accuracy improvements to the 3-DOF engine (coordinate-system alignment) and outlined a roadmap for a 6-DOF expert mode. Version 3.2 (2026-08-22) replaced the G1 and G7 drag tables, whose supersonic branches had been fabricated, and removed the $4/\pi$ factor that had been masking them; every trajectory figure in this manual was recomputed.
+This manual provides a rigorous mathematical treatment of competition rifle ballistics. Version 3.1 brought accuracy improvements to the 3-DOF engine (coordinate-system alignment) and outlined a roadmap for a 6-DOF expert mode.
 
-Version 3.2 records that the 6-DOF is no longer a roadmap: it is implemented and validated against three published cases --- McCoy's .308\,in 168\,gr textbook example, the 105\,mm HE M1 shell, and the 5.56\,mm NATO family measured at the Ballistic Research Laboratory. This edition adds the moment-of-inertia estimator that feeds it (Section~\ref{sec:inertia}), the measured coefficient sets it can be run on, and the reasons a set may not be trusted. It also corrects an inclined-fire example that had drifted 10\,\% from what both implementations return, and qualifies the recommendation of spline interpolation, which is right for the dense standard drag tables and wrong for sparse measured ones.
+Version 3.2 (2026-08-14) records that the 6-DOF is no longer a roadmap: it is implemented and validated against three published cases --- McCoy's .308\,in 168\,gr textbook example, the 105\,mm HE M1 shell, and the 5.56\,mm NATO family measured at the Ballistic Research Laboratory. The same version adds the moment-of-inertia estimator that feeds it (Section~\ref{sec:inertia}), the measured coefficient sets it can be run on, and the reasons a set may not be trusted. It also corrects an inclined-fire example that had drifted 10\,\% from what both implementations return, and qualifies the recommendation of spline interpolation, which is right for the dense standard drag tables and wrong for sparse measured ones.
+
+A second release of version 3.2 (2026-08-22) replaced the G1 and G7 drag tables, whose supersonic branches had been fabricated, and removed the $4/\pi$ factor that had been masking them; every trajectory figure in this manual was recomputed.
 
 Version 3.3 (2026-08-25) corrects the G7 ballistic coefficient of the Sierra 175\,gr MatchKing in the bullet data table (0.259 to 0.243, the value published by the sources that table cites) and the transonic ranges derived from it. It also adds Chapter~\ref{chap:dispersion}: the dispersion statistics, hit-probability model and Bayesian muzzle-velocity truing behind the analysis tools of the online calculator.
 
@@ -168,6 +171,10 @@ Version 3.7 (2026-10-20) adds to the 6-DOF chapter a worked comparison of the 6-
 Version 3.8 (2026-10-22) corrects the length of the Berger 105\,gr Hybrid Target in the 6mm BR worked example: 1.282\,in, attributed to Berger, is the value of a collective length list; Berger publishes 1.256\,in \citep{berger_charts}. The muzzle $S_g$ rises from 1.49 to 1.58, above the 1.5 threshold of full BC, and the spin drift at 1000 yards from 8.2 to 8.5 inches.
 
 Version 3.9 (2026-12-09) corrects the lift force of the 6-DOF solver. It applied the normal-force derivative $C_{N_\alpha} = C_{L_\alpha} + C_{D_0}$ along the body normal, next to a drag along the velocity, which counts the normal component of the drag twice (Section~\ref{sec:6dof_forces}). With McCoy's wind-axis lift, the growth rate of the slow mode matches his linear theory to 0.3\,\% (it was 18\,\% low), the ranges of the four 105\,mm trajectories come within 0.2\,\% of the published ones (they were up to 2.5\,\% short), and the drift of the .308 example without tip-off is 9.28 inches against 9.3 published (it was 12.1). Table~\ref{tab:model_comparison} has been recomputed: the point mass now stays within 0.5\,\% of the 6-DOF with McCoy's initial yaw rate, and the choice of drag curve moves the result by 3.4 to 4.1\,\%.
+
+Version 3.10 (2026-12-09) follows a review of the manual and of its library. In the library: the vertical shifts caused by a change of velocity, seating depth or temperature are now computed at the launch angle of the nominal load, as a rifle zeroed once fires them, instead of re-zeroing each variation; the velocity-sensitivity and error-budget tables are regenerated (Tables~\ref{tab:vel_sensitivity} and \ref{tab:error_budget}), and the 6mm BR example costs 0.34 inch per fps at 1000 yards, not 0.32. The pressure estimate came out 144 times too low and multiplied the mean by an unsourced 1.6; it now gives the travel-mean breech pressure and the Le Duc bound on the peak (Eq.~\eqref{eq:peak_to_mean}). The velocity change per thousandth of jump had no source and is now to be measured (Eq.~\eqref{eq:jump_vel}). The ballistic coefficient from two chronographs, the altitude correction of a sea-level (QNH) pressure and the wind convention (Section~\ref{sec:wind}; the 6mm BR wind blows from 10 o'clock, not 2) are corrected or stated. The 6-DOF moments grow as $\sin\alpha_t$, not $\tan\alpha_t$, and the 6-DOF is zeroed on its own trajectory: McCoy's .308 example zeros at 14.679\,mrad (his 14.68), and its drift without tip-off is 9.24 inches against 9.3 published. Table~\ref{tab:model_comparison} is recomputed: the point mass stays within 0.2\,\% of the 6-DOF with McCoy's initial yaw rate, and the choice of drag curve moves the result by 3.7 to 4.6\,\%.
+
+The same version corrects the manual itself: the dynamic stability factor and criterion are McCoy's, as the library implements them; the 6-DOF moments use the ballistic rate convention $pd/v$ without an extra $d$; the Euler-angle sequence, the Earth-rotation vector of Appendix~A and its yaw of repose are corrected. The transonic band is Mach 0.9--1.2 throughout and its table is recomputed: the 6mm BR enters it near 950 yards. The summer--winter spread of the atmosphere figure is 88\,cm (3.0\,MOA), not over a metre; the Army Standard Metro offset is 1.8\,\%; the 6mm BR air density, density effect and E\"otv\"os figures, Table~\ref{tab:drop_65cm}, the inclined-fire, Le Duc and inertia examples, the decimation table and the RSS totals are recomputed from the library. Ballistic coefficients and sectional densities are in pounds (mass) per square inch. The 6-DOF listing runs as printed. The Shooters World guide, which lists the 6mm BR example's bullet, enters the bibliography, and two claims of guaranteed hits are withdrawn.
 \end{abstract}
 
 \pagenumbering{roman}
@@ -194,8 +201,8 @@ $d$ & Projectile caliber (diameter) & \si{\inch} or \si{\meter} \\
 $v$, $\vvec$ & Velocity (scalar, vector) & \si{\fps} or \si{\meter\per\second} \\
 $v_0$ & Muzzle velocity & \si{\fps} or \si{\meter\per\second} \\
 $\Cd$ & Drag coefficient (dimensionless) & --- \\
-$\Bc$ & Ballistic coefficient & \si{\lbf\per\inch\squared} \\
-$\sd$ & Sectional density $= m/d^2$ & \si{\lbf\per\inch\squared} \\
+$\Bc$ & Ballistic coefficient & \si{\lb\per\inch\squared} (mass) \\
+$\sd$ & Sectional density $= m/d^2$ & \si{\lb\per\inch\squared} (mass) \\
 $i$ or $\ff$ & Form factor (dimensionless) & --- \\
 $\rho$ & Air density & \si{\kilogram\per\meter\cubed} \\
 $A$ & Cross-sectional area $= \pi d^2/4$ & \si{\meter\squared} \\
@@ -219,7 +226,7 @@ $E_k$ & Kinetic energy & \si{\joule} or ft$\cdot$lbf \\
 
 \textbf{Default values.} Parameters shown in \default{blue brackets} indicate default values used when the specific value is unknown. These are based on ICAO standard atmosphere and common competition shooting conditions.
 
-\textbf{Unit systems.} All derivations use SI units internally. Conversion factors to Imperial units (grains, feet per second, inches, etc.) are provided throughout.
+\textbf{Unit systems.} All derivations use SI units internally. Conversion factors to Imperial units (grains, feet per second, inches, etc.) are provided throughout. Ballistic coefficients and sectional densities are quoted, as everywhere in shooting, in pounds (mass) per square inch; the SI equations need them in \si{\kilogram\per\meter\squared}, and $\SI{1}{\lb\per\inch\squared} = \SI{703.07}{\kilogram\per\meter\squared}$.
 
 \newpage
 \pagenumbering{arabic}
@@ -254,7 +261,7 @@ The flight of a bullet from ignition to impact is conventionally divided into fo
 
 \section{Historical Context}
 
-The mathematical study of projectile motion dates to Galileo and Newton, but modern exterior ballistics began with the work of Bashforth, who conducted some of the earliest systematic drag measurements \citep{bashforth1870description}. The Siacci method (1880s) introduced the concept of the ballistic coefficient and drag functions that remain in use today \citep{siacci1888balistica}. In the 20th century, the US Army Ballistic Research Laboratory (BRL) at Aberdeen Proving Ground produced the definitive drag function tables---G1 through G8---that form the backbone of modern ballistic computation \citep{mccoy1999modern, ingalls1893exterior}.
+The mathematical study of projectile motion dates to Galileo and Newton, but modern exterior ballistics began with the work of Bashforth, who conducted some of the earliest systematic drag measurements \citep{bashforth1870description}. The Siacci method (1880s) introduced the concept of the ballistic coefficient and drag functions that remain in use today \citep{siacci1888balistica}. In the 20th century, the US Army Ballistic Research Laboratory (BRL) at Aberdeen Proving Ground produced the definitive drag function tables---G1 through G8---that form the backbone of modern ballistic computation \citep{mccoy1999modern}.
 
 Modern computational ballistics, exemplified by solvers such as those described by \citet{litz2015applied} and implemented in software like Bryan Litz's Applied Ballistics suite, use 3-DOF and 6-DOF point-mass models with empirically measured drag data and atmospheric corrections.
 
@@ -273,7 +280,7 @@ To understand this, consider the fundamental aerodynamic drag force equation. Be
 \begin{itemize}[noitemsep]
     \item $F_{\text{drag}}$: The drag force opposing the bullet's motion (measured in Newtons, \si{\newton}).
     \item $\rho$ (rho): The mass density of the air the bullet is currently flying through (measured in \si{\kilogram\per\meter\cubed}).
-    \item $C_d$: The drag coefficient, a dimensionless number characterizing how "slippery" the bullet is.
+    \item $C_d$: The drag coefficient, a dimensionless number characterizing how ``slippery'' the bullet is.
     \item $A$: The frontal cross-sectional area of the bullet (measured in \si{\meter\squared}).
     \item $v$: The velocity of the bullet relative to the surrounding air mass (measured in \si{\meter\per\second}).
 \end{itemize}
@@ -306,12 +313,12 @@ With these defined, the drag force is expressed as:
 
 As seen in Eq.~\eqref{eq:drag_motivation}, the drag force is \emph{directly proportional} to the air density $\rho$. Consequently, a 10\% error in calculating the air density results in exactly a 10\% error in the computed drag. This will directly and non-linearly affect vertical drop and wind drift.
 
-At long ranges, these effects are substantial. For example, at 1,000 meters, the difference between typical summer (hot, thin air) and winter (cold, dense air) conditions can exceed one full meter (over 3 MOA) of vertical drop for a standard competition cartridge. By understanding and actively calculating these variables, a shooter stops relying on empirical "dope cards" and can mathematically guarantee first-round hits across varying climates.
+At long ranges, these effects are substantial. For example, at 1,000 meters, the difference between a summer day at \SI{35}{\celsius} (thin air) and a winter day at \SI{-10}{\celsius} (dense air) is close to 90\,cm (3 MOA) of vertical drop for a standard competition cartridge, at the same muzzle velocity (Figure~\ref{fig:traj_atmosphere}). By understanding and actively calculating these variables, a shooter no longer needs an empirical ``dope card'' for every season: the calculation moves the mean point of impact to the target in any climate. It does not remove the dispersion around that point, which sets the probability of a first-round hit (Chapter~\ref{chap:dispersion}).
 
 \section{ICAO Standard Atmosphere}
 \label{sec:icao}
 
-To have a baseline for comparison, aerodynamicists and ballisticians use the International Civil Aviation Organization (ICAO) standard atmosphere. This defines standard "sea level" conditions \citep{icao1993manual,coesa1976standard}. Let's define the benchmark variables:
+To have a baseline for comparison, aerodynamicists and ballisticians use the International Civil Aviation Organization (ICAO) standard atmosphere. This defines standard ``sea level'' conditions \citep{icao1993manual,coesa1976standard}. Let's define the benchmark variables:
 
 \begin{align}
   T_0 &= \SI{288.15}{\kelvin} \quad (\SI{15}{\celsius}, 59\,\degF) \quad \text{(Standard Temperature)} \\
@@ -484,31 +491,43 @@ Figure~\ref{fig:traj_atmosphere} illustrates the practical impact of atmospheric
     width=12cm, height=7cm,
     xlabel={Range (m)},
     ylabel={Drop from line of bore (cm)},
-    xmin=0, xmax=1100,
-    ymin=-830, ymax=0,
+    xmin=0, xmax=1250,
+    ymin=-1300, ymax=0,
     grid=both,
     grid style={gray!30},
     legend pos=south west,
     legend style={font=\small},
     clip=false,
 ]
-\addplot[very thick, black, domain=0:1000, samples=100]
-    {-0.0004*x^2 - 3.2e-7*x^3};
+\addplot[very thick, black] coordinates {
+    (0,0.0)(50,-1.8)(100,-7.5)(150,-17.3)(200,-31.5)(250,-50.3)(300,-74.0)
+    (350,-103.0)(400,-137.7)(450,-178.4)(500,-225.5)(550,-279.6)(600,-341.1)
+    (650,-410.6)(700,-488.6)(750,-575.9)(800,-673.1)(850,-781.2)(900,-900.9)
+    (950,-1033.2)(1000,-1179.3)};
 \addlegendentry{Standard (15\,$^\circ$C, sea level)}
-\addplot[thick, red!70!black, dashed, domain=0:1000, samples=100]
-    {0.9444*(-0.0004*x^2 - 3.2e-7*x^3)};
+\addplot[thick, red!70!black, dashed] coordinates {
+    (0,0.0)(50,-1.8)(100,-7.5)(150,-17.3)(200,-31.3)(250,-50.0)(300,-73.5)
+    (350,-102.2)(400,-136.4)(450,-176.5)(500,-222.8)(550,-275.8)(600,-335.9)
+    (650,-403.7)(700,-479.7)(750,-564.4)(800,-658.5)(850,-762.8)(900,-877.9)
+    (950,-1004.9)(1000,-1144.5)};
 \addlegendentry{Summer (35\,$^\circ$C)}
-\addplot[thick, green!50!black, dashdotted, domain=0:1000, samples=100]
-    {0.9167*(-0.0004*x^2 - 3.2e-7*x^3)};
+\addplot[thick, green!50!black, dashdotted] coordinates {
+    (0,0.0)(50,-1.8)(100,-7.5)(150,-17.2)(200,-31.1)(250,-49.5)(300,-72.6)
+    (350,-100.7)(400,-134.1)(450,-173.1)(500,-218.0)(550,-269.2)(600,-327.0)
+    (650,-391.9)(700,-464.3)(750,-544.6)(800,-633.5)(850,-731.3)(900,-838.8)
+    (950,-956.7)(1000,-1085.5)};
 \addlegendentry{Mountain (1500\,m)}
-\addplot[thick, blue!70!black, dashed, domain=0:1000, samples=100]
-    {1.0694*(-0.0004*x^2 - 3.2e-7*x^3)};
+\addplot[thick, blue!70!black, dashed] coordinates {
+    (0,0.0)(50,-1.8)(100,-7.6)(150,-17.4)(200,-31.7)(250,-50.7)(300,-74.7)
+    (350,-104.2)(400,-139.6)(450,-181.2)(500,-229.5)(550,-285.2)(600,-348.7)
+    (650,-420.7)(700,-501.9)(750,-593.1)(800,-695.1)(850,-808.9)(900,-935.6)
+    (950,-1076.4)(1000,-1232.6)};
 \addlegendentry{Winter ($-$10\,$^\circ$C)}
-\draw[<->, thick, red!50!black] (axis cs:1030,-660) -- (axis cs:1030,-770);
-\node[right, font=\small, text=red!50!black] at (axis cs:1035,-715) {110\,cm ($> 3$\,MOA)};
+\draw[<->, thick, red!50!black] (axis cs:1030,-1144.5) -- (axis cs:1030,-1232.6);
+\node[right, font=\small, text=red!50!black, align=left] at (axis cs:1040,-1188) {88\,cm\\(3.0\,MOA)};
 \end{axis}
 \end{tikzpicture}
-\caption{Schematic trajectory comparison for a 6.5\,mm 140\,gr VLD bullet ($B_C = 0.311$ G7, $v_0 = 2700$~fps) under different atmospheric conditions. The spread between extreme conditions exceeds 1~m at 1000~m ($> 3$~MOA), demonstrating the necessity of atmospheric corrections for long-range shooting. Curves are polynomial approximations scaled by density ratio.}
+\caption{Trajectory of a 6.5\,mm 140\,gr VLD bullet ($B_C = 0.311$ G7, $v_0 = 2700$~fps) under four atmospheres: ICAO sea level, sea level at 35 and $-10\,^\circ$C, and the ICAO atmosphere at 1500\,m (density ratios 1, 0.935, 1.095 and 0.864; dry air). Drop below the bore axis, bore horizontal, computed with the 3-DOF solver of Chapter~\ref{ch:solver} at the same muzzle velocity in all four cases: the effect of temperature on the powder (Section~\ref{sec:propellant_temp}) is left out. At 1000~m the summer and winter curves are 88\,cm apart (3.0~MOA).}
 \label{fig:traj_atmosphere}
 \end{figure}
 
@@ -537,7 +556,7 @@ Before a bullet can fight the wind or drop over a thousand yards, it must be lau
 For the competition shooter, interior ballistics dictates the two most important initial conditions of any shot:
 \begin{enumerate}
     \item \textbf{Muzzle Velocity ($v_0$)}: The speed at which the bullet leaves the barrel.
-    \item \textbf{Consistency (SD and ES)}: The Standard Deviation and Extreme Spread of that velocity across multiple shots. A high extreme spread guarantees vertical stringing (missing high or low) at extended ranges, rendering all exterior ballistic math mathematically pointless.
+    \item \textbf{Consistency (SD and ES)}: The Standard Deviation and Extreme Spread of that velocity across multiple shots. A high extreme spread produces vertical stringing (missing high or low) at extended ranges. The exterior ballistic calculation still places the centre of the group; the velocity spread sets how far around it the shots fall, and no calculation removes it (Chapter~\ref{chap:dispersion}).
 \end{enumerate}
 
 To understand how a cartridge achieves a specific muzzle velocity, we must treat the rifle chamber as a high-pressure thermodynamic engine.
@@ -572,9 +591,9 @@ To understand how a cartridge achieves a specific muzzle velocity, we must treat
 
 \subsection{Noble--Abel Equation of State}
 
-When gunpowder burns, it creates gas. At the extreme pressures found in a rifle chamber (often exceeding 60,000 PSI or 400 MPa), these gases are packed so tightly that they deviate significantly from the "ideal gas" behavior taught in high school physics ($PV = nRT$). The gas molecules themselves take up physical space!
+When gunpowder burns, it creates gas. At the extreme pressures found in a rifle chamber (often exceeding 60,000 PSI or 400 MPa), these gases are packed so tightly that they deviate significantly from the ``ideal gas'' behavior taught in high school physics ($PV = nRT$). The gas molecules themselves take up physical space!
 
-To account for this, we use the Noble--Abel equation \citep{corner1950interior,carlucci2007ballistics}, which introduces an "excluded volume" or co-volume:
+To account for this, we use the Noble--Abel equation \citep{corner1950interior,carlucci2007ballistics}, which introduces an ``excluded volume'' or co-volume:
 \begin{equation}
   P\,(V - \eta) = n\,R_u\,T_g
   \label{eq:nobel_abel}
@@ -590,7 +609,7 @@ Let's define these variables:
     \item $T_g$: The absolute temperature of the propellant gas.
 \end{itemize}
 
-By subtracting the co-volume $\eta$ from the total volume $V$, the Noble-Abel equation prevents the gas pressure from inaccurately dropping to zero.
+By subtracting the co-volume $\eta$ from the total volume $V$, the Noble--Abel equation gives a higher pressure than the ideal-gas law at the same volume and temperature, $P = n R_u T_g/(V - \eta) > n R_u T_g/V$, and the difference grows as the free volume $V - \eta$ shrinks.
 
 \subsection{Energy Balance}
 
@@ -681,7 +700,7 @@ The constants are not known in advance. The site's estimators take them from a m
 \end{equation}
 Its two roots have the product $L^2$. The smaller one puts the peak in the first half of the travel and is the one retained (\texttt{leduc\_anchor}). Real roots exist only if $P_{\max} \ge (16/27)\,m_p v_0^2/(A_{\mathrm{bore}} L)$.
 
-Example, from the Reload Swiss 2025 guide \citep{reloadswiss2025}: .308~Winchester, Fox Bullets \SI{130}{\grain} (the guide names no model), \SI{47.5}{\grain} of RS52, \SI{928}{\meter\per\second} and \SI{3548}{\bar} from a \SI{600}{\milli\meter} barrel, hence \SI{548.8}{\milli\meter} of travel behind a \SI{51.2}{\milli\meter} case. Then $a = \SI{1108}{\meter\per\second}$ and $b = \SI{106.3}{\milli\meter}$: the chamber pressure peaks at \SI{53}{\milli\meter} of travel and falls to \SI{528}{\bar} at the muzzle. On the base, the peak is \SI{3000}{\bar}.
+Example, from the Reload Swiss 2025 guide \citep{reloadswiss2025}: .308~Winchester, Fox Bullets \SI{130}{\grain} (the guide names no model), \SI{47.5}{\grain} of RS52, \SI{928}{\meter\per\second} and \SI{3548}{\bar} from a \SI{600}{\milli\meter} barrel, hence \SI{548.8}{\milli\meter} of travel behind a \SI{51.2}{\milli\meter} case. Then $a = \SI{1107}{\meter\per\second}$ and $b = \SI{106.2}{\milli\meter}$: the chamber pressure peaks at \SI{53}{\milli\meter} of travel and falls to \SI{527}{\bar} at the muzzle. On the base, the peak is \SI{3000}{\bar}.
 
 \subsection{Limits}
 
@@ -718,7 +737,7 @@ As a practical validation of Eq.~\eqref{eq:barrel_length_correction}, consider m
 \end{tabular}
 \end{table}
 
-This yields about \SI{6.7}{\meter\per\second} (\SI{22}{\fps}) per inch between 20 and 26~inches, and an exponent $k = 0.18$, in line with the cut-down tests above; the former default, $k = 0.27$, would predict \SI{2887}{\fps} at 26~inches instead of the \SI{2822}{\fps} in the table. The origin of these three values is not recorded. Note that the gain per inch diminishes with longer barrels, as the propellant gas expansion cools and pressure drops.
+This yields about \SI{6.7}{\meter\per\second} (\SI{22}{\fps}) per inch between 20 and 26~inches, and an exponent $k = 0.18$, in line with the cut-down tests above; the former default, $k = 0.27$, would predict \SI{2887}{\fps} at 26~inches instead of the \SI{2822}{\fps} in the table. The origin of these three values is not recorded, and they do not show the diminishing gain per inch that an exponent $k < 1$ implies and that several cut-down series show beyond 24~inches: they give \SI{20.5}{\fps} per inch from 20 to 24~inches and \SI{25}{\fps} per inch from 24 to 26. Steps of two and four inches, from a source that cannot be checked, cannot settle the point either way.
 
 \subsection{Temperature Sensitivity of Muzzle Velocity}
 
@@ -744,7 +763,7 @@ Why does a shooter care about this microsecond? Because this is where the bullet
 
 \section{Muzzle Gas Dynamics}
 
-When the bullet finally unplugs the barrel, the high-pressure propellant gases (still trapped behind the bullet at pressures of \SI{10}{}--\SI{70}{\mega\pascal}) suddenly vent into the atmosphere. Because these gases are incredibly hot and highly pressurized, they expand outward at velocities \emph{faster} than the bullet itself. The bullet is essentially blasted from behind by its own exhaust.
+When the bullet finally unplugs the barrel, the high-pressure propellant gases (still trapped behind the bullet at pressures of \SIrange{10}{70}{\mega\pascal}) suddenly vent into the atmosphere. Because these gases are incredibly hot and highly pressurized, they expand outward at velocities \emph{faster} than the bullet itself. The bullet is essentially blasted from behind by its own exhaust.
 
 This creates a complex and turbulent shock-wave structure just inches in front of the muzzle \citep{carlucci2007ballistics}:
 
@@ -778,18 +797,18 @@ This creates a complex and turbulent shock-wave structure just inches in front o
 
 The structure consists of:
 \begin{enumerate}
-  \item \textbf{Muzzle blast wave}: A spherical shock radiating outward (the "bang" you hear).
+  \item \textbf{Muzzle blast wave}: A spherical shock radiating outward (the ``bang'' you hear).
   \item \textbf{Precursor blast}: Produced from the column of air that was compressed ahead of the bullet inside the barrel.
   \item \textbf{Bottle shock}: The characteristic diamond-pattern Mach disk structure formed by the underexpanded supersonic gas jet accelerating past the bullet.
 \end{enumerate}
 
 \section{Muzzle Tip-Off and Initial Yaw}
 
-The concept of "tip-off" is critical. If the muzzle crown is damaged, or if the bullet's base is not perfectly square, the escaping gases will vent asymmetrically. 
+The concept of ``tip-off'' is critical. If the muzzle crown is damaged, or if the bullet's base is not perfectly square, the escaping gases will vent asymmetrically. 
 
 Let's define the variables for this instability:
 \begin{itemize}[noitemsep]
-    \item $\omega$ (omega): The angular velocity or "tip-off rate" imparted to the bullet (\si{\radian\per\second}).
+    \item $\omega$ (omega): The angular velocity or ``tip-off rate'' imparted to the bullet (\si{\radian\per\second}).
     \item $\alpha_0$ (alpha zero): The initial yaw angle of the bullet as it exits the muzzle (degrees).
 \end{itemize}
 
@@ -810,11 +829,11 @@ Because of this violent gas transition, the muzzle crown (the final machined edg
 
 \section{Motivation: The Math of Free Flight}
 
-Once the bullet escapes the muzzle, all active propulsion ceases. The projectile enters "free flight." From this point until it strikes the target, the bullet's path is entirely at the mercy of classical physics. Exterior ballistics is the mathematical prediction of this flight path. For a competitive shooter, this is the core of their craft: translating the laws of physics into correct scope dial adjustments.
+Once the bullet escapes the muzzle, all active propulsion ceases. The projectile enters ``free flight.'' From this point until it strikes the target, the bullet's path is entirely at the mercy of classical physics. Exterior ballistics is the mathematical prediction of this flight path. For a competitive shooter, this is the core of their craft: translating the laws of physics into correct scope dial adjustments.
 
 To predict where a bullet will land, we must solve equations of motion that account for two primary forces:
 \begin{enumerate}
-    \item \textbf{Gravity}: Continually accelerating the bullet toward the earth, determining "drop."
+    \item \textbf{Gravity}: Continually accelerating the bullet toward the earth, determining ``drop.''
     \item \textbf{Aerodynamic Drag}: The immense friction of the air, rapidly bleeding off the bullet's velocity and magnifying the time gravity has to act.
 \end{enumerate}
 
@@ -826,7 +845,7 @@ Let's define the fundamental launch parameters:
 \begin{itemize}[noitemsep]
     \item $t$: Time elapsed since the bullet left the muzzle (seconds, \si{\second}).
     \item $v_0$: Initial muzzle velocity (e.g., \si{\meter\per\second} or \si{\fps}).
-    \item $\theta$ (theta): The launch elevation angle, or "look-up" angle of the barrel relative to the horizontal.
+    \item $\theta$ (theta): The launch elevation angle, or ``look-up'' angle of the barrel relative to the horizontal.
     \item $g$: Standard gravitational acceleration (\SI{9.80665}{\meter\per\second\squared}).
     \item $x(t)$: The horizontal distance traveled at time $t$.
     \item $y(t)$: The vertical height of the bullet at time $t$.
@@ -938,7 +957,7 @@ Substituting this into Eq.~\eqref{eq:1d_v_t} yields the velocity as a function o
   \label{eq:1d_v_x}
 \end{equation}
 
-This exponential decay demonstrates how the "Physics BC" (contained within $k$) determines the velocity retention of the projectile.
+This exponential decay demonstrates how the ``Physics BC'' (contained within $k$) determines the velocity retention of the projectile.
 
 \section{Ballistic Coefficient}
 \label{sec:bc}
@@ -969,7 +988,7 @@ By convention, $\Bc$ values are quoted at standard atmosphere conditions. To use
 
 \begin{table}[H]
 \centering
-\caption{BRL Standard Drag Models \citep{mccoy1999modern, ingalls1893exterior}}
+\caption{BRL Standard Drag Models \citep{mccoy1999modern}}
 \label{tab:drag_models}
 \begin{tabularx}{\textwidth}{@{}lXl@{}}
 \toprule
@@ -1020,7 +1039,7 @@ GL & Blunt-nose lead bullet & Cast lead bullets \\
     legend pos=north east, legend style={font=\small},
     xtick={0,0.5,1,1.5,2,2.5,3},
 ]
-\fill[orange!15] (axis cs:0.8,0) rectangle (axis cs:1.2,0.66);
+\fill[orange!15] (axis cs:0.9,0) rectangle (axis cs:1.2,0.66);
 \node[font=\scriptsize, orange!60!black] at (axis cs:1.0,0.635) {transonic};
 \addplot[thick, red!80!black] coordinates {
   (0,0.2629)(0.5,0.2032)(0.7,0.2165)(0.8,0.2546)(0.9,0.3415)(0.95,0.4084)
@@ -1086,14 +1105,17 @@ referenced to the same standard atmosphere as the code, namely ICAO
 ($\rho_0 = \SI{1.225}{\kilogram\per\meter\cubed}$, \SI{15}{\celsius}, dry).
 Modern G7 values (Berger, Hornady, Litz/Applied Ballistics) are all
 ICAO-referenced. Older \emph{Army Standard Metro} (ASM) $\Bc$ values
-(\SI{29.53}{inHg}, 78\,\% RH) carry a $\approx 0.4$--$0.5\,\%$ density offset.
+(\SI{29.53}{inHg}, $59\,\degF$, 78\,\% RH) carry a 1.8\,\% density offset:
+Eq.~\eqref{eq:rho_humid} gives \SI{1.2029}{\kilogram\per\meter\cubed} for ASM air,
+against 1.2250 for ICAO air. The lower pressure accounts for 1.3\,\% of it, the
+humidity for 0.5\,\%.
 
 \paragraph{Warning on Legacy Calculators:} Many legacy ballistic calculators --- JBM Ballistics among them, until it withdrew its online calculators in 2026 --- enable the Army Standard Metro atmosphere by default. If a modern ICAO-referenced G7 BC is input into an ASM-default calculator without explicitly disabling the Metro setting, the solver will silently apply a density offset. Because ASM air is lighter than ICAO air, this introduces an artificial trajectory error that grows significantly at extended ranges. The \texttt{CompetitionBallistics} engine exclusively uses the modern ICAO standard, ensuring native 1:1 compatibility with all contemporary manufacturer BCs without requiring any error-prone conversions.
 
 \section{Doppler Radar Drag Measurement}
 \label{sec:doppler}
 
-The drag coefficient tables (G1, G7, etc.) originate from experimental measurements. The modern gold standard is \emph{Doppler radar tracking}, which has largely superseded earlier spark-range and yaw-card methods \citep{mccoy1999modern, braun1958aerodynamic}.
+The drag coefficient tables (G1, G7, etc.) originate from experimental measurements. The modern gold standard is \emph{Doppler radar tracking}, which has largely superseded earlier spark-range and yaw-card methods \citep{mccoy1999modern}. The spark range of the Ballistic Research Laboratory, which photographs the projectile at stations along its path, is described by \citet{braun1958aerodynamic}.
 
 \subsection{Measurement Principle}
 
@@ -1160,15 +1182,16 @@ Cubic spline interpolation is particularly important in the transonic region ($0
 This recommendation holds for the \emph{standard} tables and must not be carried over
 to sparse measured ones. A decimation test --- remove every second node, rebuild both
 interpolants on what remains, and score them on the removed values, whose truth is
-known --- reverses the verdict according to the sampling:
+known --- reverses the verdict according to the sampling (median relative error on
+the removed nodes):
 
 \begin{center}
 \begin{tabular}{lccc}
 \toprule
 Table & Nodes & Linear & Spline \\
 \midrule
-G7 standard      & 65 & 0.099\,\% & \textbf{0.049\,\%} \\
-G1 standard      & 53 & 0.424\,\% & \textbf{0.069\,\%} \\
+G7 standard      & 84 & 0.044\,\% & \textbf{0.024\,\%} \\
+G1 standard      & 79 & 0.069\,\% & \textbf{0.009\,\%} \\
 McCoy .308 $C_{D_0}$ & 15 & \textbf{0.68\,\%} & 8.89\,\% \\
 McCoy 105\,mm $C_{D_0}$ & 12 & \textbf{2.86\,\%} & 6.93\,\% \\
 \bottomrule
@@ -1216,7 +1239,7 @@ Substituting the form factor relationship $\Cd = i \cdot \Cd^{\mathrm{std}}$ and
   \frac{\rho\,\Cd\,A}{2\,m} = \frac{\rho\,\Cd^{\mathrm{std}}\,\pi}{8\,\Bc}
   \label{eq:drag_with_bc}
 \end{equation}
-where $i$ is the projectile's form factor, $\Cd^{\mathrm{std}}$ is the drag coefficient of the standard projectile (G1 or G7), and $d$ is the caliber.
+where $i$ is the projectile's form factor, $\Cd^{\mathrm{std}}$ is the drag coefficient of the standard projectile (G1 or G7), and $d$ is the caliber. In this SI form $\Bc$ is in \si{\kilogram\per\meter\squared}: a published ballistic coefficient, in \si{\lb\per\inch\squared}, is first multiplied by 703.07.
 
 \section{Numerical Integration}
 \label{sec:numerical}
@@ -1290,9 +1313,9 @@ Before calculating deflection, we must break the total wind vector into its forw
 Let's clearly define our variables:
 \begin{itemize}[noitemsep]
     \item $W$: The absolute wind velocity (\si{\meter\per\second} or \si{\mph}).
-    \item $\alpha_w$ (alpha $w$): The angle of the wind vector relative to the line of fire (e.g., $90^\circ$ is a full crosswind).
-    \item $w_x$: The headwind (negative) or tailwind (positive) velocity vector.
-    \item $w_z$: The lateral crosswind velocity vector.
+    \item $\alpha_w$ (alpha $w$): The direction the wind comes \emph{from}, measured from the line of fire towards the shooter's left, i.e.\ counter-clockwise from 12 o'clock: $0^\circ$ is a headwind, $90^\circ$ a full crosswind from the left (9 o'clock), $270^\circ$ one from the right (3 o'clock). This is the convention of the companion libraries and calculator.
+    \item $w_x$: The headwind (negative) or tailwind (positive) velocity component.
+    \item $w_z$: The lateral crosswind component, positive towards the shooter's right.
 \end{itemize}
 
 \begin{figure}[H]
@@ -1301,22 +1324,24 @@ Let's clearly define our variables:
   % Shooter to Target line
   \draw[dashed, thick] (0,0) -- (6,0) node[right, font=\bfseries] {Line of Fire ($X$)};
   
-  % Wind Vector
-  \draw[->, ultra thick, blue] (3,0) -- (5, 1.5) node[right] {Total Wind $\vec{W}$};
+  % Top view: shooter on the left, firing to the right; up is the shooter's LEFT.
+  \node[font=\small, anchor=west] at (-1.0,1.3) {shooter's left $\uparrow$};
+  % Wind vector: blows FROM the direction alpha_w (here about 10--11 o'clock)
+  \draw[->, ultra thick, blue] (5, 1.5) node[right] {Total Wind $\vec{W}$} -- (3,0);
   
-  % Components
-  \draw[->, thick, red] (3,0) -- (5,0) node[below] {Headwind/Tailwind ($w_x$)};
-  \draw[->, thick, green!70!black] (5,0) -- (5, 1.5) node[midway, right] {Crosswind ($w_z$)};
+  % Components, tail to head
+  \draw[->, thick, red] (5,1.5) -- (3,1.5) node[above, midway] {Headwind ($w_x < 0$)};
+  \draw[->, thick, green!70!black] (3,1.5) -- (3,0) node[midway, left] {Crosswind ($w_z > 0$)};
   
-  % Angle
+  % Angle: from the line of fire towards the shooter's left
   \draw (3.8, 0) arc (0:37:0.8);
-  \node at (4.0, 0.3) {$\alpha_w$};
+  \node at (4.05, 0.25) {$\alpha_w$};
 \end{tikzpicture}
-\caption{Decomposition of the total wind vector into range ($w_x$) and lateral ($w_z$) components. Only the $w_z$ component causes side-to-side deflection.}
+\caption{Decomposition of the total wind vector into range ($w_x$) and lateral ($w_z$) components, seen from above with the shooter on the left. The wind drawn comes from $\alpha_w \approx 37^\circ$, between 10 and 11 o'clock: a headwind component, and a crosswind that pushes the bullet to the right. Only the $w_z$ component causes side-to-side deflection.}
 \label{fig:wind_vectors}
 \end{figure}
 
-Given wind speed $W$ at angle $\alpha_w$ relative to the line of fire:
+Given wind speed $W$ coming from the angle $\alpha_w$:
 \begin{align}
   w_x &= -W\cos\alpha_w \quad \text{(headwind/tailwind)} \label{eq:wind_x}\\
   w_z &= W\sin\alpha_w \quad \text{(crosswind)} \label{eq:wind_z}
@@ -1333,14 +1358,14 @@ where $v_{\mathrm{avg}}$ is the average bullet velocity over the range distance 
 
 \subsection{The Lag Rule (The Didion Approximation)}
 
-To understand wind deflection accurately, we use the Didion approximation, often known mathematically as the "Lag Rule" \citep{mccoy1999modern}; Litz calls the same quantity \emph{lag time} \citep[p.~63]{litz2015applied}.
+To understand wind deflection accurately, we use the Didion approximation, often known mathematically as the ``Lag Rule'' \citep{mccoy1999modern}; Litz calls the same quantity \emph{lag time} \citep[p.~63]{litz2015applied}.
 
 \begin{itemize}[noitemsep]
     \item $\Delta z_{\mathrm{wind}}$: Total lateral deflection of the bullet at the target.
     \item $t_{\mathrm{actual}}$: The actual time of flight of the bullet in the real atmosphere.
     \item $R$: the range to the target.
     \item $v_0\cos\theta$: The horizontal component of the muzzle velocity.
-    \item $\left(t_{\mathrm{actual}} - \frac{R}{v_0\cos\theta}\right)$: This bracket is the "Lag Time". It represents the extra time the bullet takes to reach the target \emph{compared to if it had traveled in a perfect vacuum}.
+    \item $\left(t_{\mathrm{actual}} - \frac{R}{v_0\cos\theta}\right)$: This bracket is the ``Lag Time''. It represents the extra time the bullet takes to reach the target \emph{compared to if it had traveled in a perfect vacuum}.
 \end{itemize}
 
 \begin{equation}
@@ -1360,7 +1385,7 @@ A spin-stabilized bullet develops a slow lateral drift in the direction of its s
 \end{equation}
 where $\Delta z_{\mathrm{spin}}$ is the horizontal deflection in inches, $S_g$ is the gyroscopic stability factor, and $t$ is the time of flight in seconds.
 
-\paragraph{Why $\sqrt{S_g}$.} For a given bullet fired from barrels of different twist, the lateral acceleration from the yaw of repose is proportional to the spin rate $p$, the rate of spin decay does not depend on $p$, and $S_g \propto p^2$: drift is therefore exactly proportional to $\sqrt{S_g}$, an identity rather than a fit, confirmed to 0.00\,\% by integrating the modified point-mass drift with measured coefficients for two bullets. Litz's linear form departs from it as the bullet becomes over-stabilized: relative to the integration, $-1\,\%$ at $S_g = 1.2$, $+5\,\%$ at 2.4, $+15\,\%$ at 3.7 and $+24\,\%$ at 4.9. The corrected form replaces Litz's term $(S_g + 1.2)$ by $2.95\sqrt{S_g/1.75}$, which equals it at $S_g = 1.75$, where he fitted the formula ($1.75 + 1.2 = 2.95$), and changes match bullets at $S_g$ 1.5--2.2 by less than 3\,\%; it matters for light bullets in fast twists (a 55\,gr .223 in a 1:7 barrel, $S_g \approx 3.8$, drifts 14\,\% less than Litz's form predicts).
+\paragraph{Why $\sqrt{S_g}$.} For a given bullet fired from barrels of different twist, the lateral acceleration from the yaw of repose is proportional to the spin rate $p$, the rate of spin decay does not depend on $p$, and $S_g \propto p^2$: drift is therefore exactly proportional to $\sqrt{S_g}$, an identity rather than a fit, confirmed to 0.00\,\% by integrating the modified point-mass drift with measured coefficients for two bullets. Litz's linear form departs from it as the bullet becomes over-stabilized: relative to the integration, $-1\,\%$ at $S_g = 1.2$, $+5\,\%$ at 2.4, $+15\,\%$ at 3.7 and $+24\,\%$ at 4.9. The corrected form replaces Litz's term $(S_g + 1.2)$ by $2.95\sqrt{S_g/1.75}$, which equals it at $S_g = 1.75$, where he fitted the formula ($1.75 + 1.2 = 2.95$), and changes match bullets at $S_g$ 1.5--2.2 by less than 3\,\%; it matters for light bullets in fast twists (a 55\,gr .223 in a 1:7 barrel, $S_g \approx 3.8$, drifts 13\,\% less than Litz's form predicts).
 
 Two limits remain. Between different bullets at the same $S_g$, drift also scales with $I_y/I_x$ and $C_{L\alpha}/C_{M\alpha}$, which neither form captures (tracer rounds drift up to 42\,\% more than predicted). And the time exponent 1.83 is low for typical ranges: the integration gives 2.00 out to about 1000 yd, which makes the formula read some 10\,\% high at 600 yd when calibrated at 1000 yd.
 
@@ -1407,7 +1432,7 @@ Always to the right in the Northern Hemisphere, left in the Southern. At $45\,\t
 \end{equation}
 where $\Delta y_{\mathrm{Eot}}$ is the vertical deflection (E\"otv\"os effect) and $\psi$ is the firing azimuth (heading).
 
-Firing East ($\psi = 90^{\circ}$) results in a positive vertical deflection (the bullet shoots higher due to the increased centrifugal force), while firing West ($\psi = 270^{\circ}$) results in a negative deflection. At $45^{\circ}$N, \SI{1000}{\yard}, the effect is approximately $\pm 3$ to 4 inches.
+Firing East ($\psi = 90^{\circ}$) results in a positive vertical deflection (the bullet shoots higher due to the increased centrifugal force), while firing West ($\psi = 270^{\circ}$) results in a negative deflection. At $45^{\circ}$N, \SI{1000}{\yard}, $t \approx 1.5\;\text{s}$, firing due East or West, Eq.~\eqref{eq:eotvos} gives $\Delta y \approx \pm 2.8$ inches, the same magnitude as the horizontal deflection since $\cos 45^{\circ} = \sin 45^{\circ}$.
 
 \subsection{Implementation}
 
@@ -1421,11 +1446,15 @@ function of \emph{both} latitude $\phi$ and firing azimuth $\psi$:
   \label{eq:omega_shotframe}
 \end{equation}
 Equations~\eqref{eq:coriolis_horiz} and~\eqref{eq:eotvos} are then recovered as
-the leading-order integrals of $-2\,\bm{\omega}_E\times\vvec$. Numerically, firing
-East at $45^{\circ}$N raises the \SI{1000}{\yard} impact by $\approx 2.4$ inches
-and West lowers it by the same amount, while the horizontal drift stays
-$\approx 2.4$ inches right regardless of azimuth---consistent with the
-azimuth-independent form of Eq.~\eqref{eq:coriolis_horiz}.
+the leading-order integrals of $-2\,\bm{\omega}_E\times\vvec$. Numerically, for the
+6.5~Creedmoor reference load of Table~\ref{tab:drop_65cm} (140\,gr, G7 BC 0.311,
+2700\,fps, $t = 1.53$\,s at \SI{1000}{\yard}), firing East at $45^{\circ}$N raises the
+\SI{1000}{\yard} impact by $\approx 2.5$ inches and West lowers it by the same amount,
+while the horizontal drift stays $\approx 2.5$ inches right regardless of
+azimuth---consistent with the azimuth-independent form of
+Eq.~\eqref{eq:coriolis_horiz}. The closed forms give 2.8 inches for the same time of
+flight: they leave out the drag, which slows the sideways and vertical velocity that
+the rotation imparts just as it slows the forward velocity.
 
 \section{Aerodynamic Jump}
 
@@ -1441,10 +1470,10 @@ In practice, aerodynamic jump is absorbed into zero-offset and has a random comp
 \section{Magnus Effect}
 
 \begin{equation}
-  F_{\mathrm{Magnus}} = \frac{1}{2}\rho\,v^2\,A\,C_{N_{p\alpha}}\,\frac{p\,d}{2\,v}\,\alpha
+  F_{\mathrm{Magnus}} = \frac{1}{2}\rho\,v^2\,A\,C_{N_{p\alpha}}\,\frac{p\,d}{v}\,\alpha
   \label{eq:magnus}
 \end{equation}
-where $F_{\mathrm{Magnus}}$ is the Magnus force, $C_{N_{p\alpha}}$ is the Magnus force coefficient, $p$ is the axial spin rate, $d$ is the caliber, and $\alpha$ is the yaw angle.
+where $F_{\mathrm{Magnus}}$ is the Magnus force, $C_{N_{p\alpha}}$ is the Magnus force coefficient, $p$ is the axial spin rate, $d$ is the caliber, and $\alpha$ is the yaw angle. The spin enters through the dimensionless rate $pd/v$ of the ballistic (BRL) convention, in which measured coefficients are published (Section~\ref{sec:6dof_forces}).
 
 For typical small yaw angles ($\alpha < 1\,\text{deg}$), the Magnus contribution is sub-0.1 MOA at \SI{1000}{\yard} and is usually neglected.
 
@@ -1457,14 +1486,18 @@ For typical small yaw angles ($\alpha < 1\,\text{deg}$), the Magnus contribution
 
 We have spent several chapters deriving the physical forces acting on a bullet. However, writing these equations on a chalkboard does not help a shooter hit a steel plate at 1,000 yards. The forces of drag and gravity are dynamic—they change continuously every fraction of a second as the bullet slows down and changes angle.
 
-To actually predict the trajectory, we cannot just plug numbers into a single algebra equation. We must build a \emph{numerical solver} that simulates the flight step-by-step. A 3-Degrees-of-Freedom (3-DOF) solver tracks the bullet's $x, y, z$ position through space treating it as a simple "point mass" while applying empirical corrections for rotation. This is the industry standard for commercial ballistic apps.
+To actually predict the trajectory, we cannot just plug numbers into a single algebra equation. We must build a \emph{numerical solver} that simulates the flight step-by-step. A 3-Degrees-of-Freedom (3-DOF) solver tracks the bullet's $x, y, z$ position through space treating it as a simple ``point mass'' while applying empirical corrections for rotation. This is the industry standard for commercial ballistic apps.
 
 The complete 3-DOF ballistic solver is implemented in the companion file \texttt{CompetitionBallistics.jl} (see Appendix~\ref{app:julia_file}). The solver includes: G1/G7 drag model interpolation from BRL tables, full Runge-Kutta 4th order (RK4) integration of the 3-DOF equations of motion, automatic zero-angle finding (sighting-in), Coriolis and E\"otv\"os corrections, post-hoc spin drift calculations, and wind deflection. 
 
-To ensure the physical integrity of our implementation, every trajectory in this
-manual is checked nightly against an independent third-party point-mass solver
-(\texttt{py-ballisticcalc}), on a frozen grid of fourteen cases covering three drag
-models, three atmospheres, wind, spin drift and Coriolis. The comparison is a second
+To ensure the physical integrity of our implementation, the solver is checked nightly
+against an independent third-party point-mass solver (\texttt{py-ballisticcalc}), on a
+frozen grid of fourteen cases covering two drag models (twelve G7 cases and two G1),
+three atmospheres, wind, spin drift and Coriolis. The grid holds the reference loads of
+the worked examples --- the 6.5~Creedmoor 140\,gr, the .308 175\,gr and the .338~Lapua
+300\,gr --- but not every trajectory in this manual: the 6mm~BR example of
+Chapter~\ref{ch:reloading} and the .223 77\,gr, .308 155\,gr and .300~Win~Mag 185\,gr
+loads of Table~\ref{tab:transonic_ranges} are not in it. The comparison is a second
 opinion, not an oracle: when it disagrees, the arbiter is published data (McCoy, Litz)
 or measured DOPE.
 
@@ -1498,7 +1531,7 @@ trajectory_table(params, step_yd=100)
 
 \section{Motivation: Unlocking the Gyroscope}
 
-The 3-DOF point-mass model discussed previously is excellent for most conventional shooting scenarios. However, it completely ignores the fact that a bullet is a rapidly spinning chunk of metal (spinning up to 300,000 RPM). A 3-DOF model uses "empirical patches" (fudge factors like the Didion lag rule or empirical spin drift formulas) to estimate the effects of this spin.
+The 3-DOF point-mass model discussed previously is excellent for most conventional shooting scenarios. However, it completely ignores the fact that a bullet is a rapidly spinning chunk of metal (spinning up to 300,000 RPM). A 3-DOF model uses ``empirical patches'' (fudge factors like the Didion lag rule or empirical spin drift formulas) to estimate the effects of this spin.
 
 When shooting at extreme long range, or when using modern high-BC bullets that border on being aerodynamically unstable, these patches lose their footing, and a Six-Degree-of-Freedom (6-DOF) model becomes the appropriate tool.
 
@@ -1506,7 +1539,7 @@ When shooting at extreme long range, or when using modern high-BC bullets that b
 
 \paragraph{Note: the binding constraint is data, not algorithm.} A 6-DOF solution ``gives the most accurate solution possible \dots provided that all the aerodynamic forces and moments, and the initial conditions, are known to a high degree of accuracy'' \citep{mccoy1999modern}. That proviso is the whole difficulty. The full coefficient set --- normal force, overturning moment, pitch and roll damping, Magnus force and moment --- is measured in a spark range or a wind tunnel and is published for almost no commercial bullet; the semi-empirical codes shooters know by name supply only fragments of it (MCDRAG returns the zero-yaw drag coefficient alone). Practitioners of the method have a motto for what follows: \emph{GI-GO}, garbage in, garbage out. No computed trajectory or flight dynamic analysis can be any better than the quality of its input data, and a 6-DOF run fed with placeholder coefficients is worth less than a 3-DOF run fed with a measured ballistic coefficient.
 
-\paragraph{A worked comparison.} The temperature example of Section~\ref{sec:propellant_temp} puts a figure on both notes. McCoy's .308\,in, 168\,gr bullet --- the 6-DOF validation case, 2600\,fps, with its measured aerodynamic coefficients --- is launched at the angle that zeros it at 1000 yards (14.465\,mrad) and kept at that angle while the muzzle velocity drops by $T_c \times 11\,^\circ$C, for a powder at $T_c = 0.15$ and one at $0.40$\,m/s/$^\circ$C. Table~\ref{tab:model_comparison} gives the vertical shift of the point of impact at 1000 yards in five runs.
+\paragraph{A worked comparison.} The temperature example of Section~\ref{sec:propellant_temp} puts a figure on both notes. McCoy's .308\,in, 168\,gr bullet --- the 6-DOF validation case, 2600\,fps, with its measured aerodynamic coefficients --- is launched at the angle that zeros it at 1000 yards and kept at that angle while the muzzle velocity drops by $T_c \times 11\,^\circ$C, for a powder at $T_c = 0.15$ and one at $0.40$\,m/s/$^\circ$C. Each 6-DOF run is zeroed on its own trajectory: 14.679\,mrad with McCoy's initial yaw rate --- his own figure is 14.68 --- and 14.479 without it. The point mass flies at the first of these angles (at its own zero, 14.465\,mrad, its shifts are the same to the second decimal), each 3-DOF run at its own zero. Table~\ref{tab:model_comparison} gives the vertical shift of the point of impact at 1000 yards in five runs.
 
 \begin{table}[H]
 \centering
@@ -1517,8 +1550,8 @@ When shooting at extreme long range, or when using modern high-BC bullets that b
 \toprule
 \textbf{Model} & \textbf{Drag} & \textbf{$T_c = 0.15$} & \textbf{$T_c = 0.40$} \\
 \midrule
-6-DOF, McCoy's initial yaw rate (25\,rad/s) & measured & 6.46\,cm & 17.33\,cm \\
-6-DOF, no initial yaw rate & measured & 6.54\,cm & 17.63\,cm \\
+6-DOF, McCoy's initial yaw rate (25\,rad/s) & measured & 6.42\,cm & 17.26\,cm \\
+6-DOF, no initial yaw rate & measured & 6.53\,cm & 17.59\,cm \\
 Point mass & measured, zero-yaw $C_{D0}$ & 6.43\,cm & 17.24\,cm \\
 3-DOF, G7 BC 0.212 & G7, BC fitted to the 6-DOF remaining velocity & 6.72\,cm & 18.01\,cm \\
 3-DOF, G7 BC 0.213 & G7, BC fitted to the 6-DOF time of flight & 6.68\,cm & 17.91\,cm \\
@@ -1526,7 +1559,7 @@ Point mass & measured, zero-yaw $C_{D0}$ & 6.43\,cm & 17.24\,cm \\
 \end{tabularx}
 \end{table}
 
-With the same drag, the point mass stays within 0.4 to 0.5\,\% of the full 6-DOF with McCoy's initial yaw rate, and within 1.7 to 2.2\,\% of the 6-DOF without it. The G7 runs are 3.4 to 4.1\,\% higher than the first, and the cause is the drag curve, not the degrees of freedom: the G7 form factor of this bullet falls from 1.19 at Mach 2.3 to 1.11 at Mach 1.1, which no single ballistic coefficient can follow. The ratio between the two powders is 2.7 in every model. The yaw-induced drag is the one effect that shows in absolute terms: with the same zero-yaw drag, the 6-DOF arrives at 1000 yards at 308.6\,m/s instead of 313.3\,m/s, and 20\,cm lower. It depends on an initial yaw rate that no shooter knows for a given rifle; a 3-DOF run whose ballistic coefficient is fitted to an observed trajectory absorbs it, as the BC~0.212 row does for the remaining velocity.
+With the same drag, the point mass stays within 0.2\,\% of the full 6-DOF with McCoy's initial yaw rate, and within 1.5 to 2.0\,\% of the 6-DOF without it. The G7 runs are 3.7 to 4.6\,\% higher than the first, and the cause is the drag curve, not the degrees of freedom: the G7 form factor of this bullet falls from 1.19 at Mach 2.3 to 1.11 at Mach 1.1, which no single ballistic coefficient can follow. The ratio between the two powders is 2.7 in every model. The yaw-induced drag is the one effect that shows in absolute terms: with the same zero-yaw drag and launch angle, the 6-DOF arrives at 1000 yards at 308.6\,m/s instead of 313.3\,m/s, and 20\,cm lower --- the 0.21\,mrad by which its zero exceeds the point mass's. It depends on an initial yaw rate that no shooter knows for a given rifle; a 3-DOF run whose ballistic coefficient is fitted to an observed trajectory absorbs it, as the BC~0.212 row does for the remaining velocity.
 
 A 6-DOF model treats the bullet as a spinning rigid body. It tracks three translational coordinates (forward, up, sideways) and three rotational coordinates (yaw, pitch, roll). By doing this, a 6-DOF solver predicts yaw, precession, nutation, spin decay, and all complex gyroscopic phenomena from absolute first principles. This chapter develops the full 6-DOF equations of motion.
 
@@ -1577,19 +1610,20 @@ We require two rigidly defined reference frames:
 
 \subsection{Euler Angles and Orientation}
 
-The instantaneous orientation of the bullet's body frame relative to the stationary inertial frame is described by three Euler angles in the aerospace (yaw-pitch-roll) convention:
+The instantaneous orientation of the bullet's body frame relative to the stationary inertial frame is described by three Euler angles in the yaw-pitch-roll sequence, taken with the vertical $y$ axis of this frame:
 
 \begin{itemize}[nosep]
-  \item $\psi$: yaw angle (rotation about $\bm{e}_y$)
-  \item $\vartheta$: pitch angle (rotation about intermediate axis)
-  \item $\varphi$: roll (spin) angle (rotation about $\bm{b}_1$)
+  \item $\psi$: yaw angle (rotation about the vertical $\bm{e}_y$, axis 2)
+  \item $\vartheta$: pitch angle (rotation about the intermediate axis 3, horizontal after the yaw)
+  \item $\varphi$: roll (spin) angle (rotation about $\bm{b}_1$, axis 1)
 \end{itemize}
 
-The rotation matrix from inertial to body frame is:
+The rotation matrix from inertial to body frame, with $\bm{R}_k$ the elementary rotation about axis $k$, is therefore:
 \begin{equation}
-  \bm{R} = \bm{R}_1(\varphi)\,\bm{R}_2(\vartheta)\,\bm{R}_3(\psi)
+  \bm{R} = \bm{R}_1(\varphi)\,\bm{R}_3(\vartheta)\,\bm{R}_2(\psi)
   \label{eq:rotation_matrix}
 \end{equation}
+This is the aerospace sequence $\bm{R}_1\bm{R}_2\bm{R}_3$ with the roles of axes 2 and 3 exchanged, since the aerospace convention takes the third axis vertical.
 
 \subsection{The 12-Component State Vector}
 
@@ -1598,7 +1632,7 @@ The full state vector is:
   \bm{Y} = \bigl(x,\; y,\; z,\; u,\; v,\; w,\; \varphi,\; \vartheta,\; \psi,\; p,\; q,\; r\bigr)^T
   \label{eq:6dof_state}
 \end{equation}
-where $(x,y,z)$ is position, $(u,v,w)$ is velocity in the inertial frame, $(\varphi, \vartheta, \psi)$ are Euler angles, and $(p, q, r)$ are angular velocity components in the body frame: $p$ is the spin rate about $\bm{b}_1$, and $q$, $r$ are pitch and yaw rates.
+where $(x,y,z)$ is position, $(u,v,w)$ is velocity in the inertial frame, $(\varphi, \vartheta, \psi)$ are Euler angles, and $(p, q, r)$ are angular velocity components in the body frame: $p$ is the spin rate about $\bm{b}_1$, and $q$, $r$ are the transverse rates about $\bm{b}_2$ and $\bm{b}_3$. On a spinning bullet these two axes turn with the spin, so neither is a pure pitch or yaw rate; at $\varphi = 0$, $q$ is the yaw rate and $r$ the pitch rate (Eq.~\eqref{eq:kin_theta} and~\eqref{eq:kin_psi}).
 
 \section{Translational Equations of Motion}
 
@@ -1646,9 +1680,10 @@ whose magnitude is $\bar{q}\,A\,C_{L_\alpha}\sin\alpha_t$. $C_{L_\alpha}$ is the
 
 \textbf{Magnus force} (perpendicular to both the spin axis and the velocity--axis plane):
 \begin{equation}
-  F_{\mathrm{Magnus}} = \bar{q}\,A\,C_{N_{p\alpha}}(\Mach)\,\frac{p\,d}{2\,v}\,\alpha_t
+  F_{\mathrm{Magnus}} = \bar{q}\,A\,C_{N_{p\alpha}}(\Mach)\,\frac{p\,d}{v}\,\sin\alpha_t
   \label{eq:6dof_magnus_force}
 \end{equation}
+Angular rates enter every force and moment in the dimensionless form of the ballistic (BRL) convention, $pd/v$ for the spin and $qd/v$, $rd/v$ for the transverse rates, in which spark-range coefficients are published \citep{mccoy1999modern}. The aircraft (NACA) convention divides by $2v$ instead; with coefficients quoted in the ballistic convention it halves $C_{N_{p\alpha}}$, $C_{l_p}$, $C_{M_{p\alpha}}$ and $C_{M_q} + C_{M_{\dot{\alpha}}}$, and the solver of this manual made that mistake until 2026-08-13.
 
 \section{Rotational Equations of Motion}
 
@@ -1671,46 +1706,48 @@ For an axially symmetric projectile (body of revolution) with $I_x$ (axial) and 
 
 \textbf{Overturning (pitching) moment} --- the moment that tends to increase the angle of attack:
 \begin{equation}
-  M_{\mathrm{pitch}} = \bar{q}\,A\,d\,C_{M_\alpha}(\Mach)\,\alpha_t
+  M_{\mathrm{pitch}} = \bar{q}\,A\,d\,C_{M_\alpha}(\Mach)\,\sin\alpha_t
   \label{eq:overturning_moment}
 \end{equation}
 where $C_{M_\alpha}$ is the pitching moment coefficient derivative. For statically stable configurations, $C_{M_\alpha} < 0$ (restoring moment). For bullets, $C_{M_\alpha} > 0$ (statically unstable; stability comes from spin).
 
 \textbf{Spin-damping moment} --- the torque that decelerates spin:
 \begin{equation}
-  M_{\mathrm{spin}} = \bar{q}\,A\,d^2\,C_{l_p}(\Mach)\,\frac{p\,d}{2\,v}
+  M_{\mathrm{spin}} = \bar{q}\,A\,d\,C_{l_p}(\Mach)\,\frac{p\,d}{v}
   \label{eq:spin_damping}
 \end{equation}
 where $C_{l_p} < 0$ is the spin-damping coefficient.
 
 \textbf{Pitch-damping moment} --- opposes pitch/yaw rate:
 \begin{equation}
-  M_{\mathrm{damp}} = \bar{q}\,A\,d^2\,\left(C_{M_q} + C_{M_{\dot{\alpha}}}\right)\,\frac{d}{2\,v}\,(q \text{ or } r)
+  M_{\mathrm{damp}} = \bar{q}\,A\,d\,\left(C_{M_q} + C_{M_{\dot{\alpha}}}\right)\,\frac{d}{v}\,(q \text{ or } r)
   \label{eq:pitch_damping}
 \end{equation}
 
 \textbf{Magnus moment}:
 \begin{equation}
-  M_{\mathrm{Magnus}} = \bar{q}\,A\,d^2\,C_{M_{p\alpha}}(\Mach)\,\frac{p\,d}{2\,v}\,\alpha_t
+  M_{\mathrm{Magnus}} = \bar{q}\,A\,d\,C_{M_{p\alpha}}(\Mach)\,\frac{p\,d}{v}\,\sin\alpha_t
   \label{eq:magnus_moment}
 \end{equation}
+The yaw enters as $\sin\alpha_t$, as in McCoy's vector forms, where the moments are proportional to $\vvec \times \bm{b}_1$; for the small angles of a bullet, $\sin\alpha_t \approx \alpha_t$.
 
 \subsection{Summary of Moment Components}
 
 The total moments about each body axis:
 \begin{align}
-  M_x &= \bar{q}\,A\,d^2\,C_{l_p}\,\frac{p\,d}{2v} \label{eq:Mx}\\
-  M_q &= \bar{q}\,A\,d\left[C_{M_\alpha}\,\alpha - C_{M_{p\alpha}}\,\frac{pd}{2v}\,\beta + (C_{M_q}+C_{M_{\dot{\alpha}}})\,\frac{qd}{2v}\right] \label{eq:Mq}\\
-  M_r &= \bar{q}\,A\,d\left[C_{M_\alpha}\,\beta + C_{M_{p\alpha}}\,\frac{pd}{2v}\,\alpha + (C_{M_q}+C_{M_{\dot{\alpha}}})\,\frac{rd}{2v}\right] \label{eq:Mr}
+  M_x &= \bar{q}\,A\,d\,C_{l_p}\,\frac{p\,d}{v} \label{eq:Mx}\\
+  M_q &= \bar{q}\,A\,d\left[C_{M_\alpha}\,\alpha - C_{M_{p\alpha}}\,\frac{pd}{v}\,\beta + (C_{M_q}+C_{M_{\dot{\alpha}}})\,\frac{qd}{v}\right] \label{eq:Mq}\\
+  M_r &= \bar{q}\,A\,d\left[C_{M_\alpha}\,\beta + C_{M_{p\alpha}}\,\frac{pd}{v}\,\alpha + (C_{M_q}+C_{M_{\dot{\alpha}}})\,\frac{rd}{v}\right] \label{eq:Mr}
 \end{align}
+where $\alpha = -v_3/v$ and $\beta = v_2/v$ are the body components of the crossflow over the airspeed $v$, $(v_1, v_2, v_3)$ being the air-relative velocity in body axes: the sines of the angles of attack and sideslip, with $\alpha^2 + \beta^2 = \sin^2\alpha_t$. Until version~3.10 the solver divided by the axial speed $v_1$ instead, which makes them tangents: the overturning and Magnus moments came out 6\,\% too large at $20^\circ$ of yaw and 11\,\% at $26^\circ$. That is nothing for a bullet; on McCoy's 105\,mm shell at $70^\circ$, whose yaw reaches $26^\circ$ at the summit, it moved the range by 0.2\,\%.
 
 \section{Kinematic Equations}
 
-The Euler angle rates relate to the body-frame angular velocities:
+The Euler angle rates relate to the body-frame angular velocities. For the sequence of Eq.~\eqref{eq:rotation_matrix}, $(p, q, r)^T = (\dot{\varphi}, 0, 0)^T + \bm{R}_1(\varphi)\,(0, 0, \dot{\vartheta})^T + \bm{R}_1(\varphi)\,\bm{R}_3(\vartheta)\,(0, \dot{\psi}, 0)^T$, which inverts to:
 \begin{align}
-  \dot{\varphi} &= p + (q\sin\varphi + r\cos\varphi)\tan\vartheta \label{eq:kin_phi}\\
-  \dot{\vartheta} &= q\cos\varphi - r\sin\varphi \label{eq:kin_theta}\\
-  \dot{\psi} &= (q\sin\varphi + r\cos\varphi)\sec\vartheta \label{eq:kin_psi}
+  \dot{\varphi} &= p - (q\cos\varphi - r\sin\varphi)\tan\vartheta \label{eq:kin_phi}\\
+  \dot{\vartheta} &= q\sin\varphi + r\cos\varphi \label{eq:kin_theta}\\
+  \dot{\psi} &= (q\cos\varphi - r\sin\varphi)\sec\vartheta \label{eq:kin_psi}
 \end{align}
 
 For small angles of attack ($\alpha_t < 10^{\circ}$), typical of rifle bullets, these simplify considerably.
@@ -1756,7 +1793,7 @@ The aerodynamic coefficients are functions of Mach number. Typical values for a 
 \toprule
 \textbf{Coefficient} & \textbf{Symbol} & \textbf{Typical Value} & \textbf{Description} \\
 \midrule
-Zero-yaw drag & $C_{D_0}$ & 0.15--0.30 & From G7 table via BC \\
+Zero-yaw drag & $C_{D_0}$ & 0.15--0.30 & $i\,C_D^{\mathrm{G7}}$, Eq.~\eqref{eq:cd0_from_bc} \\
 Yaw drag & $C_{D_{\alpha^2}}$ & 2.0--5.0 & Drag increase with yaw \\
 Normal-force derivative & $C_{N_\alpha}$ & 2.0--3.5 & Per rad; $C_{L_\alpha} = C_{N_\alpha} - C_{D_0}$ \\
 Overturning moment & $C_{M_\alpha}$ & 2.0--4.0 & Destabilizing (positive) \\
@@ -1768,7 +1805,7 @@ Magnus moment & $C_{M_{p\alpha}}$ & $-0.5$ to $+0.5$ & Cross-spin moment \\
 \end{tabular}
 \end{table}
 
-\default{Values in the Julia implementation when not user-specified.}
+\default{in the Julia implementation, when a coefficient is not supplied, placeholders inside these ranges that describe no particular bullet: the plain G7 curve for $C_{D_0}$ ($i = 1$, no BC enters it), then 3.5, 2.8, 3.2, $-0.010$, $-8.0$, 0.1 and $-0.2$ in the order of the table}
 
 \subsection{Measured Sets: What Actually Exists}
 
@@ -1780,7 +1817,7 @@ once per session when a solver runs on placeholder values --- a right solver fed
 invented coefficients returns results that are \emph{credible and wrong}, which is a
 worse failure than a wrong solver returning visible nonsense.
 
-Seven projectiles are presently carried with a measured set, all from BRL spark-range
+Six projectiles are presently carried with a measured set, all from BRL spark-range
 reports by R.~L. McCoy and all in the public domain:
 
 \begin{table}[H]
@@ -1833,9 +1870,10 @@ slack so that an edge case does not train the reader to ignore the warning.
 
 Physical characteristics --- mass, centre of gravity and both moments of inertia ---
 are additionally carried for the four 5.56\,mm projectiles, the M118 Match, the
-190\,gr Sierra MatchKing and the 168\,gr Sierra International (BRL-MR-3733, 1988),
-and for four .22\,LR match bullets (BRL-MR-3877, 1990). The last of these covers a
-regime none of the others do: entirely subsonic flight, $\Mach 0.77$ to $1.03$.
+190\,gr Sierra MatchKing and the 168\,gr Sierra International (BRL-MR-3733, 1988).
+The four .22\,LR match bullets of BRL-MR-3877 (1990), which would cover a regime none
+of the others do --- subsonic to barely supersonic flight, $\Mach 0.77$ to $1.03$ ---
+are not carried by the companion library.
 
 \paragraph{Validation.} Feeding the measured coefficients of BRL-MR-3476 into the
 linearised theory of Section~\ref{sec:stability6dof} reproduces the
@@ -1861,10 +1899,10 @@ This allows the 6-DOF model to use the same BC input as the 3-DOF model for the 
 
 For a rotationally symmetric bullet of mass $m$, length $L$, and diameter $d$:
 \begin{align}
-  I_x &\approx \frac{1}{2}\,m\,r_g^2 \quad \text{(axial, about symmetry axis)} \label{eq:Ix}\\
-  I_y &= I_z \approx m\left(\frac{L^2}{12} + \frac{r_g^2}{4}\right) \quad \text{(transverse)} \label{eq:Iy}
+  I_x &\approx \frac{1}{2}\,m\,r^2 \quad \text{(axial, about symmetry axis)} \label{eq:Ix}\\
+  I_y &= I_z \approx m\left(\frac{L^2}{12} + \frac{r^2}{4}\right) \quad \text{(transverse)} \label{eq:Iy}
 \end{align}
-where $r_g = d/2$ is the radius of gyration. For a typical match bullet, $I_y/I_x \approx 5$--$10$.
+where $r = d/2$ is the radius (the axial radius of gyration of this solid cylinder is $r/\sqrt{2}$). For a typical match bullet, $I_y/I_x \approx 5$--$10$.
 
 \subsection{Why the Solid-Cylinder Form Is Not Good Enough}
 
@@ -1901,7 +1939,8 @@ the routine falls back to a uniform density and says so.
 
 Scored against the same reference bullet, given its published contour, this returns
 $I_x$ to $-0.2\,\%$, $I_y$ to $+2.4\,\%$, the ratio to $+2.6\,\%$ and the centre of
-gravity to $-0.5\,\%$; $S_g$ comes out at 1.693 against the published 1.70. On a
+gravity to $-0.5\,\%$; since $S_g \propto I_x^2/I_y$, $S_g$ comes out at 1.65 against
+the published 1.70 ($-2.8\,\%$). On a
 20\,mm steel cone-cylinder of exactly known geometry (McCoy's Example 12.1) the
 integrator itself is good to $-0.5\,\%$ on $I_x$ and $-4.0\,\%$ on $I_y$, which
 bounds the numerical error and shows that what remained wrong in the cylinder
@@ -1958,10 +1997,10 @@ true weight, the estimator lands 4--5\,\% low on $I_x$, 6--9\,\% low on $I_y$ an
 The .22\,LR match bullets are unjacketed lead, \emph{heeled} --- a rear section of
 reduced diameter --- with a round nose ending in a spherical cap rather than a
 meplat. Neither the heel nor the round nose is expressible in the four contour
-parameters, so no contour is offered for them; only their measured inertias are
-tabulated.
+parameters, so no contour is offered for them, and the companion library does not
+carry their measured inertias either.
 
-In both cases the defaults happen to score better than the true contour. That is
+For both 5.56\,mm bullets the defaults happen to score better than the true contour. That is
 compensation between two errors, not accuracy, and it must not be read as a reason
 to prefer the defaults.
 
@@ -1974,6 +2013,8 @@ The initial spin rate from the barrel twist rate $\tau$ (inches/turn):
 \end{equation}
 
 For a 1:8 twist barrel at 2700\,fps: $p_0 = 2\pi \times 2700/(8/12) = 2\pi \times 4050 \approx 25{,}447\;\text{rad/s}$ ($\approx 243{,}000\;\text{RPM}$).
+
+\paragraph{Zeroing.} The launch angle is the one at which the 6-DOF trajectory itself comes back to the height of the muzzle at the zero range (the solver carries no sight height), found by a secant iteration on full 6-DOF flights started from the point-mass zero; it converges in two or three flights, to \SI{10}{\micro\meter}. Sighting in on a target does the same: whatever the bullet does in its first yards --- the aerodynamic jump of an initial yaw rate, the extra drag of the yaw --- the zero absorbs it. McCoy's .308 example, with its 25\,rad/s initial yaw rate, zeros at 1000 yards at 14.679\,mrad, his own figure being 14.68; without the yaw rate, 14.479; a point mass on the same zero-yaw drag, 14.465. Until version~3.10 the solver took the point-mass angle, and the 6-DOF missed its own zero by 0.20\,m at 1000 yards. A quadrant elevation, given instead (\texttt{launch\_angle\_deg}), replaces the zeroing: artillery is laid on an angle.
 
 \section{Stability Revisited from 6-DOF Theory}
 \label{sec:stability6dof}
@@ -1990,13 +2031,21 @@ This is the exact form from which the Miller approximation \eqref{eq:miller_sg} 
 
 \subsection{Dynamic Stability}
 
-The dynamic stability factor from the 6-DOF linearization:
+The dynamic stability factor from the 6-DOF linearization \citep{mccoy1999modern}:
 \begin{equation}
-  S_d = \frac{2\,C_{N_\alpha}}{C_{M_\alpha}}\cdot\frac{1}{S_g(S_g-1)}\cdot\left(\frac{C_{N_\alpha} + \frac{2m}{\rho A d}\,k_t^2}{C_{M_q}+C_{M_{\dot{\alpha}}}}\right)^2
+  S_d = \frac{2\,T}{H}, \qquad
+  T = C_{L_\alpha} + k_a^{-2}\,C_{M_{p\alpha}}, \qquad
+  H = C_{L_\alpha} - C_D - k_t^{-2}\left(C_{M_q} + C_{M_{\dot{\alpha}}}\right)
   \label{eq:sd_6dof}
 \end{equation}
+where $k_a^{-2} = m d^2/I_x$ and $k_t^{-2} = m d^2/I_y$ are the inverse squared axial and transverse radii of gyration in calibers, and the rate coefficients are in the ballistic convention of Section~\ref{sec:6dof_forces}. McCoy writes $T$ and $H$ with every coefficient multiplied by the relative density factor $\rho A d/(2m)$; the factor is common to both and cancels in $S_d$. $S_d$ is of order one for a real projectile, and its value depends on the Magnus moment coefficient, which should be averaged over the yaw cycle being described rather than taken at zero yaw.
 
-Full stability requires $S_g > 1$ and $0 < S_d < 2$.
+The motion is stable when
+\begin{equation}
+  \frac{1}{S_g} < S_d\,(2 - S_d),
+  \label{eq:dynamic_stability_criterion}
+\end{equation}
+a condition symmetric about $S_d = 1$, where the right-hand side reaches its maximum, 1. It therefore requires $S_g > 1$ and $0 < S_d < 2$, but these are not sufficient: the further $S_d$ lies from 1, the larger $S_g$ must be. A value of $S_d$ outside $(0, 2)$ cannot be rescued by any amount of spin. The companion library implements Eq.~\eqref{eq:sd_6dof} as \texttt{dynamic\_stability\_6dof} and Eq.~\eqref{eq:dynamic_stability_criterion} as \texttt{dynamically\_stable\_6dof}.
 
 \section{Comparison: 3-DOF vs.\ 6-DOF}
 
@@ -2014,7 +2063,7 @@ Yaw/precession & Not modeled & Fully resolved \\
 Magnus force & Neglected or lumped & Computed from $C_{N_{p\alpha}}$ \\
 Transonic behavior & No yaw prediction & Predicts instability onset \\
 Aerodynamic data & BC only & BC + 7 additional coefficients \\
-Computation speed & $\sim$0.01\,s & $\sim$0.1--0.5\,s \\
+Computation speed (1000\,yd, one core) & $\sim$1\,ms & 3--6\,s at the default step of \SI{5}{\micro\second} \\
 Prediction accuracy & Limited by the measured BC and its Mach dependence & Limited by the aerodynamic coefficients, published for almost no commercial bullet (Chapter~\ref{ch:6dof}) \\
 \bottomrule
 \end{tabularx}
@@ -2027,10 +2076,15 @@ For most competition shooting, the 3-DOF model with empirical spin drift and Cor
 The 6-DOF solver is implemented in the \texttt{SixDOF} module within \texttt{CompetitionBallistics.jl} (Appendix~\ref{app:julia_file}). Key structures:
 
 \begin{lstlisting}[caption={6-DOF solver usage example},label={lst:6dof_example}]
+include("CompetitionBallistics.jl")
+using .CompetitionBallistics.BallisticUtils   # form_factor
+using .CompetitionBallistics.DragModels       # cd_g7_spline
 using .CompetitionBallistics.SixDOF
 
+i = form_factor(140.0, 0.264, 0.311)   # SD/BC = 0.923, Eq. (cd0_from_bc)
+
 aero = AeroCoefficients6DOF(
-    Cd0_func  = (Ma) -> cd_g7(Ma) * 1.02,  # from BC
+    Cd0_func  = (Ma) -> i * cd_g7_spline(Ma),
     Cda2      = 3.5,       # yaw drag
     CNa       = 2.8,       # normal force (C_La = CNa - C_D0)
     CMa       = 3.2,       # overturning moment
@@ -2038,7 +2092,7 @@ aero = AeroCoefficients6DOF(
     CMq_CMad  = -8.0,      # pitch damping sum
     CNpa      = 0.1,       # Magnus force
     CMpa      = -0.2,      # Magnus moment
-)
+)                          # placeholders: the solver warns
 
 params6 = ShotParameters6DOF(
     mass_grains=140.0, caliber_in=0.264,
@@ -2109,9 +2163,9 @@ To calculate the necessary dial adjustment on a Mil-based scope, using drop $\De
 
 \section{Motivation: Controlling the Variables}
 
-No amount of ballistic solver software can make up for inconsistent ammunition. Factory ammunition, even "match grade," is mass-produced and subject to tolerance stacking. To guarantee extreme precision (Standard Deviations in velocity below 10 FPS), competition shooters handload their own ammunition. Reloading is fundamentally about controlling variables—neck tension, seating depth, powder charge, and concentricity—so that every single round possesses the exact same interior ballistics.
+No amount of ballistic solver software can make up for inconsistent ammunition. Factory ammunition, even ``match grade,'' is mass-produced and subject to tolerance stacking. To guarantee extreme precision (Standard Deviations in velocity below 10 FPS), competition shooters handload their own ammunition. Reloading is fundamentally about controlling variables—neck tension, seating depth, powder charge, and concentricity—so that every single round possesses the exact same interior ballistics.
 
-\textbf{Safety Warning:} Handloading deals with immense explosive pressures near your face. Always cross-reference with current published load data from powder manufacturers. Start 10\% below listed maximum charges and work up carefully while watching for pressure signs on the brass primer.
+\textbf{Safety Warning:} Handloading deals with immense explosive pressures near your face. Always cross-reference with current published load data from powder manufacturers. Start at the published starting charge and work up carefully while watching for pressure signs on the brass primer (Section~\ref{sec:load_data}).
 
 \section{Cartridge Selection for Competition}
 
@@ -2248,7 +2302,7 @@ Each row below is copied from a powder or bullet maker's table \emph{for the nam
 \end{tabular}
 \end{table}
 
-Over the five manuals read for the 6mm BR Norma (the four above and Shooters World), the 42 maximum loads published for 105--108\,gr bullets range from 2548 to 2800\,fps, median 2668\,fps. Norma rates its own 105\,gr match load at 2789\,fps from a 26-inch barrel \citep{norma6mmbr_diamondline}.
+Over the five manuals read for the 6mm BR Norma (the four above and Shooters World \citep{shootersworld2022}), the 42 maximum loads published for 105--108\,gr bullets range from 2548 to 2800\,fps, median 2668\,fps. Norma rates its own 105\,gr match load at 2789\,fps from a 26-inch barrel \citep{norma6mmbr_diamondline}.
 
 \section{Complete Worked Example: 6mm BR at 1000 Yards}
 \label{sec:6br_example}
@@ -2267,7 +2321,7 @@ The bullet and rifle:
   \item \textbf{Muzzle velocity:} 2670\,fps, assumed (see below)
 \end{itemize}
 
-None of the five manuals read for Table~\ref{tab:6br_loads} lists this bullet in the 6mm BR Norma, so no powder or charge is given here: take both from a manual that lists the Berger 105\,gr Hybrid, work up from its starting charge, and chronograph the result. The example assumes 2670\,fps, the median of the 42 maximum loads those manuals publish for 105--108\,gr bullets in this chambering (test barrels of 600 to 660\,mm). Everything below is to be recomputed with the chronographed velocity.
+Of the five manuals read for Table~\ref{tab:6br_loads}, only Shooters World lists this bullet in the 6mm BR Norma, with two powders, at an overall length of 2.415\,in.\ and \SI{60000}{psi} at the maximum: S062, 24.0 to 28.2\,gr for 2289 to 2612\,fps, and S065-01, 26.0 to 30.5\,gr for 2256 to 2602\,fps \citep[pp.~40, 42]{shootersworld2022}. Take powder and charge from that guide, or another that lists the Berger 105\,gr Hybrid, work up from the starting charge, and chronograph the result. The example does not tie its velocity to one load: it assumes 2670\,fps, the median of the 42 maximum loads the five manuals publish for 105--108\,gr bullets in this chambering (test barrels of 600 to 660\,mm) --- some 60\,fps above Shooters World's two maxima for this bullet. Everything below is to be recomputed with the chronographed velocity.
 
 \subsection{Step 2: Stability Check}
 
@@ -2286,18 +2340,18 @@ $S_g = 1.58$: above 1.5, the threshold above which the bullet realises its full 
 Match day conditions (summer F-Class match in Ottawa, Canada):
 \begin{align*}
   T &= \SI{27.8}{\celsius} = 82\,\degF = 300.9\;\text{K} \\
-  P &= 29.75\;\text{in Hg} = 100\,750\;\text{Pa} \\
+  P &= 29.75\;\text{in Hg} = 100\,745\;\text{Pa} \\
   H &= 55\%, \quad \text{Altitude} = 250\;\text{ft}
 \end{align*}
 
-Air density from Eq.~\eqref{eq:rho_humid}:
+Air density from Eqs.~\eqref{eq:sat_vapor} and~\eqref{eq:rho_humid}, with $T = 27.78\,^\circ$C:
 \begin{align*}
-  e_s &= 610.78 \times 10^{7.5 \times 27.7 / (27.7 + 237.3)} = 3695\;\text{Pa} \\
-  e &= 0.55 \times 3695 = 2032\;\text{Pa} \\
-  \rho &= \frac{100\,750 - 0.3783 \times 2032}{287.058 \times 300.9} = \frac{99\,981}{86\,380} = 1.1575\;\text{kg/m}^3
+  e_s &= 610.78 \times 10^{7.5 \times 27.78 / (27.78 + 237.3)} = 3731\;\text{Pa} \\
+  e &= 0.55 \times 3731 = 2052\;\text{Pa} \\
+  \rho &= \frac{100\,745 - 0.3780 \times 2052}{287.0528 \times 300.93} = \frac{99\,969}{86\,382} = 1.1573\;\text{kg/m}^3
 \end{align*}
 
-Density ratio: $\rho/\rho_0 = 1.1575/1.2250 = 0.9449$. The air is 5.5\% less dense than standard, so the bullet will retain velocity longer and shoot approximately 0.8 MOA flatter at 1000 yards compared to standard conditions.
+Density ratio: $\rho/\rho_0 = 1.1573/1.2250 = 0.9447$. The air is 5.5\% less dense than standard, so the bullet will retain velocity longer and shoot about 1.1 MOA flatter at 1000 yards than under standard conditions (34.0 against 35.1 MOA, without wind or Earth rotation in either case).
 
 Speed of sound (at \SI{27.8}{\celsius}): $a = 20.047\sqrt{300.9} = 347.7\;\text{m/s}$.
 
@@ -2324,9 +2378,11 @@ params_6br = ShotParameters(
     temp_F          = 82.0,         # 27.8 C
     pressure_inhg   = 29.75,
     humidity_pct    = 55.0,
-    altitude_ft     = 250.0,
+    altitude_ft     = 250.0,        # read only if pressure_is_sea_level = true;
+                                    # 29.75 here is the station pressure
 
-    # Wind: 8 mph from 2 o'clock (60 deg off nose)
+    # Wind: 8 mph from 10 o'clock (the angle is where the wind
+    # comes FROM, counter-clockwise from 12 o'clock: 90 = from the left)
     wind_speed_mph  = 8.0,
     wind_angle_deg  = 60.0,
 
@@ -2352,7 +2408,7 @@ The solver output for this configuration (wind column: wind alone; spin column: 
 
 \begin{table}[H]
 \centering
-\caption{Computed trajectory: 6mm BR, 105 gr Berger Hybrid, $v_0 = 2670$ fps, \protect\SI{27.8}{\celsius} (82\protect\degF), 29.75 in Hg, 55\% RH. 8 mph wind at $60^{\circ}$. 100 yd zero. 1:7.5 RH twist, $45.4^{\circ}$N, firing West.}
+\caption{Computed trajectory: 6mm BR, 105 gr Berger Hybrid, $v_0 = 2670$ fps, \protect\SI{27.8}{\celsius} (82\protect\degF), 29.75 in Hg, 55\% RH. 8 mph wind at $60^{\circ}$ (from 10 o'clock). 100 yd zero. 1:7.5 RH twist, $45.4^{\circ}$N, firing West.}
 \label{tab:6br_trajectory}
 \small
 \begin{tabular}{@{}rrrrrrrrr@{}}
@@ -2376,11 +2432,11 @@ The solver output for this configuration (wind column: wind alone; spin column: 
 
 \subsection{Step 5: Analysis of Results}
 
-\textbf{Velocity retention.} The bullet arrives at 1000 yards at 1316 fps (Mach 1.15), about 60 fps above the transonic band ($\Mach \leq 1.1$, about 1255 fps at this temperature). Under standard conditions it arrives at 1269 fps (Mach 1.14). At a published-maximum velocity, the 6mm BR stays supersonic to 1000 yards with little margin; a slower load or a colder day takes it into the transonic band.
+\textbf{Velocity retention.} The bullet arrives at 1000 yards at 1316 fps (Mach 1.15). It is still supersonic, but inside the transonic band ($0.9 \lesssim \Mach \lesssim 1.2$, Chapter~\ref{ch:exterior}): it crosses Mach 1.2, 1369 fps at this temperature, at about 950 yards. Under standard conditions it arrives at 1269 fps (Mach 1.14) and enters the band at about 940 yards. At a published-maximum velocity, the 6mm BR therefore flies the last 50 yards to 1000 in the upper part of the transonic band; a slower load or a colder day takes it in earlier and closer to Mach 1.
 
-\textbf{Total elevation.} From the 100-yard zero, the shooter dials 34.4 MOA of elevation (about 10.0 mils). Under standard conditions this load needs 35.1 MOA, against 31.6 MOA for the 6.5 Creedmoor 140\,gr at 2700\,fps (Table~\ref{tab:drop_65cm}): at published velocities, the 6mm BR is the slower of the two.
+\textbf{Total elevation.} From the 100-yard zero, the shooter dials 34.4 MOA of elevation (about 10.0 mils). Without wind or Earth rotation, this load needs 34.0 MOA under the match conditions and 35.1 MOA under standard conditions; the 4 mph headwind component adds 0.1 MOA and the E\"otv\"os effect 0.25 MOA. The 6.5 Creedmoor 140\,gr at 2700\,fps needs 31.6 MOA under standard conditions (Table~\ref{tab:drop_65cm}): at published velocities, the 6mm BR is the slower of the two.
 
-\textbf{Wind deflection.} The 8 mph wind at $60^{\circ}$ produces a crosswind component $W_{\mathrm{cross}} = 8 \sin 60^{\circ} = 6.93$ mph and a headwind component $W_{\mathrm{head}} = 8 \cos 60^{\circ} = 4.0$ mph. The wind deflection at 1000 yards is 57.9 inches (5.5 MOA). A full-value 10 mph crosswind gives 83.3 inches under the match conditions; under standard conditions, 89.0 inches against 73.5 inches for the 6.5 Creedmoor (Table~\ref{tab:drop_65cm}), about 21\% more.
+\textbf{Wind deflection.} The 8 mph wind at $60^{\circ}$, from 10 o'clock, produces a crosswind component $W_{\mathrm{cross}} = 8 \sin 60^{\circ} = 6.93$ mph and a headwind component $W_{\mathrm{head}} = 8 \cos 60^{\circ} = 4.0$ mph. The wind deflection at 1000 yards is 57.9 inches (5.5 MOA). A full-value 10 mph crosswind gives 83.3 inches under the match conditions; under standard conditions, 89.0 inches against 73.5 inches for the 6.5 Creedmoor (Table~\ref{tab:drop_65cm}), about 21\% more.
 
 \textbf{Spin drift.} The 1:7.5 RH twist produces 8.5 inches of rightward drift at 1000 yards (0.81 MOA). This is a systematic bias that should be dialed into the scope or included in the wind hold.
 
@@ -2394,13 +2450,13 @@ The solver output for this configuration (wind column: wind alone; spin column: 
 
 \subsection{Step 6: What the Chronograph SD Means at 1000 Yards}
 
-Chronograph the load and enter its mean velocity in the solver. Its standard deviation sets the vertical dispersion it causes downrange, which the library computes by differentiating the trajectory with respect to the muzzle velocity:
+Chronograph the load and enter its mean velocity in the solver. Its standard deviation sets the vertical dispersion it causes downrange, which the library computes by differentiating the trajectory with respect to the muzzle velocity, every shot leaving at the same launch angle --- the rifle is zeroed once, not for each round:
 
 \begin{lstlisting}
-velocity_vertical_dispersion(params_6br, 1.0; range_yd = 1000)   # 0.32 in per fps
+velocity_vertical_dispersion(params_6br, 1.0; range_yd = 1000)   # 0.34 in per fps
 \end{lstlisting}
 
-Under the match conditions, each fps of velocity SD costs 0.32 inch of vertical SD at 1000 yards: an SD of 5 fps gives 1.6 inches (0.15 MOA), an SD of 10 fps 3.2 inches (0.31 MOA), before any other source of dispersion.
+Under the match conditions, each fps of velocity SD costs 0.34 inch of vertical SD at 1000 yards: an SD of 5 fps gives 1.7 inches (0.16 MOA), an SD of 10 fps 3.4 inches (0.32 MOA), before any other source of dispersion. (Re-zeroing each velocity at 100 yards, as the library did until version 3.10, gives 0.32: it cancels the part of the dispersion already present at the zero range.)
 
 \subsection{Step 7: DOPE Card Summary}
 
@@ -2505,16 +2561,16 @@ Berger 300 Hyb .338 & 300 & .338 & 0.818 & 0.419 & 0.375 & 1:9.4 \\
 \textbf{Range} & \textbf{Drop} & \textbf{Come-Up} & \textbf{Velocity} & \textbf{Energy} & \textbf{ToF} & \textbf{10 mph Wind} & \textbf{Spin Drift} \\
 \textbf{(yd)} & \textbf{(in)} & \textbf{(MOA)} & \textbf{(fps)} & \textbf{(ft-lb)} & \textbf{(s)} & \textbf{(in)} & \textbf{(in)} \\
 \midrule
-100 & 0.0 & 0.0 & 2553 & 2026 & 0.115 & 0.5 & 0.1 \\
-200 & $-$3.9 & 1.8 & 2411 & 1806 & 0.236 & 2.3 & 0.3 \\
-300 & $-$13.7 & 4.3 & 2273 & 1606 & 0.364 & 5.3 & 0.6 \\
-400 & $-$30.2 & 7.2 & 2140 & 1424 & 0.500 & 9.6 & 1.1 \\
+100 & 0.0 & 0.0 & 2553 & 2026 & 0.114 & 0.6 & 0.1 \\
+200 & $-$3.8 & 1.8 & 2411 & 1807 & 0.235 & 2.3 & 0.3 \\
+300 & $-$13.7 & 4.3 & 2273 & 1606 & 0.363 & 5.3 & 0.6 \\
+400 & $-$30.2 & 7.2 & 2140 & 1424 & 0.499 & 9.7 & 1.1 \\
 500 & $-$54.4 & 10.4 & 2012 & 1258 & 0.644 & 15.5 & 1.7 \\
-600 & $-$87.2 & 13.9 & 1888 & 1108 & 0.798 & 23.1 & 2.5 \\
-700 & $-$129.8 & 17.7 & 1767 & 971 & 0.962 & 32.5 & 3.5 \\
-800 & $-$183.4 & 21.9 & 1651 & 847 & 1.138 & 43.8 & 4.8 \\
+600 & $-$87.1 & 13.9 & 1888 & 1108 & 0.798 & 23.1 & 2.5 \\
+700 & $-$129.6 & 17.7 & 1768 & 971 & 0.962 & 32.4 & 3.5 \\
+800 & $-$183.3 & 21.9 & 1651 & 847 & 1.138 & 43.8 & 4.7 \\
 900 & $-$249.7 & 26.5 & 1538 & 735 & 1.326 & 57.4 & 6.3 \\
-1000 & $-$331.1 & 31.6 & 1427 & 633 & 1.529 & 73.5 & 8.2 \\
+1000 & $-$330.9 & 31.6 & 1428 & 634 & 1.529 & 73.5 & 8.1 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2530,25 +2586,26 @@ Standard exterior ballistics hold true while the bullet is flying supersonic. Ho
 
 \section{Transonic Stability}
 
-The dynamic stability factor $S_d$ must be considered alongside the gyroscopic stability factor $S_g$ \citep{mccoy1999modern}. For full stability: $S_g > 1.0$ and $0 < S_d < 2$.
+The dynamic stability factor $S_d$ must be considered alongside the gyroscopic stability factor $S_g$ \citep{mccoy1999modern}. For full stability: $1/S_g < S_d\,(2 - S_d)$, Eq.~\eqref{eq:dynamic_stability_criterion}, which requires $S_g > 1$ and $0 < S_d < 2$ without being guaranteed by them.
 
-As a bullet decelerates through the transonic zone ($0.9 \lesssim \Mach \lesssim 1.2$), the centre of pressure shifts rapidly and the aerodynamic damping can change sign, potentially causing a well-stabilized supersonic bullet to become dynamically unstable. The practical consequence is increased dispersion---often dramatically so---once the bullet enters this regime. Long-range competitors should therefore know at what range their chosen load crosses into the transonic zone and treat that as the effective maximum range for precision fire.
+As a bullet decelerates through the transonic zone ($0.9 \lesssim \Mach \lesssim 1.2$), the centre of pressure shifts rapidly and the aerodynamic damping can change sign, potentially causing a well-stabilized supersonic bullet to become dynamically unstable. The practical consequence is increased dispersion---often dramatically so---once the bullet enters this regime. Long-range competitors should therefore know at what range their chosen load crosses into the transonic zone, and at what range it becomes subsonic.
 
 \begin{table}[H]
 \centering
-\caption{Transonic transition ranges for common competition cartridges at sea-level standard conditions, \emph{computed with the solver of Chapter~\ref{ch:solver}} rather than quoted. The transonic zone is defined as $0.9 \leq \Mach \leq 1.1$ ($\approx\SI{310}{}$--$\SI{380}{\meter\per\second}$). Ballistic coefficients from Table~\ref{tab:bullet_data} where listed, otherwise from \citet{litz2015ballistic}.}
+\caption{Transonic transition ranges for common competition cartridges at sea-level standard conditions, \emph{computed with the solver of Chapter~\ref{ch:solver}} rather than quoted. The transonic zone is taken as $0.9 \lesssim \Mach \lesssim 1.2$, as in Chapter~\ref{ch:exterior} (\SIrange{306}{408}{\meter\per\second} at \SI{15}{\celsius}): the bullet enters it at Mach 1.2 and becomes subsonic at Mach 1.0. Ballistic coefficients from Table~\ref{tab:bullet_data} where listed, otherwise from \citet{litz2015ballistic}.}
 \label{tab:transonic_ranges}
 \small
 \begin{tabular}{@{}llcccc@{}}
 \toprule
 \textbf{Cartridge} & \textbf{Bullet (gr)} & \textbf{$\Bc$ (G7)} & \textbf{$v_0$ (m/s)} & \textbf{Enters transonic (m)} & \textbf{Subsonic (m)} \\
+ & & & & \textbf{($\Mach = 1.2$)} & \textbf{($\Mach = 1.0$)} \\
 \midrule
-.223 Rem        & 77 SMK            & 0.191 & 838 & $\approx$690  & $\approx$750 \\
-.308 Win        & 155 Lapua Scenar  & 0.237 & 860 & $\approx$890  & $\approx$970 \\
-.308 Win        & 175 SMK           & 0.243 & 775 & $\approx$780  & $\approx$860 \\
-6.5 Creedmoor   & 140 Berger Hybrid & 0.311 & 823 & $\approx$1090 & $\approx$1200 \\
-.300 Win Mag    & 185 Berger Jugg   & 0.283 & 943 & $\approx$1210 & $\approx$1300 \\
-.338 Lapua Mag  & 300 Berger Hybrid & 0.419 & 838 & $\approx$1510 & $\approx$1660 \\
+.223 Rem        & 77 SMK            & 0.191 & 838 & $\approx$630  & $\approx$750 \\
+.308 Win        & 155 Lapua Scenar  & 0.237 & 860 & $\approx$810  & $\approx$970 \\
+.308 Win        & 175 SMK           & 0.243 & 775 & $\approx$700  & $\approx$860 \\
+6.5 Creedmoor   & 140 Berger Hybrid & 0.311 & 823 & $\approx$990  & $\approx$1200 \\
+.300 Win Mag    & 185 Berger Jugg   & 0.283 & 943 & $\approx$1110 & $\approx$1300 \\
+.338 Lapua Mag  & 300 Berger Hybrid & 0.419 & 838 & $\approx$1380 & $\approx$1660 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2571,7 +2628,7 @@ sight line and $g_{\parallel} = g\sin\alpha$ along the flight path, then integra
 normally. This captures the slight up/down asymmetry (the along-path component
 accelerates a descending shot and decelerates a climbing one) that the pure
 cosine rule omits. For the reference 6.5\,mm load at $\pm 30^{\circ}$ and
-\SI{1000}{\yard}, the drop along the sight line falls from $-331.1$ inches (flat) to
+\SI{1000}{\yard}, the drop along the sight line falls from $-330.9$ inches (flat) to
 $-285.2$ inches (uphill) and $-277.8$ inches (downhill).
 
 These figures have moved twice. They were $-272$, $-233$ and $-228$ until 2026-08-14,
@@ -2593,7 +2650,7 @@ Barrel vibrations cause the muzzle to describe an elliptical pattern at the mome
 
 \section{Motivation: Knowing Your Weakest Link}
 
-In competition shooting, you are constantly fighting physics. An "Error Budget" is a mathematical tool to figure out which physical variable is most likely to cause you to miss. It helps a shooter answer the question: \emph{"Should I spend \$500 on a better laser rangefinder, or \$500 on a better scale to weigh my gun powder?"}
+In competition shooting, you are constantly fighting physics. An ``Error Budget'' is a mathematical tool to figure out which physical variable is most likely to cause you to miss. It helps a shooter answer the question: \emph{``Should I spend \$500 on a better laser rangefinder, or \$500 on a better scale to weigh my gun powder?''}
 
 By running a sensitivity analysis, we systematically slightly tweak one variable at a time (like making the wind \SI{1}{\mph} faster, or the muzzle velocity \SI{10}{\fps} slower) and observe how much the bullet's impact point moves at a specific range.
 
@@ -2615,26 +2672,26 @@ Let's define the terms:
 
 \begin{table}[H]
 \centering
-\caption{Error budget: 6.5 Creedmoor, 140 gr, BC$_{\text{G7}}$ = 0.311, 2700 fps at 1000 yd}
+\caption{Error budget: 6.5 Creedmoor, 140 gr, BC$_{\text{G7}}$ = 0.311, 2700 fps at 1000 yd, 100 yd zero, ICAO standard atmosphere. Shift of the impact for each uncertainty, computed with the 3-DOF solver; the vertical rows keep the launch angle of the nominal load, as a rifle zeroed once does.}
 \label{tab:error_budget}
 \small
 \begin{tabular}{@{}lccc@{}}
 \toprule
 \textbf{Parameter} & \textbf{Uncertainty} & \textbf{Vertical (in)} & \textbf{Horizontal (in)} \\
 \midrule
-Muzzle velocity & $\pm$10 fps & 2.5 & --- \\
-BC & $\pm$3\% & 3.2 & 1.8 (wind) \\
-Wind speed (10 mph cross) & $\pm$2 mph & --- & 15.4 \\
-Wind direction & $\pm 10^{\circ}$ & --- & 6.8 \\
-Temperature & $\pm \SI{5.6}{\celsius}$ ($\pm 10\,\degF$) & 0.8 & --- \\
-Range estimation & $\pm$5 yd & 1.5 & --- \\
-Spin drift (uncompensated) & --- & --- & 5.1 \\
-Coriolis ($45^{\circ}$N, uncomp.) & --- & $<$1.0 & 2.8 \\
+Muzzle velocity & $\pm$10 fps & 3.1 & --- \\
+BC & $\pm$3\% & 5.8 & 3.0 (10 mph cross) \\
+Wind speed (10 mph cross) & $\pm$2 mph & --- & 14.7 \\
+Wind direction (10 mph from $60^{\circ}$) & $\pm 10^{\circ}$ & --- & 6.3 \\
+Air temperature (density only) & $\pm \SI{5.6}{\celsius}$ ($\pm 10\,\degF$) & 2.9 & --- \\
+Range estimation & $\pm$5 yd & 4.5 & --- \\
+Spin drift (uncompensated) & --- & --- & 8.1 \\
+Coriolis ($45^{\circ}$N, uncomp.) & --- & $\pm$2.5 (E/W) & 2.5 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Key insight:} Wind reading dominates the error budget at long range. Wind-related errors are 3--5 times larger than all other sources combined.
+\textbf{Key insight:} Wind reading dominates the error budget at long range: speed and direction together come to 16 inches (root sum of squares), against 9 inches for all the vertical sources combined. Among those, the BC leads --- a 3\,\% error moves the impact further than 10\,fps of velocity --- followed by the range estimate. Spin drift and Coriolis are systematic: once computed, they are dialled out. The temperature row is the air alone; the powder's response to temperature, often larger, depends on the load (Section~\ref{sec:propellant_temp}). Until version 3.10 this table was computed with a re-zero for each variation, which hid most of the vertical shifts (velocity 2.5, BC 3.2, temperature 0.8, range 1.5 inches).
 
 
 % ============================================================================
@@ -2701,7 +2758,7 @@ The extreme spread is the largest distance between two impacts \emph{in the plan
 \section{Composing Independent Variance Sources, Axis by Axis}
 \label{sec:anisotropy}
 
-Independent sources compose in \emph{quadrature}: variances add, standard deviations do not. But each source acts on its own axis, and the composition must be done axis by axis. Three sources matter:
+Independent sources compose in \emph{quadrature}: variances add, standard deviations do not. But each source acts on its own axis, and the composition must be done axis by axis. Four sources matter:
 \begin{itemize}
   \item the \textbf{intrinsic dispersion} of rifle, ammunition and shooter, $\sigma_a$, on both axes. Measured on a group fired at short range, where velocity does not yet weigh, and scaled in proportion to range (angular dispersion);
   \item the \textbf{wind-reading uncertainty} $\sigma_w$ (in speed units), through the solver's wind sensitivity $S_w$ (lateral displacement per speed unit, by the finite differences of Eq.~\eqref{eq:sensitivity}): \emph{horizontal only};
@@ -2781,7 +2838,7 @@ measures their disagreement. Below 1 there is no signal; above 2, something othe
 The online calculator applies these three analyses to the active load: the sensitivity of Eq.~\eqref{eq:sensitivity} is measured by finite differences on the validated solver, and the constants of this chapter (the $k_n$ table for the hit probability, the $d_2$ factors for the truing) are the ones the tools use. The hit probability is integrated with Eq.~\eqref{eq:hoyt_disc}, never with the circular closed form.
 
 % ============================================================================
-% CHAPTER 13: BALLISTIC IMPLICATIONS FOR RELOADING
+% CHAPTER 15: BALLISTIC IMPLICATIONS FOR RELOADING
 % ============================================================================
 \chapter{Ballistic Implications for Reloading}
 \label{ch:reload_implications}
@@ -2821,18 +2878,18 @@ From Eq.~\eqref{eq:vertical_sd}, the vertical group size at range $R$ due to vel
 
 \begin{table}[H]
 \centering
-\caption{Velocity sensitivity: vertical shift per 1 fps change, 6.5 CM 140 gr}
+\caption{Velocity sensitivity: vertical shift per 1 fps change, 6.5 CM 140 gr, BC$_{\text{G7}}$ = 0.311, 2700 fps, 100 yd zero, standard atmosphere, every velocity at the launch angle of the nominal load (\texttt{velocity\_vertical\_dispersion})}
 \label{tab:vel_sensitivity}
 \begin{tabular}{@{}rcc@{}}
 \toprule
 \textbf{Range (yd)} & $|\partial y/\partial v_0|$ \textbf{(in/fps)} & \textbf{Vertical for SD=10 fps (in)} \\
 \midrule
 300  & 0.02 & 0.2 \\
-600  & 0.08 & 0.8 \\
-800  & 0.15 & 1.5 \\
-1000 & 0.25 & 2.5 \\
-1200 & 0.40 & 4.0 \\
-1500 & 0.72 & 7.2 \\
+600  & 0.09 & 0.9 \\
+800  & 0.17 & 1.7 \\
+1000 & 0.31 & 3.1 \\
+1200 & 0.51 & 5.1 \\
+1500 & 1.00 & 10.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2860,8 +2917,8 @@ Seating depth variation & 2--4 & $<$1 (consistent BTO) \\
 Neck tension variation & 2--6 & 1--2 (turned, annealed) \\
 Propellant lot variation & 0--3 & 0 (single lot) \\
 \midrule
-\textbf{RSS total (typical)} & \textbf{9--17} & \\
-\textbf{RSS total (prepared)} & & \textbf{3--5} \\
+\textbf{RSS total (typical)} & \textbf{8.0--17.1} & \\
+\textbf{RSS total (prepared)} & & \textbf{2.6--5.4} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2919,11 +2976,12 @@ Three cautions apply to any single figure. Several responses are not linear: the
 
 \section{Seating Depth and Internal Ballistic Coupling}
 
-Seating depth affects freebore volume (pressure curve), engraving resistance (pressure peak timing), and initial alignment (reducing $\alpha_0$). The empirical relationship:
+Seating depth affects freebore volume (pressure curve), engraving resistance (pressure peak timing), and initial alignment (reducing $\alpha_0$). It changes the muzzle velocity, by a rate
 \begin{equation}
-  \frac{\partial v_0}{\partial (\text{jump})} \approx -3 \text{ to } {-8}\;\text{fps per 0.001 in.\ increase}
+  k_j = \frac{\partial v_0}{\partial j} \qquad (\text{fps per 0.001 in.\ of jump } j)
   \label{eq:jump_vel}
 \end{equation}
+that belongs to the rifle, the load and the bullet: no general value is published, and none is given here. Earlier versions of this manual gave $-3$ to $-8$\,fps per thousandth, and the library a default of 5, without a source; over the 0.015 to 0.060\,in.\ that Berger tests, that would move the velocity by 135 to 360\,fps. Measure $k_j$ by chronographing each depth of the seating test; \texttt{seating\_depth\_sensitivity(p, offsets; fps\_per\_thou)} then carries it to the target, every depth fired at the launch angle of the base load, so that the vertical shift it returns is the one a zeroed rifle would show.
 
 The group size model:
 \begin{equation}
@@ -2954,12 +3012,17 @@ No jump is best in general. For its hybrid bullets, Berger tests 0.015, 0.030, 0
 
 The C.I.P.\ maximum for the .338 Lapua Magnum, 4200\,bar (420\,MPa, 60{,}916\,psi), is a different figure from a different organisation and measuring protocol; the two are not interchangeable.
 
-From the Le Duc model peak pressure \eqref{eq:peak_pressure}:
+The muzzle velocity alone fixes only an average. The work of the breech pressure over the travel $L$ equals the kinetic energy of the projectile and of the gas column, so with the breech mass $m_p = m + C/2$ of Eq.~\eqref{eq:lagrange_gradient}, the breech pressure averaged over the travel is
 \begin{equation}
-  P_{\mathrm{peak}} \approx 1.6 \times P_{\mathrm{avg}}
-  = 1.6 \times \frac{m_e\,v_0^2}{2\,A_{\mathrm{bore}}\,L_{\mathrm{travel}}}
+  \bar{P}_B = \frac{(m + C/2)\,v_0^2}{2\,A_{\mathrm{bore}}\,L}
   \label{eq:pressure_estimate}
 \end{equation}
+The peak exceeds it by a factor that depends on the shape of the curve. Under Le Duc, Eqs.~\eqref{eq:leduc} and \eqref{eq:peak_pressure} give
+\begin{equation}
+  \frac{P_{\max}}{\bar{P}_B} = \frac{8\,(b + L)^2}{27\,b\,L} \;\ge\; \frac{32}{27} \approx 1.19
+  \label{eq:peak_to_mean}
+\end{equation}
+with equality at $b = L$; the ratio grows as the peak moves back towards the chamber. In the Reload Swiss example of Chapter~\ref{ch:interior} ($b = \SI{106.2}{\milli\meter}$, $L = \SI{548.8}{\milli\meter}$), $\bar{P}_B = \SI{1627}{\bar}$ and the ratio is 2.18, for the published \SI{3548}{\bar}. Without $b$, Eq.~\eqref{eq:peak_to_mean} therefore gives only a lower bound on the peak, $\frac{32}{27}\bar{P}_B$; that is what \texttt{pressure\_estimate\_psi} returns unless \texttt{leduc\_b\_in} is supplied, and it is no safety margin. A peak needs a second datum: a published pressure, through Eq.~\eqref{eq:leduc_anchor}, or a measured one. Versions before 3.10 multiplied the mean by a fixed 1.6 without a source, and the library's estimate came out 144 times too low (a square-inch conversion applied twice).
 
 \section{Barrel Life}
 
@@ -2998,12 +3061,12 @@ Wear does not follow a smooth law from the first round. In the Springfield Armor
 Based on the mathematical models above:
 
 \begin{enumerate}[label=\textbf{Step \arabic*:}]
-  \item \textbf{Bullet selection.} Maximize $\Bc$. Verify $S_g > 1.4$ using Eq.~\eqref{eq:miller_sg}.
+  \item \textbf{Bullet selection.} Maximize $\Bc$. Verify $S_g > 1.5$ using Eq.~\eqref{eq:miller_sg}.
   \item \textbf{Propellant selection.} Temperature-stable. Calculate $\Delta v_0$ over competition temperature range using Eq.~\eqref{eq:temp_sensitivity}.
   \item \textbf{Brass preparation.} Sort by weight/capacity. Uniform necks and primer pockets.
   \item \textbf{Charge weight exploration.} Satterlee ladder or OCW test. Identify velocity nodes.
   \item \textbf{Seating depth optimization.} Test at 0.010 in.\ increments from lands.
-  \item \textbf{Validation.} 20+ rounds over chronograph. SD $< 8$ fps (target $< 5$). Run the solver (Chapter~\ref{ch:solver}) to verify vertical dispersion at max range.
+  \item \textbf{Validation.} 20+ rounds over chronograph. SD $< 8$ fps (excellent: $< 4$). Run the solver (Chapter~\ref{ch:solver}) to verify vertical dispersion at max range.
   \item \textbf{Temperature verification.} Compute come-up shift using Eq.~\eqref{eq:total_temp_shift}.
 \end{enumerate}
 
@@ -3024,7 +3087,7 @@ Starting from Newton's second law, neglecting lift (valid for small yaw):
   m\,\ddot{\rvec} = -m\,g\,\hat{\bm{e}}_y - \frac{1}{2}\,\rho\,\Cd\,A\,\|\vvec_{\mathrm{rel}}\|\,\vvec_{\mathrm{rel}}
 \end{equation}
 
-Expressing in component form with $\vvec_{\mathrm{rel}} = \vvec - \vvec_w$ and dividing by $m$, introducing $\Cd\,A/(2m) = \pi\,\Cd^{\mathrm{std}}/(8\,\Bc)$, recovers Eqs.~\eqref{eq:3dof_x}--\eqref{eq:3dof_z}.
+Expressing in component form with $\vvec_{\mathrm{rel}} = \vvec - \vvec_w$ and dividing by $m$, introducing $\Cd\,A/(2m) = \pi\,\Cd^{\mathrm{std}}/(8\,\Bc)$ with $\Bc$ in \si{\kilogram\per\meter\squared} (the published value in \si{\lb\per\inch\squared} times 703.07), recovers Eqs.~\eqref{eq:3dof_x}--\eqref{eq:3dof_z}.
 
 \section{Derivation of the Coriolis Terms}
 
@@ -3033,9 +3096,9 @@ In a rotating reference frame:
   m\,\avec_{\mathrm{rot}} = \bm{F} - 2m\,(\bm{\omega}\times\vvec_{\mathrm{rot}}) - m\,\bm{\omega}\times(\bm{\omega}\times\rvec)
 \end{equation}
 
-The centrifugal term is absorbed into local $g$. In local coordinates at latitude $\phi$:
+The centrifugal term is absorbed into local $g$. At latitude $\phi$, the Earth's rotation is $\omega_E\,(0, \cos\phi, \sin\phi)^T$ in (East, North, Up) coordinates. In the shot frame used here ($x$ downrange at azimuth $\psi$ from North, $y$ up, $z$ to the right) it becomes Eq.~\eqref{eq:omega_shotframe}:
 \begin{equation}
-  \bm{\omega} = \omega_E\,(0, \cos\phi, \sin\phi)^T
+  \bm{\omega} = \omega_E\,(\cos\phi\cos\psi,\; \sin\phi,\; -\cos\phi\sin\psi)^T
 \end{equation}
 
 Computing the cross product, the dominant terms for $v_x \gg v_y, v_z$ (where $x$ is downrange, $y$ is vertical, and $z$ is cross-range):
@@ -3047,9 +3110,10 @@ where $\psi$ is the firing azimuth. Integrating these twice with respect to time
 
 \section{Derivation of Spin Drift via Yaw of Repose}
 
-The equilibrium yaw angle from gyroscopic precession:
+The equilibrium yaw angle from gyroscopic precession: the spin axis must turn with the velocity vector, which gravity turns at the rate $g\cos\theta/v$ ($\theta$ the flight-path angle), and the overturning moment of the yaw of repose supplies the gyroscopic torque $I_x\,\omega_s\,g\cos\theta/v$:
 \begin{equation}
-  \alpha_{\mathrm{repose}} = \frac{g}{v^2}\cdot\frac{I_x\,\omega_s}{C_{M_\alpha}\,\frac{1}{2}\rho\,v^2\,A\,d}
+  \alpha_{\mathrm{repose}} = \frac{g\cos\theta}{v}\cdot\frac{I_x\,\omega_s}{C_{M_\alpha}\,\frac{1}{2}\rho\,v^2\,A\,d}
+  = \frac{2\,I_x\,\omega_s\,g\cos\theta}{\rho\,A\,d\,v^3\,C_{M_\alpha}}
 \end{equation}
 
 This produces $F_{\mathrm{side}} = C_{L_\alpha}\,\frac{1}{2}\rho\,v^2\,A\,\alpha_{\mathrm{repose}}$, causing the spin drift deflection.
@@ -3059,15 +3123,17 @@ This produces $F_{\mathrm{side}} = C_{L_\alpha}\,\frac{1}{2}\rho\,v^2\,A\,\alpha
 \chapter{Companion Julia Package}
 \label{app:julia_file}
 
-The complete Julia implementation of all mathematical models in this manual is provided as a standalone file: \texttt{CompetitionBallistics.jl}. This file contains six sub-modules:
+The complete Julia implementation of all mathematical models in this manual is provided as a standalone file: \texttt{CompetitionBallistics.jl}. This file contains eight sub-modules:
 
 \begin{enumerate}[nosep]
   \item \texttt{BallisticUtils} --- Unit conversions, sectional density, form factor, Miller stability, Greenhill twist.
+  \item \texttt{ReferenceData} --- Bullet profiles (mass, caliber, G7 BC, length, recommended twist) and SAAMI maximum average pressures.
   \item \texttt{Atmosphere} --- ICAO standard atmosphere, humidity correction, density altitude.
-  \item \texttt{InteriorBallistics} --- Le Duc model, burn fraction, barrel length correction, temperature sensitivity, closed-bomb pressure.
+  \item \texttt{InteriorBallistics} --- Le Duc model, burn fraction, barrel length correction (power law and Powley's rule), temperature sensitivity, closed-bomb pressure.
   \item \texttt{DragModels} --- G1 and G7 BRL tabular data with both linear and cubic spline interpolation.
   \item \texttt{ExteriorBallistics} --- Full 3-DOF RK4 solver with wind, Coriolis, spin drift, zero-finding, and trajectory table output.
-  \item \texttt{ReloadingAnalysis} --- Chronograph statistics, velocity-induced vertical dispersion, ladder test analysis, seating depth sensitivity, temperature shift tables, BC estimation from two chronographs, load quality scoring.
+  \item \texttt{ReloadingAnalysis} --- Chronograph statistics, velocity-induced vertical dispersion, ladder test analysis, seating depth sensitivity (with a measured fps-per-thousandth rate, Eq.~\eqref{eq:jump_vel}), temperature shift tables, BC estimation from two chronographs (the drag model's $C_D$ at the mean Mach, in the measured air), load quality scoring. The vertical shifts --- velocity, seating depth, temperature --- are computed at the launch angle of the nominal load, as a rifle zeroed once fires them; until version 3.10 each variation was re-zeroed, which cancelled the part of the shift already present at the zero range.
+  \item \texttt{SixDOF} --- 6-DOF rigid-body solver (RK4 on position, velocity, quaternion and body rates), moment-of-inertia estimator, gyroscopic and dynamic stability factors, and the measured coefficient sets of Table~\ref{tab:measured_sets}.
 \end{enumerate}
 
 \begin{lstlisting}[caption={Quick-start usage of CompetitionBallistics.jl},label={lst:quickstart}]
@@ -3093,7 +3159,7 @@ vert = velocity_vertical_dispersion(params, stats.sd,
                                      range_yd=1000.0)
 \end{lstlisting}
 
-The file requires only the Julia standard library (\texttt{Statistics}, \texttt{Printf}).
+The file requires only the Julia standard library (\texttt{Statistics}, \texttt{Printf}, \texttt{LinearAlgebra}).
 
 
 % ============================================================================
@@ -3101,7 +3167,7 @@ The file requires only the Julia standard library (\texttt{Statistics}, \texttt{
 \label{app:greenhill}
 
 \section{Motivation: Keeping the Bullet Pointy-End Forward}
-A rifle barrel contains spiral grooving called "rifling" to impart intense spin to the bullet. Without this spin, the bullet would tumble end-over-end as soon as it hit the air. The "twist rate" characterizes how aggressive this spiral is (e.g., 1 turn in 8 inches, or 1:8). 
+A rifle barrel contains spiral grooving called ``rifling'' to impart intense spin to the bullet. Without this spin, the bullet would tumble end-over-end as soon as it hit the air. The ``twist rate'' characterizes how aggressive this spiral is (e.g., 1 turn in 8 inches, or 1:8). 
 
 Alfred George Greenhill, professor of mathematics to the artillery officers at Woolwich, derived his rule in 1879 \citep{greenhill1879rotation}. It is not empirical: unable to compute the aerodynamic moments of a real bullet, he modelled it as a prolate spheroid in slow, frictionless flow, the only shape whose flow was then known, and his stability criterion is equivalent to a gyroscopic stability factor of 1.0 \citep{miller2006greenhill}.
 
@@ -3130,7 +3196,7 @@ The rule contains no velocity. The variant found in some sources, which raises t
 While Greenhill's is an excellent historical rule of thumb, modern shooters use Miller's gyroscopic stability factor ($S_g$). 
 \begin{itemize}[noitemsep]
     \item $S_g < 1.0$: Unstable (tumbling).
-    \item $S_g \in [1.0, 1.5]$: Marginally stable. The bullet flies straight but with residual yaw that costs BC --- up to 9\% at $S_g = 1.2$.
+    \item $S_g \in [1.0, 1.5]$: Marginally stable. The bullet flies straight but with residual yaw that costs BC --- 9\% at $S_g = 1.2$ and 12\% at $S_g = 1.07$ in Litz's measurements \citep{litz2014twist, litz2015applied}.
     \item $S_g \gtrsim 1.5$: Full BC realised. This is the threshold Litz recommends \citep[p.~161]{litz2015applied}.
     \item $S_g > 2.0$: Amply stable. Spin drift grows with $S_g$, but Doppler radar data contradicts the older claim that ``over-stabilisation'' costs precision: at flat-fire ranges a higher $S_g$ \emph{reduces} drag, especially transonic. Over-spinning matters mainly for jacket integrity on thin-jacketed bullets.
 \end{itemize}
