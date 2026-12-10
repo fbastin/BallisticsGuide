@@ -840,7 +840,7 @@ using Printf
 export TrajectoryPoint, ShotParameters,
        solve_trajectory, find_zero_angle,
        miller_sg, spin_drift_inches, SPIN_DRIFT_UNCERTAINTY, station_pressure_inhg,
-       wind_jump_rad, WIND_JUMP_KL, WIND_JUMP_UNCERTAINTY,
+       wind_jump_rad, WIND_JUMP_KL, WIND_JUMP_KMAX, WIND_JUMP_UNCERTAINTY,
        coriolis_horizontal, eotvos_vertical,
        wind_deflection_lag_rule, wind_zones_at,
        aerodynamic_jump, inclined_fire_effective_range,
@@ -1033,15 +1033,38 @@ k_a² varies little (0.104 to 0.109) and C_Lα/C_Mα falls with length; K·l lie
 ogive and boat tail) it is untested: the 6-DOF runs of Litz (a 7 mm VLD of 5.34 calibres)
 and of Vaughn (a 6 mm 68 gr of 3.1 calibres) lie 13 to 15 % above it, and Litz's own
 correlation reads 9 to 17 % above the linear theory on the measured bullets.
+
+Tested outside those five on 2026-12-10 (validation_vent.jl, section 4): the M80 of
+3.60 calibres (Piddington, BRL-MR-1833) lies 8 % above, the .50 M33 and M8 of 4.46
+calibres (McCoy, BRL-MR-3810) 19 % and 6 % below. The .22 LR Eley Tenex of 2.06 calibres
+at Mach 0.98 (McCoy, BRL-MR-3877) lies 32 % below: hence `WIND_JUMP_KMAX`. The M62
+tracer lies 76 % above (centre of gravity far aft): tracers are outside the rule.
 """
 const WIND_JUMP_KL = 0.46
+
+"""
+    WIND_JUMP_KMAX = 0.15
+
+Ceiling on K in `wind_jump_rad`, which bites below 0.46/0.15 = 3.07 calibres. It is the
+K of the .22 LR Eley Tenex at 1090 fps, 1:16, in McCoy's own 6-DOF wind study (BRL-MR-3877,
+1990, Fig. 31: 9.0 mm of vertical for 10 mph at 50 m, so K = 0.153; his eq. (12), the same
+linear formula, gives 0.156 in Fig. 34, and the measured coefficients at launch 0.143).
+Without it, K = 0.46/2.06 = 0.223 put the jump of a .22 LR 47 % too high: 13 mm instead
+of 9 at 50 m, beside a 10-ring of 10.4 mm. Fitted on one family (2.06 to 2.08 calibres,
+Mach 0.94 to 0.98, where C_Mα peaks); nothing has been measured between 2.1 and 3.6
+calibres, nor for short bullets at other Mach numbers.
+"""
+const WIND_JUMP_KMAX = 0.15
 
 """
     WIND_JUMP_UNCERTAINTY = 0.20
 
 Relative uncertainty of `wind_jump_rad`: ±20 %, the ±7 % spread of K·l over the measured
 bullets, its drift with Mach (about ±5 % from Mach 2.0 to 2.7) and the margin to the
-6-DOF runs outside them. No firing that isolates the effect has been found.
+6-DOF runs outside them. On the nine ball bullets whose coefficients the BRL measured,
+from the .22 LR to the .50 (2.06 to 4.46 calibres), the measured K lies between 0.81 and
+1.08 times the rule, ceiling included; tracers lie outside (M62: 1.76). No firing that
+isolates the effect has been found.
 """
 const WIND_JUMP_UNCERTAINTY = 0.20
 
@@ -1055,9 +1078,10 @@ deflects the bullet by a constant angle, established within the first 10 to 20 y
 Boatright, arXiv 1205.2071, p. 33, eq. 41; Murphy's aerodynamic jump, BRL-R-1216,
 eq. 10.5 p. 78, for an initial yaw W/V0 and no initial yaw rate):
 
-    J = k_a²·(C_Lα/C_Mα)·(2π/n)·(W_z/V0),    K = k_a²·C_Lα/C_Mα ≈ WIND_JUMP_KL / l
+    J = k_a²·(C_Lα/C_Mα)·(2π/n)·(W_z/V0),    K = k_a²·C_Lα/C_Mα ≈ min(WIND_JUMP_KL / l, WIND_JUMP_KMAX)
 
-with n the twist and l the length, both in calibres. Right-hand twist: a wind from the
+with n the twist and l the length, both in calibres. McCoy gives the same formula as
+eq. (12) of BRL-MR-3877 (1990), with the same signs. Right-hand twist: a wind from the
 left (9 o'clock) puts the impact LOW, one from the right HIGH; a left-hand twist turns
 it over (Litz, Applied Ballistics for Long Range Shooting, 3rd ed., pp. 86-91). Only the
 crosswind at the muzzle counts — the first zone when the wind is given by zones. The
@@ -1066,7 +1090,7 @@ angle is added to the launch angle AFTER the calm-air zero, which must not absor
 On McCoy's 168 gr at 2600 fps, 1:12, his measured coefficients give 0.354 MOA for 10 mph,
 the figure Litz quotes from McCoy (p. 89, "0.35 MOA"), and the library's 6-DOF 0.3535;
 K·l = 0.46 gives 0.362. A .308 175 gr at 2600 fps, 1:10: 0.43 MOA for 10 mph, 12 cm at
-1000 m.
+1000 m. A .22 LR 40 gr at 1090 fps, 1:16: 8.9 mm at 50 m for 10 mph (McCoy's 6-DOF: 9.0).
 """
 function wind_jump_rad(p::ShotParameters)
     p.enable_wind_jump || return 0.0
@@ -1074,7 +1098,8 @@ function wind_jump_rad(p::ShotParameters)
     l = p.bullet_length_in / p.caliber_in
     n = p.twist_in / p.caliber_in
     v0 = fps_to_ms(p.muzzle_vel_fps)
-    return -p.twist_direction * (WIND_JUMP_KL / l) * (2π / n) * wz / v0
+    K = min(WIND_JUMP_KL / l, WIND_JUMP_KMAX)
+    return -p.twist_direction * K * (2π / n) * wz / v0
 end
 
 """

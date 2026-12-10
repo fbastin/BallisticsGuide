@@ -38,11 +38,27 @@
 #    7,62 mm de match ; BRL-MR-3476 par les donnees du depot pour les M855 et
 #    SS109 ; le 168 gr de McCoy par ses tables du depot), et confronte la theorie
 #    au 6-DOF du depot, qui integre le meme vent sur le 168 gr et la M855.
+#
+# 4. HORS DE CES CINQ BALLES (ajoute le 2026-12-10). Les autres balles dont le BRL
+#    a mesure C_La et C_Ma, toutes lues en image :
+#    - M80 et traçante M62 de 7,62 mm : Piddington, BRL-MR-1833 (1967), table II,
+#      coups a moins de 0,15 du Mach de lancement (2850 ft/s), comme dans
+#      validation_brl1833.jl ; C_La = C_Na - C_D0, le traceur pas encore allume ;
+#    - .50 M33 et M8 : McCoy, BRL-MR-3810 (1990), tables 1 a 3, longueur 4,46 cal
+#      (fig. 4), coups a moins de 5 deg d'incidence pres de Mach 2,64 (2950 ft/s,
+#      la vitesse de son tableau de stabilite, p. 4). Coup 18923 : C_La 2,38 sur
+#      l'image (2,30 dans le texte extrait) ;
+#    - .22 LR Eley Tenex : McCoy, BRL-MR-3877 (1990), table 1, fig. 6 (2,06 cal),
+#      fig. 24 et 28 (C_Ma 1,53 au lancement, sur le prolongement en tirets ;
+#      C_La 2,00, la droite tracee). Surtout son etude de vent : le 6-DOF du BRL a
+#      10 mph et 50 m (fig. 31) et la meme formule lineaire, son eq. (12) (fig. 34),
+#      dont les points d'impact ont ete releves en pixels sur la page a 300 dpi
+#      (axes gradues tous les 20 mm, environ 7,2 px par mm, lecture a +-0,3 mm).
 
 include(joinpath(@__DIR__, "src", "CompetitionBallistics.jl"))
 using Printf
 import .CompetitionBallistics.ExteriorBallistics: ShotParameters, solve_trajectory,
-       wind_jump_rad, WIND_JUMP_KL, WIND_JUMP_UNCERTAINTY
+       wind_jump_rad, WIND_JUMP_KL, WIND_JUMP_KMAX, WIND_JUMP_UNCERTAINTY
 import .CompetitionBallistics.SixDOF: mccoy_308_168_shot, brl3476_shot, brl3476_aero, solve_6dof,
        ShotParameters6DOF, BRL3476_PHYSICAL, BRL3733_PHYSICAL, MCCOY_308_168_CLA, MCCOY_308_168_CMA0
 import .CompetitionBallistics.DragModels: interp_table
@@ -299,6 +315,73 @@ for (nom, a, b, tol) in (("6-DOF / theorie, 168", J6_168, Jth_168, 0.02), ("6-DO
     abs(a / b - 1) <= tol || error("saut du au vent, $nom : $(round(a * MOA, digits = 4)) contre $(round(b * MOA, digits = 4)) MOA")
 end
 
+# ---------------------------------------------------------------------------
+# 4. Hors du domaine : M80, traçante M62, .50 M33 et M8, .22 LR
+# ---------------------------------------------------------------------------
+println()
+println("=" ^ 78)
+println("4. Saut du au vent hors des cinq balles : rapport K mesure / K de la regle")
+println("=" ^ 78)
+moy(x) = sum(x) / length(x)
+ka2mm(Ix_gcm2, m_g, d_mm) = Ix_gcm2 / (m_g * (d_mm / 10)^2)
+regleK(l) = min(WIND_JUMP_KL / l, WIND_JUMP_KMAX)
+# Piddington, table II : Mach, C_Ma, C_Na, C_D0, incidence (deg)
+const P_M80 = [2.769 1.74 2.50 0.278 3.2; 2.744 1.80 2.60 0.280 4.0; 2.516 1.80 2.70 0.293 5.6
+               2.464 1.77 2.80 0.281 5.2; 2.448 1.81 2.60 0.289 0.6; 2.445 1.79 2.00 0.293 0.6
+               2.410 1.86 3.00 0.298 7.1]
+const P_M62 = [2.849 1.54 2.70; 2.823 1.52 2.80; 2.510 1.54 3.10; 2.497 1.52 3.00]
+const P_M62_CD0 = 0.349                 # fig. A-2, traceur eteint, Mach 2,5 (validation_brl1833.jl)
+M0_762 = 2850 * 0.3048 / 340.3
+r80 = [r for r in eachrow(P_M80) if abs(r[1] - M0_762) <= 0.15]
+K80 = ka2mm(0.088 * 6.4516, 9.446, 7.823) * moy([r[3] - r[4] for r in r80 if r[5] >= 1.0]) / moy([r[2] for r in r80])
+r62 = [r for r in eachrow(P_M62) if abs(r[1] - M0_762) <= 0.15]
+K62 = ka2mm(0.0918 * 6.4516, 9.035, 7.823) * (moy([r[3] for r in r62]) - P_M62_CD0) / moy([r[2] for r in r62])
+# BRL-MR-3810, tables 2 et 3 : Mach, incidence (deg), C_Ma, C_La
+const B_M33 = [2.653 1.63 3.01 2.21; 2.589 2.54 3.01 2.41; 2.570 1.98 3.07 2.20]
+const B_M8  = [2.686 1.39 2.88 2.69; 2.669 4.62 2.81 2.48; 2.639 2.54 2.85 2.45; 2.628 12.81 2.65 3.26
+               2.605 2.08 2.87 2.38; 2.600 1.75 2.92 2.43; 2.511 12.58 2.76 3.30; 2.508 13.57 2.82 3.40]
+M0_50 = 2950 / 1116.45
+K50(t, Ix, m) = (r = [x for x in eachrow(t) if abs(x[1] - M0_50) <= 0.15 && x[2] < 5.0];
+                 ka2mm(Ix, m, 12.95) * moy([x[4] for x in r]) / moy([x[3] for x in r]))
+K33 = K50(B_M33, 7.85, 42.02); K8 = K50(B_M8, 7.84, 41.98)
+# BRL-MR-3877 : Eley Tenex, 1090 ft/s, 1:16, 10 mph plein travers, 50 m. Impacts releves
+# (mm, + a droite et en haut) : vent de 9 h et de 3 h.
+const FIG31 = ((32.2, -8.6), (-32.2, 9.5))          # 6-DOF du BRL
+const FIG34 = ((33.6, -9.3), (-32.7, 9.2))          # son eq. (12)
+n22 = 16 / (5.69 / 25.4)
+m_par_K = (2pi / n22) * (10 * MPH) / (1090 * 0.3048) * 50.0
+Kfig(f) = moy([abs(f[1][2]), abs(f[2][2])]) / 1000 / m_par_K
+K22_6dof = Kfig(FIG31); K22_eq12 = Kfig(FIG34)
+K22_coef = ka2mm(0.0915, 2.59, 5.69) * 2.00 / 1.53
+lignes4 = [("M80, 7,62 mm (BRL-MR-1833)", K80, 1.108 / 0.308),
+           (".50 M33 (BRL-MR-3810)", K33, 4.46),
+           (".50 M8 (BRL-MR-3810)", K8, 4.46),
+           (".22 LR Tenex, 6-DOF du BRL", K22_6dof, 2.06),
+           (".22 LR Tenex, eq. (12) de McCoy", K22_eq12, 2.06),
+           (".22 LR Tenex, coefficients", K22_coef, 2.06),
+           ("M62 traçante (BRL-MR-1833)", K62, 1.322 / 0.308)]
+println("  balle                              l      K mesure   K*l    / 0,46/l   / regle (plafond $(WIND_JUMP_KMAX))")
+for (n, K, l) in lignes4
+    @printf("  %-33s %.2f    %.4f    %.3f    %.2f       %.2f\n", n, l, K, K * l, K * l / WIND_JUMP_KL, K / regleK(l))
+end
+# Le solveur sur la .22 LR : 40 gr, longueur 2,06 cal, 1090 ft/s, 1:16, 10 mph de 9 h, 50 m.
+J22 = wind_jump_rad(ShotParameters(mass_grains = 40.0, caliber_in = 0.224, bullet_length_in = 2.06 * 0.224,
+                                   muzzle_vel_fps = 1090.0, twist_in = 16.0, wind_speed_mph = 10.0,
+                                   wind_angle_deg = 90.0))
+D22 = moy([abs(FIG31[1][2]), abs(FIG31[2][2])])
+println()
+@printf("  .22 LR a 50 m, 10 mph de 9 h : solveur %.1f mm (sans plafond %.1f), 6-DOF du BRL -%.1f mm\n",
+        J22 * 50e3, -(WIND_JUMP_KL / 2.06) * (2pi / n22) * (10 * MPH) / (1090 * 0.3048) * 50e3, D22)
+@printf("  rapport vertical / horizontal au 6-DOF : %.2f (McCoy : \"approximately 1:4\")\n",
+        D22 / moy([abs(FIG31[1][1]), abs(FIG31[2][1])]))
+for (n, K, l) in lignes4[1:end-1]
+    abs(K / regleK(l) - 1) <= WIND_JUMP_UNCERTAINTY ||
+        error("saut du au vent, $n : K mesure $(round(K, digits = 4)) hors de +-$(WIND_JUMP_UNCERTAINTY) de la regle")
+end
+abs(-J22 * 50e3 / D22 - 1) <= 0.05 || error("saut du au vent, .22 LR : le solveur s'ecarte de plus de 5 % du 6-DOF du BRL")
+K62 / regleK(1.322 / 0.308) > 1.5 ||
+    error("saut du au vent : la traçante M62 rentre dans la regle ; revoir la lecture du banc")
+
 println("""
 
   LECTURE
@@ -342,4 +425,18 @@ println("""
      marge annoncee (WIND_JUMP_UNCERTAINTY) au-dela. Pas a droite : un vent de
      gauche fait tirer bas, un vent de droite haut ; 0,43 MOA pour 10 mph sur
      une .308 175 gr a 2600 fps au pas de 1:10, soit 12 cm a 1000 m.
+
+  5. LA REGLE TIENT DE LA .224 A LA .50, PAS POUR LA .22 LR NI LES TRAÇANTES.
+     Sur la M80 (3,6 calibres) et les .50 M33 et M8 (4,46), le K mesure vaut
+     0,81 a 1,08 fois 0,46/l : dans la marge. La .22 LR de match en sort :
+     2,06 calibres, lancee a Mach 0,98 ou C_Ma passe par son maximum, son K
+     vaut 0,68 fois 0,46/l au 6-DOF de McCoy, et le solveur lui donnait 13 mm
+     de saut a 50 m pour 10 mph au lieu de 9 (le 10 de la cible mesure
+     10,4 mm). D'ou le plafond K <= 0,15, tire de ce seul 6-DOF ; il ne
+     touche que les balles de moins de 3,07 calibres, et rien n'est mesure
+     entre 2,1 et 3,6. McCoy en tire une regle de tireur : un clic de hausse
+     pour quatre de derive par vent traversier (BRL-MR-3877, p. 9). La
+     traçante M62 depasse la regle de 76 % : son centre de gravite recule
+     et son C_Ma baisse, la cause meme de sa derive gyroscopique trop forte
+     (validation_brl1833.jl) ; les traçantes restent hors regle.
 """)

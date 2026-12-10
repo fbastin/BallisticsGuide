@@ -248,6 +248,7 @@ CAS = [
            jz="[(300.0, 10.0, 90.0)]", xz="[{untilYd:300, speedMph:10, angleDeg:90}]")]),
 
     # Saut vertical dû au vent traversier (2026-12-10). Le sens du pas, l'angle du vent,
+    # le plafond de K (.22 LR de 2,06 calibres, 2026-12-10),
     # et la PREMIÈRE zone seule quand le vent est donné par zones. Puis la chute qui en
     # résulte, au pas à gauche : l'angle entre par l'angle de départ, après le zéro.
     ("wind_jump_rad",
@@ -259,6 +260,7 @@ CAS = [
      "windZones:{xz}}})",
      [dict(m=175, d=0.308, L=1.24, v=2600, tw=10, td=1, w=10, a=90, jz="NTuple{3,Float64}[]", xz="[]"),
       dict(m=175, d=0.308, L=1.24, v=2600, tw=10, td=-1, w=10, a=240, jz="NTuple{3,Float64}[]", xz="[]"),
+      dict(m=40, d=0.224, L=0.461, v=1090, tw=16, td=1, w=10, a=270, jz="NTuple{3,Float64}[]", xz="[]"),
       dict(m=62, d=0.224, L=0.906, v=3000, tw=7, td=1, w=0, a=90,
            jz="[(Inf, 20.0, 90.0), (150.0, 12.0, 300.0)]",
            xz="[{untilYd:Infinity, speedMph:20, angleDeg:90}, {untilYd:150, speedMph:12, angleDeg:300}]")]),

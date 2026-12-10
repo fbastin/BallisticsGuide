@@ -791,16 +791,22 @@ const ExteriorBallistics = (() => {
   // (McCoy, Modern Exterior Ballistics, éq. 12.98, citée par Boatright, arXiv 1205.2071,
   // p. 33, éq. 41 ; le saut aérodynamique de Murphy, BRL-R-1216, éq. 10.5 p. 78, pour un
   // lacet initial W/V0 sans vitesse de lacet) :
-  //   J = k_a²·(C_Lα/C_Mα)·(2π/n)·(W_z/V0),   K = k_a²·C_Lα/C_Mα ≈ WIND_JUMP_KL / l,
-  // n le pas et l la longueur en calibres. Pas à droite : vent de gauche (9 h) → impact
+  //   J = k_a²·(C_Lα/C_Mα)·(2π/n)·(W_z/V0),   K = k_a²·C_Lα/C_Mα ≈ min(WIND_JUMP_KL / l, WIND_JUMP_KMAX),
+  // n le pas et l la longueur en calibres (la même formule chez McCoy, BRL-MR-3877, éq. 12). Pas à droite : vent de gauche (9 h) → impact
   // BAS, vent de droite → HAUT ; le pas à gauche l'inverse (Litz, 3e éd., p. 86-91). Seul
   // compte le vent à la bouche (la première zone). Ajouté à l'angle de départ APRÈS le
   // zéro par air calme, qui ne doit pas l'absorber.
   // K·l = 0,46 est un ajustement À NOUS, non publié, sur les cinq balles dont le BRL a
   // mesuré les coefficients (M118, Sierra 190 et 168 : BRL-MR-3733 ; M855, SS109 :
-  // BRL-MR-3476) : K·l de 0,43 à 0,49, ±7 %. Marge ±20 % (WIND_JUMP_UNCERTAINTY) : aucun
-  // tir n'isole l'effet. Voir wind_jump_rad dans CompetitionBallistics.jl.
+  // BRL-MR-3476) : K·l de 0,43 à 0,49, ±7 %. Hors de ces cinq (2026-12-10) : M80, .50 M33
+  // et M8 dans la marge ; la .22 LR Eley Tenex (2,06 calibres, Mach 0,98) 32 % dessous,
+  // d'où le plafond WIND_JUMP_KMAX = 0,15, le K du 6-DOF de McCoy (BRL-MR-3877, fig. 31 :
+  // 9,0 mm à 50 m pour 10 mph) ; il mord sous 3,07 calibres. Traçantes hors règle (M62 :
+  // 76 % dessus). Marge ±20 % (WIND_JUMP_UNCERTAINTY) : les neuf balles ordinaires mesurées,
+  // de la .22 LR à la .50, entre 0,81 et 1,08 fois la règle ; aucun tir n'isole l'effet.
+  // Voir wind_jump_rad dans CompetitionBallistics.jl et validation_vent.jl, section 4.
   const WIND_JUMP_KL = 0.46;
+  const WIND_JUMP_KMAX = 0.15;
   const WIND_JUMP_UNCERTAINTY = 0.20;
   function windJumpRad(p) {
     if (p.enableWindJump === false) return 0.0;
@@ -809,7 +815,8 @@ const ExteriorBallistics = (() => {
     const n = p.twistIn / p.caliberIn;
     const v0 = fpsToMs(p.muzzleVelFps);
     const tau = p.twistDirection === -1 ? -1 : 1;
-    return -tau * (WIND_JUMP_KL / l) * (2 * Math.PI / n) * wz / v0;
+    const K = Math.min(WIND_JUMP_KL / l, WIND_JUMP_KMAX);
+    return -tau * K * (2 * Math.PI / n) * wz / v0;
   }
 
   function coriolisHorizontal(rangeM, tof, latitudeDeg) {
@@ -1115,7 +1122,7 @@ const ExteriorBallistics = (() => {
   return {
     DEFAULT_SHOT, makeShotParams,
     millerSg, spinDriftInches, SPIN_DRIFT_UNCERTAINTY, stationPressureInhg,
-    windJumpRad, WIND_JUMP_KL, WIND_JUMP_UNCERTAINTY,
+    windJumpRad, WIND_JUMP_KL, WIND_JUMP_KMAX, WIND_JUMP_UNCERTAINTY,
     coriolisHorizontal, eotvosVertical,
     windDeflectionLagRule,
     windZonesAt,
