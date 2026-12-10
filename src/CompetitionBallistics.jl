@@ -992,13 +992,17 @@ end
     SPIN_DRIFT_UNCERTAINTY = 0.25
 
 Relative uncertainty of `spin_drift_inches` with Miller's S_g, as the solver applies it:
-±25 %. It is the spread of the known disagreements, not a confidence interval; two
+±25 %. It is the spread of the known disagreements, not a confidence interval; three
 measured drifts cannot give one. Litz's drift firings (3rd ed., pp. 98-103; 1:10,
 37 °F, 28.95 inHg) measured 11.4 and 6.7 inches between 100 and 1000 yd for the Berger
 175 OTM and 185 Juggernaut, where this solver gives 10.1 and 8.8: +13 % and −24 %
-(`validation_4dof_litz.jl`). First-order theory on spark-range coefficients lies 20 %
-below for McCoy's .308 168 gr (`validation_derive.jl`) and 10 % below for the SS109 and
-M855 (`validation_litz_domaine.jl`). Not covered: the lower end of the second firing's
+(`validation_4dof_litz.jl`). The 1911 manual of the M1903 rifle (p. 64) gives a third
+measured drift, the flat-base M1906 bullet: 15.6 inches from a 100 yd zero, 10 to 19 %
+above this solver depending on the bullet's unpublished length. It is also the only one
+measured beyond 1000 yd: there, subsonic, it exceeds the formula by 40 to 55 % on the
+table's computed times of flight, and the band is not established. First-order theory on
+spark-range coefficients lies 20 % below for McCoy's .308 168 gr (`validation_derive.jl`)
+and 10 % below for the SS109 and M855 (`validation_litz_domaine.jl`). Not covered: the lower end of the second firing's
 95 % interval (−32 %), and the L110 tracer, centre of gravity far aft, which drifts 35 %
 more than Litz's formula predicts. Manual, section "How far to trust it".
 """

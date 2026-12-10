@@ -761,11 +761,15 @@ const ExteriorBallistics = (() => {
   }
 
   // Incertitude relative de spinDriftInches au Sg de Miller, tel que le solveur l'applique :
-  // ±25 %. C'est l'étendue des écarts connus, pas un intervalle de confiance (deux dérives
+  // ±25 %. C'est l'étendue des écarts connus, pas un intervalle de confiance (trois dérives
   // mesurées n'en donnent pas). Tirs de Litz (3e éd., p. 98-103) : 11,4 et 6,7 po mesurés de
   // 100 à 1 000 yd pour les Berger 175 OTM et 185 Juggernaut, là où ce solveur donne 10,1 et
-  // 8,8 : +13 % et −24 % (validation_4dof_litz.jl). Théorie sur coefficients de couloir : 20 %
-  // dessous pour le .308 168 gr de McCoy, 10 % pour les SS109 et M855. Hors de la marge : le
+  // 8,8 : +13 % et −24 % (validation_4dof_litz.jl). Troisième dérive mesurée, la balle M1906 à
+  // culot plat du manuel du fusil M1903 (1911, p. 64) : 15,6 po depuis le zéro à 100 yd, 10 à
+  // 19 % au-dessus de ce solveur selon sa longueur, non publiée. Seule mesurée au-delà de
+  // 1 000 yd, elle y dépasse la formule de 40 à 55 %, en subsonique : la marge n'y est pas
+  // établie. Théorie sur coefficients de couloir : 20 % dessous pour le .308 168 gr de
+  // McCoy, 10 % pour les SS109 et M855. Hors de la marge : le
   // bas de l'IC 95 % du second tir (−32 %) et la traçante L110 (+35 % sur la formule de Litz).
   // Le calculateur l'affiche en tête de sa colonne de dérive gyroscopique.
   const SPIN_DRIFT_UNCERTAINTY = 0.25;

@@ -48,7 +48,8 @@
 # LA MARGE DU CALCULATEUR. La section 4 passe les deux tirs au solveur du site
 # (formule de Litz corrigee, Sg de Miller) : c'est la base mesuree de
 # SPIN_DRIFT_UNCERTAINTY (+-25 %), et le script s'arrete si l'une des deux
-# mesures en sort.
+# mesures en sort. La section 5 y ajoute une troisieme derive mesuree, celle de
+# la balle M1906 dans le manuel du fusil M1903 de 1911, sous la meme garde.
 
 include(joinpath(@__DIR__, "src", "CompetitionBallistics.jl"))
 using Printf
@@ -58,7 +59,7 @@ import .CompetitionBallistics.SixDOF: mccoy_308_168_shot, initial_spin_rate,
 import .CompetitionBallistics.DragModels: interp_table, cd_g7_spline
 import .CompetitionBallistics.BallisticUtils: miller_stability
 import .CompetitionBallistics.ExteriorBallistics: ShotParameters, solve_trajectory,
-       SPIN_DRIFT_UNCERTAINTY
+       SPIN_DRIFT_UNCERTAINTY, miller_sg, spin_drift_inches
 
 const G = 9.80665
 
@@ -236,6 +237,72 @@ for b in balles
         error("$(b.nom) : la mesure sort de la marge du calculateur, SPIN_DRIFT_UNCERTAINTY est a revoir")
 end
 
+# ---------------------------------------------------------------------------
+# 5. UNE TROISIEME DERIVE MESUREE : LA TABLE DE 1911
+# War Department, Description and Rules for the Management of the U.S. Rifle,
+# Caliber .30, Model of 1903 (1911), heberge dans la bibliotheque du site.
+# p. 64 : derive totale de la balle M1906 (150 gr, culot plat, 2700 fps, pas de
+# 1:10 a droite), « determined by experimental firings, up to 2,000 yards ».
+# Elle comprend « a slight lateral jump to the left » : on la prend donc comme
+# Litz, depuis le zero a 100 yd, ce qui retire tout terme lineaire en portee.
+# Whelen (Small Arms Design and Ballistics, vol. 2, 1946, p. 81) precise la
+# methode : deux fusils, pas a droite et pas a gauche, tires ensemble.
+# p. 59 : table de tir a C = 0,3894075 (Ingalls, « determined experimentally at
+# Frankford Arsenal »), temps de vol CALCULES ; celui de 400 yd est une coquille
+# (.693 entre .384 et .709). L'air de ces tables : 2/3 sature, densite 1,000 a
+# 60 F et 30 inHg (table I, p. 55) ; on essaie aussi 59 F, 29,53 inHg.
+# La longueur de la balle n'est publiee nulle part ou l'on ait cherche : 1,10 a
+# 1,16 po d'apres sa masse (150 gr, noyau plomb-etain, chemise de cupronickel)
+# et une ogive tangente de 7 calibres, celle que Hatcher donne a la M1 et a la
+# M2 en la disant presque identique a celle de 1906. Sur Sg, cela fait +-8 % ;
+# sur la derive, +-4 %.
+const T1911_TOF = Dict(100 => 0.116, 300 => 0.384, 500 => 0.709, 600 => 0.899, 700 => 1.108,
+                       800 => 1.340, 900 => 1.593, 1000 => 1.864, 1200 => 2.458, 1400 => 3.108,
+                       1600 => 3.813, 1800 => 4.572, 2000 => 5.394)
+const T1911_TOT = Dict(100 => -0.26, 300 => -0.45, 500 => 0.0, 600 => 0.55, 700 => 2.0,
+                       800 => 4.5, 900 => 8.2, 1000 => 13.0, 1200 => 29.3, 1400 => 50.7,
+                       1600 => 74.8, 1800 => 107.0, 2000 => 148.5)      # po, + a droite
+depuis100(x) = T1911_TOT[x] - x / 100 * T1911_TOT[100]
+function m1906(L, T, P)
+    p = ShotParameters(mass_grains = 150.0, caliber_in = 0.308, bc = 0.3894, drag_model = :G1,
+                       muzzle_vel_fps = 2700.0, temp_F = T, pressure_inhg = P, humidity_pct = 67.0,
+                       twist_in = 10.0, bullet_length_in = L, enable_coriolis = false,
+                       target_range_yd = 2100.0)
+    tr = solve_trajectory(p)
+    function a(x, champ)
+        i = findfirst(pt -> pt.range_m >= x, tr)
+        u, w = tr[i - 1], tr[i]
+        return getfield(u, champ) + (x - u.range_m) / (w.range_m - u.range_m) *
+                                    (getfield(w, champ) - getfield(u, champ))
+    end
+    return (sg = miller_sg(p), tof = a(1000YD, :time),
+            z = (a(1000YD, :spin_drift_m) - 10a(100YD, :spin_drift_m)) / IN, mach = x -> a(x, :mach))
+end
+mesure1911 = depuis100(1000)
+@printf("\n5. LA TABLE DE 1911 (balle M1906, culot plat) : %.1f po depuis le zero a 100 yd\n\n", mesure1911)
+println("   longueur   air              Sg     t(1000 yd)   affiche   ecart de la table")
+ecarts1911 = Float64[]
+for L in (1.10, 1.13, 1.16), (T, P) in ((60.0, 30.0), (59.0, 29.53))
+    r = m1906(L, T, P)
+    e = mesure1911 / r.z - 1
+    push!(ecarts1911, e)
+    @printf("   %.2f po    %2.0f F %5.2f inHg   %.2f   %.3f s      %5.2f     %+4d %%\n",
+            L, T, P, r.sg, r.tof, r.z, round(Int, 100e))
+    abs(r.tof / T1911_TOF[1000] - 1) < 0.01 ||
+        error("le solveur ne retrouve plus le temps de vol de la table de 1911 (1,864 s)")
+end
+maximum(abs, ecarts1911) <= SPIN_DRIFT_UNCERTAINTY ||
+    error("table de 1911 : la mesure sort de la marge du calculateur, SPIN_DRIFT_UNCERTAINTY est a revoir")
+# Au-dela de 1000 yd, la balle est subsonique. La formule sur les temps de vol
+# CALCULES de la table ; information seulement (voir la lecture, point 6).
+sg13 = m1906(1.13, 60.0, 30.0)
+println("\n   la meme comparaison a toutes les portees (Sg $(round(sg13.sg, digits = 2)), temps de vol de la table)")
+println("   portee   Mach   table   formule   rapport")
+for x in (500, 700, 800, 900, 1000, 1200, 1400, 1600, 1800, 2000)
+    f = spin_drift_inches(T1911_TOF[x], sg13.sg) - x / 100 * spin_drift_inches(T1911_TOF[100], sg13.sg)
+    @printf("   %5d   %.2f   %6.1f   %6.1f     %.2f\n", x, sg13.mach(x * YD), depuis100(x), f, depuis100(x) / f)
+end
+
 println("""
 
   ─────────────────────────────────────────────────────────────────────────────
@@ -265,6 +332,22 @@ println("""
      la base mesuree des +-25 % qu'il imprime en tete de sa colonne de derive
      gyroscopique. Le bas de l'IC du second tir (-32 %) en sort : deux mesures
      ne donnent pas d'intervalle de confiance, seulement l'etendue des ecarts.
+
+  6. LA TABLE DE 1911 TOMBE DANS LA MARGE A 1000 YD, PAS AU-DELA.  La balle
+     M1906, a culot plat, a derive de 15,6 po depuis le zero a 100 yd ; le
+     calculateur en affiche 13,1 a 14,2 selon la longueur qu'on lui prete :
+     la table est 10 a 19 % au-dessus (12 % sur le temps de vol de 1,9 s des
+     tirs de 1922, Whelen, annexe 8, pour une balle de 1,13 po). C'est la
+     troisieme derive mesuree : deux au-dessus de la formule, une au-dessous,
+     toutes dans les +-25 %.
+     Au-dela de 1000 yd, la balle est subsonique et la table depasse la
+     formule de 40 a 55 %. Les temps de vol y sont calcules a C constant, et
+     les tirs de 1922 trouvent la balle plus lente que la table de 1911
+     (989 fps a 1000 yd au lieu de 1068) : une part de l'ecart tient au temps
+     de vol, et la marge n'est pas etablie en vol subsonique.
+     Avant 900 yd, la table passe sous la formule, mais sur 1 a 4 po dont
+     l'essentiel est la correction du saut lateral (5 x 0,26 po a 500 yd) :
+     ce n'est pas lisible.
 
   ─────────────────────────────────────────────────────────────────────────────
   CE QUE CET ESSAI NE DIT PAS

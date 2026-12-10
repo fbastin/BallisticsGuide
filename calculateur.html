@@ -314,9 +314,10 @@ function compute() {
   // On l'isole parce qu'elle ne se corrige pas comme le vent : le vent change d'un
   // coup a l'autre, elle est fixe pour une balle, un pas et une vitesse donnes.
   // Sa marge (SPIN_DRIFT_UNCERTAINTY, +-25 %) est ecrite en tete : la formule n'est
-  // controlee que par deux derives mesurees (manuel, section Spin Drift).
+  // controlee que par trois derives mesurees, et pas en vol subsonique (manuel,
+  // section Spin Drift).
   html += '<th>Vent (in)</th><th title="Formule de Litz corrig&eacute;e, s&ucirc;re &agrave; environ &plusmn;'
-        + Math.round(100 * EB.SPIN_DRIFT_UNCERTAINTY) + ' % : &agrave; confirmer sur cible.">D&eacute;rive (in) &plusmn;'
+        + Math.round(100 * EB.SPIN_DRIFT_UNCERTAINTY) + ' % tant que la balle reste supersonique : &agrave; confirmer sur cible.">D&eacute;rive (in) &plusmn;'
         + Math.round(100 * EB.SPIN_DRIFT_UNCERTAINTY) + '&nbsp;%</th><th>Vel (fps)</th><th>ToF (s)</th><th>&Eacute;nergie (ft&middot;lb)</th>';
   html += '</tr></thead><tbody>';
 
