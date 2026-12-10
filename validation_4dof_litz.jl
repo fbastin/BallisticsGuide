@@ -44,6 +44,11 @@
 # CONTROLE. Le meme calcul, sur le .308 168 gr de McCoy et ses coefficients
 # MESURES, doit redonner les 9,3 po qu'il publie a 1000 yd (section 1), faute
 # de quoi le script s'arrete.
+#
+# LA MARGE DU CALCULATEUR. La section 4 passe les deux tirs au solveur du site
+# (formule de Litz corrigee, Sg de Miller) : c'est la base mesuree de
+# SPIN_DRIFT_UNCERTAINTY (+-25 %), et le script s'arrete si l'une des deux
+# mesures en sort.
 
 include(joinpath(@__DIR__, "src", "CompetitionBallistics.jl"))
 using Printf
@@ -52,6 +57,8 @@ import .CompetitionBallistics.SixDOF: mccoy_308_168_shot, initial_spin_rate,
        MCCOY_308_168_CD0, MCCOY_308_168_CLA, MCCOY_308_168_CMA0, MCCOY_308_168_CLP
 import .CompetitionBallistics.DragModels: interp_table, cd_g7_spline
 import .CompetitionBallistics.BallisticUtils: miller_stability
+import .CompetitionBallistics.ExteriorBallistics: ShotParameters, solve_trajectory,
+       SPIN_DRIFT_UNCERTAINTY
 
 const G = 9.80665
 
@@ -199,6 +206,36 @@ ogive = [abs(res[(b.nom, 0.5, bd, :intlift)] / res[(b.nom, 1.0, bd, :intlift)] -
 @printf("   effet de l'ogive seule (Rt/R 0,5 contre 1,0, variante intlift) : %.0f a %.0f %%\n",
         100minimum(ogive), 100maximum(ogive))
 
+# ---------------------------------------------------------------------------
+# 4. CE QU'AFFICHE LE CALCULATEUR DU SITE
+# Meme air, meme vitesse, G7 de Litz ; derive de spin_drift_inches au Sg de
+# Miller sur le temps de vol du solveur 3-DOF, prise comme les mesures : depuis
+# le zero a 100 yd.
+function derive_site(b)
+    p = ShotParameters(mass_grains = b.gr, caliber_in = 0.308, bc = b.g7, drag_model = :G7,
+                       muzzle_vel_fps = b.v0, temp_F = 37.0, pressure_inhg = 28.95,
+                       humidity_pct = 70.0, twist_in = 10.0, bullet_length_in = b.oal,
+                       enable_coriolis = false)
+    tr = solve_trajectory(p)
+    function a(x)
+        i = findfirst(pt -> pt.range_m >= x, tr)
+        u, w = tr[i - 1], tr[i]
+        return u.spin_drift_m + (x - u.range_m) / (w.range_m - u.range_m) * (w.spin_drift_m - u.spin_drift_m)
+    end
+    return (a(1000YD) - 10a(100YD)) / IN
+end
+@printf("\n4. LE CALCULATEUR DU SITE, et sa marge de +-%.0f %%\n\n", 100SPIN_DRIFT_UNCERTAINTY)
+println("   balle                       affiche   mesuree   ecart de la mesure   IC 95 % rapporte")
+for b in balles
+    z = derive_site(b)
+    e = b.mesure / z - 1
+    pc(x) = round(Int, 100x)                 # entier : pas de « -0 % » sur 10,1 contre 10,12
+    @printf("   %-26s  %5.2f     %5.1f        %+4d %%           %+4d a %+4d %%\n",
+            b.nom, z, b.mesure, pc(e), pc(b.ic[1] / z - 1), pc(b.ic[2] / z - 1))
+    abs(e) <= SPIN_DRIFT_UNCERTAINTY ||
+        error("$(b.nom) : la mesure sort de la marge du calculateur, SPIN_DRIFT_UNCERTAINTY est a revoir")
+end
+
 println("""
 
   ─────────────────────────────────────────────────────────────────────────────
@@ -222,6 +259,12 @@ println("""
   4. LE 4-DOF OPERATIONNEL NE S'Y FIE PAS NON PLUS.  L'AOP-4355 (tableau A-2)
      cale la derive sur les tirs d'essai par un facteur de portance f_L. Un C_La
      a priori n'est pas ce qui fait la qualite de ses derives.
+
+  5. LE CALCULATEUR TIENT LES DEUX MESURES DANS SA MARGE.  Il affiche 10,1 et
+     8,8 po ; les balles ont derive de 13 % de plus et de 24 % de moins. C'est
+     la base mesuree des +-25 % qu'il imprime en tete de sa colonne de derive
+     gyroscopique. Le bas de l'IC du second tir (-32 %) en sort : deux mesures
+     ne donnent pas d'intervalle de confiance, seulement l'etendue des ecarts.
 
   ─────────────────────────────────────────────────────────────────────────────
   CE QUE CET ESSAI NE DIT PAS

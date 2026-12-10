@@ -91,6 +91,14 @@ CAS = [
      [dict(t=1.0, sg=1.5, dir=1), dict(t=2.5, sg=2.4, dir=1),
       dict(t=1.8, sg=1.9, dir=-1)]),
 
+    # Une constante, par exception à la règle du préambule : le calculateur affiche cette
+    # marge (côté JS) et le manuel la justifie (côté Julia) ; les deux ne doivent pas
+    # pouvoir diverger.
+    ("SPIN_DRIFT_UNCERTAINTY",
+     "EB.SPIN_DRIFT_UNCERTAINTY",
+     "EB.SPIN_DRIFT_UNCERTAINTY",
+     [dict()]),
+
     ("coriolis_horizontal",
      "EB.coriolis_horizontal({r}, {tof}, {lat})",
      "EB.coriolisHorizontal({r}, {tof}, {lat})",

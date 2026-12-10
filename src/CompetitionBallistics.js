@@ -760,6 +760,16 @@ const ExteriorBallistics = (() => {
     return direction * 1.25 * 2.95 * Math.sqrt(Math.max(sg, 0) / 1.75) * Math.pow(t, 1.83);
   }
 
+  // Incertitude relative de spinDriftInches au Sg de Miller, tel que le solveur l'applique :
+  // ±25 %. C'est l'étendue des écarts connus, pas un intervalle de confiance (deux dérives
+  // mesurées n'en donnent pas). Tirs de Litz (3e éd., p. 98-103) : 11,4 et 6,7 po mesurés de
+  // 100 à 1 000 yd pour les Berger 175 OTM et 185 Juggernaut, là où ce solveur donne 10,1 et
+  // 8,8 : +13 % et −24 % (validation_4dof_litz.jl). Théorie sur coefficients de couloir : 20 %
+  // dessous pour le .308 168 gr de McCoy, 10 % pour les SS109 et M855. Hors de la marge : le
+  // bas de l'IC 95 % du second tir (−32 %) et la traçante L110 (+35 % sur la formule de Litz).
+  // Le calculateur l'affiche en tête de sa colonne de dérive gyroscopique.
+  const SPIN_DRIFT_UNCERTAINTY = 0.25;
+
   function coriolisHorizontal(rangeM, tof, latitudeDeg) {
     const omega = 7.2921e-5;
     return omega * Math.sin(latitudeDeg * Math.PI / 180.0) * rangeM * tof;
@@ -1033,7 +1043,7 @@ const ExteriorBallistics = (() => {
 
   return {
     DEFAULT_SHOT, makeShotParams,
-    millerSg, spinDriftInches, stationPressureInhg,
+    millerSg, spinDriftInches, SPIN_DRIFT_UNCERTAINTY, stationPressureInhg,
     coriolisHorizontal, eotvosVertical,
     windDeflectionLagRule,
     aerodynamicJump, inclinedFireEffectiveRange,

@@ -148,7 +148,7 @@ with Reloading Guide and Julia Implementations}\\[2cm]
 {\large\itshape Merging Core Theory, Advanced Effects, and Practical Shooting Tools\\
 Drag Models (G1--G8), Coriolis \& E\"otv\"os Effects, Spin Drift,\\
 Aerodynamic Jump, Wind Deflection, and Handloading Data}\\[1.5cm]
-{\large Version 3.12 --- \today}
+{\large Version 3.13 --- \today}
 \end{titlepage}
 
 \begin{abstract}
@@ -177,9 +177,11 @@ Version 3.10 (2026-12-09) follows a review of the manual and of its library. In 
 The same version corrects the manual itself: the dynamic stability factor and criterion are McCoy's, as the library implements them; the 6-DOF moments use the ballistic rate convention $pd/v$ without an extra $d$; the Euler-angle sequence, the Earth-rotation vector of Appendix~A and its yaw of repose are corrected. The transonic band is Mach 0.9--1.2 throughout and its table is recomputed: the 6mm BR enters it near 950 yards. The summer--winter spread of the atmosphere figure is 88\,cm (3.0\,MOA), not over a metre; the Army Standard Metro offset is 1.8\,\%; the 6mm BR air density, density effect and E\"otv\"os figures, Table~\ref{tab:drop_65cm}, the inclined-fire, Le Duc and inertia examples, the decimation table and the RSS totals are recomputed from the library. Ballistic coefficients and sectional densities are in pounds (mass) per square inch. The 6-DOF listing runs as printed. The Shooters World guide, which lists the 6mm BR example's bullet, enters the bibliography, and two claims of guaranteed hits are withdrawn.
 
 Version 3.11 (2026-12-09) corrects the drift integration behind Section~\ref{sec:spin_drift}: the lateral velocity was not slowed by the drag, which added 35\,\% of drift at 1000 yards. Corrected, first-order theory gives the 9.3 inches McCoy publishes for his .308 example, as do his 6-DOF and the library's; Litz's formula reads 24\,\% higher. Its time exponent 1.83 holds (it was said to be too low), and a tracer drifts 35\,\% more than the formula predicts, not 42\,\%. The .308 coefficient set had inherited a placeholder Magnus force where McCoy gives none; it is now zero, and the example zeros at 14.675\,mrad (his 14.68) and drifts 9.25 inches against 9.3 published without tip-off, the 6-DOF arriving 19\,cm lower than the point mass at the same angle. Section~\ref{sec:stability6dof} explains the largest yaw of that example, $5.47^\circ$ where McCoy writes that it never exceeds 5: the slow arm levels off at 5.1 to $5.2^\circ$, and past 950 yards the fast arm becomes unstable.
-\end{abstract}
 
 Version 3.12 (2026-12-09) corrects what Section~\ref{sec:spin_drift} says of the origin of Litz's spin-drift formula. It is not fitted to Doppler radar measurements, nor to fired rounds as version 3.11 put it: Litz built it mostly from 6-DOF simulations on predicted aerodynamics, then tested it by drift firing on two bullets, within the measurement for one and 31\,\% above it for the other. Nor was it fitted at $S_g = 1.75$: his runs span 1.4 to 3.0, and three of his bullets, each simulated at two twists, follow the $\sqrt{S_g}$ law the solver uses within 0.4\,\%.
+
+Version 3.13 (2026-12-09) gives the spin drift an uncertainty, $\pm 25\,\%$, which the libraries carry and the calculator prints. It is the spread of the known disagreements, not a confidence interval: Litz's two measured drifts lie 13\,\% above and 24\,\% below what the solver gives for them, and theory on measured coefficients 10 to 20\,\% below on three bullets. Section~\ref{sec:spin_drift} gives what the band does not cover.
+\end{abstract}
 
 \pagenumbering{roman}
 \tableofcontents
@@ -1393,6 +1395,8 @@ where $\Delta z_{\mathrm{spin}}$ is the horizontal deflection in inches, $S_g$ i
 
 Two limits remain. Between different bullets at the same $S_g$, drift also scales with $I_y/I_x$ and $C_{L\alpha}/C_{M\alpha}$, which neither form captures: of four 5.56\,mm projectiles measured by the BRL and integrated at the same twist and velocity, the two ball rounds drift 17\,\% less than the formula predicts and a tracer 35\,\% more. And the formula's absolute level is not settled. On McCoy's .308 example, first-order theory with his measured coefficients gives 9.3 inches at 1000 yards, as do his 6-DOF and the library's; the formula gives 11.6, 24\,\% more, and 20\,\% more on the two ball rounds. Neither figure is a measurement: the formula reproduces simulations on predicted aerodynamics, the theory runs on spark-range coefficients. Litz tested the formula afterwards by drift firing, two rifles of opposite twist fired side by side (pp.~98--103): a Berger 175\,gr bullet drifted 11.4 inches between 100 and 1000 yards (95\,\% interval 10.1 to 12.7) against 10.4 predicted, a 185\,gr bullet 6.7 inches (6.0 to 7.4) against 8.8. The formula lies within the first interval and 31\,\% above the second, and the two measured drifts stand in a ratio of 0.59 where it gives 0.85. Two bullets cannot settle the level; only more measured drift can. The time exponent 1.83 holds: calibrated at 1000 yards, $t^{1.83}$ follows the integrated drift within 2\,\% from 400 to 1200 yards.
 
+\paragraph{How far to trust it.} The libraries give equation~\eqref{eq:spin_drift}, with Miller's $S_g$, a relative uncertainty of $\pm 25\,\%$ (\texttt{SPIN\_DRIFT\_UNCERTAINTY}), and the calculator prints it in the heading of its spin-drift column. The band is the spread of the known disagreements, not a confidence interval, which two measurements cannot give. In Litz's conditions (37\,\degF, 28.95\,inHg, Miller's $S_g$ 2.28 and 1.95), the solver gives 10.1 and 8.8 inches between 100 and 1000 yards; the measured drifts lie 13\,\% above the first and 24\,\% below the second. First-order theory on measured coefficients lies 20\,\% below the solver for McCoy's .308 and 10\,\% below for the two 5.56\,mm ball rounds. Four of these five ordinary bullets fall below the equation, but the two measured drifts lie one on each side, so the band stays centred on it. It does not cover everything: the lower end of the second firing's interval lies 32\,\% below, and the tracer above drifts 35\,\% more than the formula predicts. At 1000 yards the band amounts to 2 to 3 inches, about a quarter of a MOA, which the shooter settles on target.
+
 \subsection{Gyroscopic Stability Factor}
 
 The Miller stability formula \citep{miller2005twist}:
@@ -2064,7 +2068,7 @@ a condition symmetric about $S_d = 1$, where the right-hand side reaches its max
 \textbf{Feature} & \textbf{3-DOF} & \textbf{6-DOF} \\
 \midrule
 State variables & 6 (position + velocity) & 13 (+ quaternion + angular velocity) \\
-Spin drift & Correlation (Litz formula) & Predicted from first principles \\
+Spin drift & Correlation (Litz formula), $\pm 25\,\%$ & Predicted from first principles \\
 Yaw/precession & Not modeled & Fully resolved \\
 Magnus force & Neglected or lumped & Computed from $C_{N_{p\alpha}}$ \\
 Transonic behavior & No yaw prediction & Predicts instability onset \\

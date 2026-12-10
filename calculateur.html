@@ -313,7 +313,11 @@ function compute() {
   // La derive gyroscopique est deja COMPRISE dans la colonne Vent, qui est le total.
   // On l'isole parce qu'elle ne se corrige pas comme le vent : le vent change d'un
   // coup a l'autre, elle est fixe pour une balle, un pas et une vitesse donnes.
-  html += '<th>Vent (in)</th><th>D&eacute;rive (in)</th><th>Vel (fps)</th><th>ToF (s)</th><th>&Eacute;nergie (ft&middot;lb)</th>';
+  // Sa marge (SPIN_DRIFT_UNCERTAINTY, +-25 %) est ecrite en tete : la formule n'est
+  // controlee que par deux derives mesurees (manuel, section Spin Drift).
+  html += '<th>Vent (in)</th><th title="Formule de Litz corrig&eacute;e, s&ucirc;re &agrave; environ &plusmn;'
+        + Math.round(100 * EB.SPIN_DRIFT_UNCERTAINTY) + ' % : &agrave; confirmer sur cible.">D&eacute;rive (in) &plusmn;'
+        + Math.round(100 * EB.SPIN_DRIFT_UNCERTAINTY) + '&nbsp;%</th><th>Vel (fps)</th><th>ToF (s)</th><th>&Eacute;nergie (ft&middot;lb)</th>';
   html += '</tr></thead><tbody>';
 
   for (const r of table) {
