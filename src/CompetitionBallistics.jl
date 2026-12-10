@@ -840,8 +840,9 @@ using Printf
 export TrajectoryPoint, ShotParameters,
        solve_trajectory, find_zero_angle,
        miller_sg, spin_drift_inches, SPIN_DRIFT_UNCERTAINTY, station_pressure_inhg,
+       wind_jump_rad, WIND_JUMP_KL, WIND_JUMP_UNCERTAINTY,
        coriolis_horizontal, eotvos_vertical,
-       wind_deflection_lag_rule,
+       wind_deflection_lag_rule, wind_zones_at,
        aerodynamic_jump, inclined_fire_effective_range,
        trajectory_table
 
@@ -890,6 +891,12 @@ Base.@kwdef struct ShotParameters
                                             # 12 o'clock: 0° = headwind, 90° = from the left
                                             # (9 o'clock, pushes right), 270° = from the right;
                                             # wind (x, z) = W·(−cos θ, +sin θ), z to the right
+    # Wind by zones, `wind_zones_at` below. Empty: the single wind above, over the whole
+    # flight. Otherwise it REPLACES that wind: each (until_yd, speed_mph, angle_deg) blows
+    # from the previous limit (0 for the first) up to until_yd, with the angle convention
+    # above; past the last limit the air is calm, as in py-ballisticcalc — give the last
+    # zone `Inf` to carry it to the target. The zero stays a calm-air zero, as before.
+    wind_zones::Vector{NTuple{3,Float64}} = NTuple{3,Float64}[]
 
     # ── Geometry ──
     target_range_yd::Float64    = 1000.0    # maximum range to compute [yd]
@@ -905,6 +912,8 @@ Base.@kwdef struct ShotParameters
     twist_direction::Int        = 1         # +1=right, -1=left
     bullet_length_in::Float64   = 1.24      # bullet length [in]
     enable_spin_drift::Bool     = true
+    enable_wind_jump::Bool      = true      # vertical jump from the crosswind at the muzzle,
+                                            # `wind_jump_rad`
 
     # ── Solver ──
     dt::Float64                 = 0.0005    # integration time step [s]
@@ -1002,11 +1011,71 @@ above this solver depending on the bullet's unpublished length. It is also the o
 measured beyond 1000 yd: there, subsonic, it exceeds the formula by 40 to 55 % on the
 table's computed times of flight, and the band is not established. First-order theory on
 spark-range coefficients lies 20 % below for McCoy's .308 168 gr (`validation_derive.jl`)
-and 10 % below for the SS109 and M855 (`validation_litz_domaine.jl`). Not covered: the lower end of the second firing's
-95 % interval (−32 %), and the L110 tracer, centre of gravity far aft, which drifts 35 %
-more than Litz's formula predicts. Manual, section "How far to trust it".
+and 10 % below for the SS109 and M855 (`validation_litz_domaine.jl`), 5 % below for the
+7.62 mm M80 (`validation_brl1833.jl`). Not covered: the lower end of the second firing's
+95 % interval (−32 %), and the tracers, which drift more than Litz's formula predicts at
+their true S_g: the 5.56 mm L110 by 35 %, the 7.62 mm M62 by 28 %. Miller's rule, made for
+lead-cored bullets, gives the long and light M62 half its true S_g (1.14 against 2.26),
+and this solver half its drift. Manual, section "How far to trust it".
 """
 const SPIN_DRIFT_UNCERTAINTY = 0.25
+
+"""
+    WIND_JUMP_KL = 0.46
+
+K·l in `wind_jump_rad`: the factor K = k_a²·C_Lα/C_Mα of McCoy's crosswind jump, times
+the bullet length l in calibres. A point-mass solver knows neither the axial radius of
+gyration k_a nor the two coefficients; K ≈ 0.46/l is a fit of OUR OWN, not a published
+one (2026-12-10), on the five bullets whose coefficients the BRL measured and the library
+stores: M118, Sierra 190 and 168 gr (BRL-MR-3733), M855 and SS109 (BRL-MR-3476). There
+k_a² varies little (0.104 to 0.109) and C_Lα/C_Mα falls with length; K·l lies between
+0.43 and 0.49, so ±7 %. Outside those five (all 3.98 to 4.31 calibres, Mach 2.2 to 2.7,
+ogive and boat tail) it is untested: the 6-DOF runs of Litz (a 7 mm VLD of 5.34 calibres)
+and of Vaughn (a 6 mm 68 gr of 3.1 calibres) lie 13 to 15 % above it, and Litz's own
+correlation reads 9 to 17 % above the linear theory on the measured bullets.
+"""
+const WIND_JUMP_KL = 0.46
+
+"""
+    WIND_JUMP_UNCERTAINTY = 0.20
+
+Relative uncertainty of `wind_jump_rad`: ±20 %, the ±7 % spread of K·l over the measured
+bullets, its drift with Mach (about ±5 % from Mach 2.0 to 2.7) and the margin to the
+6-DOF runs outside them. No firing that isolates the effect has been found.
+"""
+const WIND_JUMP_UNCERTAINTY = 0.20
+
+"""
+    wind_jump_rad(p::ShotParameters) -> Δθ [rad], vertical, positive up
+
+Vertical jump from the crosswind the bullet meets at the muzzle. A crosswind W seen by
+the bullet as it leaves the muzzle is an initial yaw W/V0; the yaw arm it starts
+deflects the bullet by a constant angle, established within the first 10 to 20 yards
+(Litz, p. 90). Linear theory (McCoy, Modern Exterior Ballistics, eq. 12.98, quoted by
+Boatright, arXiv 1205.2071, p. 33, eq. 41; Murphy's aerodynamic jump, BRL-R-1216,
+eq. 10.5 p. 78, for an initial yaw W/V0 and no initial yaw rate):
+
+    J = k_a²·(C_Lα/C_Mα)·(2π/n)·(W_z/V0),    K = k_a²·C_Lα/C_Mα ≈ WIND_JUMP_KL / l
+
+with n the twist and l the length, both in calibres. Right-hand twist: a wind from the
+left (9 o'clock) puts the impact LOW, one from the right HIGH; a left-hand twist turns
+it over (Litz, Applied Ballistics for Long Range Shooting, 3rd ed., pp. 86-91). Only the
+crosswind at the muzzle counts — the first zone when the wind is given by zones. The
+angle is added to the launch angle AFTER the calm-air zero, which must not absorb it.
+
+On McCoy's 168 gr at 2600 fps, 1:12, his measured coefficients give 0.354 MOA for 10 mph,
+the figure Litz quotes from McCoy (p. 89, "0.35 MOA"), and the library's 6-DOF 0.3535;
+K·l = 0.46 gives 0.362. A .308 175 gr at 2600 fps, 1:10: 0.43 MOA for 10 mph, 12 cm at
+1000 m.
+"""
+function wind_jump_rad(p::ShotParameters)
+    p.enable_wind_jump || return 0.0
+    _, wz = _wind_at(wind_zones_at(p), 0.0)          # crosswind at the muzzle, + to the right
+    l = p.bullet_length_in / p.caliber_in
+    n = p.twist_in / p.caliber_in
+    v0 = fps_to_ms(p.muzzle_vel_fps)
+    return -p.twist_direction * (WIND_JUMP_KL / l) * (2π / n) * wz / v0
+end
 
 """
     coriolis_horizontal(range_m, tof, latitude_deg) -> Δz [m]
@@ -1044,6 +1113,42 @@ function eotvos_vertical(range_m::Real, tof::Real,
     ω = 7.2921e-5
     return ω * cos(deg2rad(latitude_deg)) * sin(deg2rad(azimuth_deg)) *
            range_m * tof
+end
+
+"""
+    wind_zones_at(p::ShotParameters) -> Vector{NTuple{3,Float64}}
+
+The wind the solver applies, as zones (until_m, wx, wz) sorted by limit, wind in m/s in
+the shot frame. No zones: one zone without end, the single wind of `p`.
+
+Why zones, and why integrating them is enough (2026-12-10). McCoy, "The Effect of Wind
+on Flat-Fire Trajectories", BRL-R-1900 (1976), p. 14, eq. (21): the deflection is linear
+in the crosswind, so the effect of a wind that changes downrange is the sum of the
+effects of each stretch, and each stretch weighs by the lag time it adds. A wind near the
+muzzle counts for much more than the same wind near the target, which counts for nothing
+(p. 15, eq. 22). The point-mass integration gives that sum without approximation, with the
+wind read at the bullet's position at each RK4 stage. `validation_vent.jl` checks it on
+his worked example, the M80 bullet under two crosswinds that rise and fall linearly
+(p. 17, Table 3: 4.022 and 5.657 m at 1000 m by his numerical solution).
+"""
+function wind_zones_at(p::ShotParameters)
+    if isempty(p.wind_zones)
+        θ = deg2rad(p.wind_angle_deg)
+        w = p.wind_speed_mph * 0.44704
+        return [(Inf, -w * cos(θ), w * sin(θ))]
+    end
+    zs = sort(p.wind_zones, by = first)
+    return [(isinf(u) ? Inf : yards_to_m(u), -s * 0.44704 * cos(deg2rad(a)), s * 0.44704 * sin(deg2rad(a)))
+            for (u, s, a) in zs]
+end
+
+# Wind (wx, wz) at downrange distance x [m]: the first zone whose limit lies beyond x;
+# calm past the last one.
+function _wind_at(zones, x)
+    for (u, wx, wz) in zones
+        x < u && return (wx, wz)
+    end
+    return (0.0, 0.0)
 end
 
 """
@@ -1155,10 +1260,8 @@ function solve_trajectory(p::ShotParameters)
     oe_y =  ω_E * sin(lat)
     oe_z = -ω_E * cos(lat) * sin(azi)
 
-    # Wind components
-    w_ang = deg2rad(p.wind_angle_deg)
-    wx = -si.w * cos(w_ang)
-    wz =  si.w * sin(w_ang)
+    # Wind, by zones (a single zone without end when `wind_zones` is empty)
+    zones = wind_zones_at(p)
     wy = 0.0
 
     # Incline: resolve gravity in the LOS frame. The component perpendicular to the
@@ -1175,6 +1278,7 @@ function solve_trajectory(p::ShotParameters)
     # Zero angle + dialed elevation/windage
     θ0 = find_zero_angle(p)
     θ0 += moa_to_rad(p.elevation_moa)
+    θ0 += wind_jump_rad(p)          # after the calm-air zero, which must not absorb it
     ψ0  = moa_to_rad(p.windage_moa)
 
     sg = miller_sg(p)
@@ -1199,6 +1303,7 @@ function solve_trajectory(p::ShotParameters)
     # ── RK4 derivatives ──
     function derivs(sv)
         _x, _y, _z, _vx, _vy, _vz = sv
+        wx, wz = _wind_at(zones, _x)
         vrx = _vx - wx;  vry = _vy - wy;  vrz = _vz - wz
         vrel = sqrt(vrx^2 + vry^2 + vrz^2)
         Ma = vrel / a_s

@@ -137,7 +137,7 @@ python3 scripts/check_js_parity.py            # add --selftest to verify the gua
 
 # 2. our JavaScript solver vs the frozen third-party reference
 python3 scripts/check_ballistics_reference.py --selftest   # guard self-check
-python3 scripts/check_ballistics_reference.py              # 14 cases, 162 points
+python3 scripts/check_ballistics_reference.py              # 15 cases, 174 points
 
 # 3. the 6-DOF against McCoy's published cases (9.1, 9.2) and §10.11's linear theory,
 #    with written tolerances; exits 1 on any departure (about ten seconds)

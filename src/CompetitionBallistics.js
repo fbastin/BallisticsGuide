@@ -683,6 +683,13 @@ const ExteriorBallistics = (() => {
     windAngleDeg:    90.0,        // d'où VIENT le vent, sens antihoraire depuis midi :
                                   // 0° = face, 90° = de gauche (9 h, pousse à droite),
                                   // 270° = de droite ; vent (x, z) = W·(−cos θ, +sin θ)
+    // Vent par zones (windZonesAt plus bas). Vide : le vent unique ci-dessus, sur tout
+    // le vol. Sinon il le REMPLACE : chaque { untilYd, speedMph, angleDeg } souffle de la
+    // limite précédente (0 pour la première) jusqu'à untilYd, même convention d'angle ;
+    // au-delà de la dernière limite, l'air est calme, comme chez py-ballisticcalc — donner
+    // Infinity à la dernière zone pour la porter jusqu'à la cible. Le zéro reste réglé
+    // par air calme, comme avant.
+    windZones:       [],
     targetRangeYd:   1000.0,
     inclineDeg:      0.0,
     latitudeDeg:     45.0,
@@ -692,6 +699,7 @@ const ExteriorBallistics = (() => {
     twistDirection:  1,
     bulletLengthIn:  1.24,
     enableSpinDrift: true,
+    enableWindJump:  true,        // saut vertical dû au vent traversier à la bouche (windJumpRad)
     dt:              0.0005,
   };
 
@@ -769,10 +777,40 @@ const ExteriorBallistics = (() => {
   // 19 % au-dessus de ce solveur selon sa longueur, non publiée. Seule mesurée au-delà de
   // 1 000 yd, elle y dépasse la formule de 40 à 55 %, en subsonique : la marge n'y est pas
   // établie. Théorie sur coefficients de couloir : 20 % dessous pour le .308 168 gr de
-  // McCoy, 10 % pour les SS109 et M855. Hors de la marge : le
-  // bas de l'IC 95 % du second tir (−32 %) et la traçante L110 (+35 % sur la formule de Litz).
+  // McCoy, 10 % pour les SS109 et M855, 5 % pour la M80 de 7,62 mm (validation_brl1833.jl).
+  // Hors de la marge : le bas de l'IC 95 % du second tir (−32 %) et les traçantes, au-dessus
+  // de la formule de Litz à leur S_g vrai (L110 de 5,56 mm +35 %, M62 de 7,62 mm +28 %) ; la
+  // règle de Miller, faite pour des balles à noyau de plomb, donne à la M62, longue et
+  // légère, la moitié de son S_g vrai (1,14 contre 2,26), et à ce solveur la moitié de sa dérive.
   // Le calculateur l'affiche en tête de sa colonne de dérive gyroscopique.
   const SPIN_DRIFT_UNCERTAINTY = 0.25;
+
+  // Saut vertical dû au vent traversier (2026-12-10). Le vent W que la balle trouve à la
+  // bouche est un lacet initial W/V0 ; le bras de lacet qu'il amorce dévie la balle d'un
+  // angle constant, établi dans les 10 à 20 premiers yards (Litz, p. 90). Théorie linéaire
+  // (McCoy, Modern Exterior Ballistics, éq. 12.98, citée par Boatright, arXiv 1205.2071,
+  // p. 33, éq. 41 ; le saut aérodynamique de Murphy, BRL-R-1216, éq. 10.5 p. 78, pour un
+  // lacet initial W/V0 sans vitesse de lacet) :
+  //   J = k_a²·(C_Lα/C_Mα)·(2π/n)·(W_z/V0),   K = k_a²·C_Lα/C_Mα ≈ WIND_JUMP_KL / l,
+  // n le pas et l la longueur en calibres. Pas à droite : vent de gauche (9 h) → impact
+  // BAS, vent de droite → HAUT ; le pas à gauche l'inverse (Litz, 3e éd., p. 86-91). Seul
+  // compte le vent à la bouche (la première zone). Ajouté à l'angle de départ APRÈS le
+  // zéro par air calme, qui ne doit pas l'absorber.
+  // K·l = 0,46 est un ajustement À NOUS, non publié, sur les cinq balles dont le BRL a
+  // mesuré les coefficients (M118, Sierra 190 et 168 : BRL-MR-3733 ; M855, SS109 :
+  // BRL-MR-3476) : K·l de 0,43 à 0,49, ±7 %. Marge ±20 % (WIND_JUMP_UNCERTAINTY) : aucun
+  // tir n'isole l'effet. Voir wind_jump_rad dans CompetitionBallistics.jl.
+  const WIND_JUMP_KL = 0.46;
+  const WIND_JUMP_UNCERTAINTY = 0.20;
+  function windJumpRad(p) {
+    if (p.enableWindJump === false) return 0.0;
+    const wz = windAt(windZonesAt(p), 0.0)[1];      // vent traversier à la bouche, + à droite
+    const l = p.bulletLengthIn / p.caliberIn;
+    const n = p.twistIn / p.caliberIn;
+    const v0 = fpsToMs(p.muzzleVelFps);
+    const tau = p.twistDirection === -1 ? -1 : 1;
+    return -tau * (WIND_JUMP_KL / l) * (2 * Math.PI / n) * wz / v0;
+  }
 
   function coriolisHorizontal(rangeM, tof, latitudeDeg) {
     const omega = 7.2921e-5;
@@ -783,6 +821,35 @@ const ExteriorBallistics = (() => {
     const omega = 7.2921e-5;
     return omega * Math.cos(latitudeDeg * Math.PI / 180.0) *
            Math.sin(azimuthDeg * Math.PI / 180.0) * rangeM * tof;
+  }
+
+  // Le vent appliqué par le solveur, en zones [limite m, wx, wz] triées par limite,
+  // vent en m/s dans le repère du tir. Sans zones : une seule zone sans fin, le vent
+  // unique de p. Pourquoi des zones, et pourquoi les intégrer suffit (2026-12-10) :
+  // McCoy, BRL-R-1900 (1976), p. 14, éq. (21) — la déviation est linéaire en vent
+  // traversier, l'effet d'un vent qui change le long du parcours est la somme des
+  // effets de chaque tronçon, chacun pesant le retard qu'il ajoute ; un vent près de la
+  // bouche compte bien plus que le même près de la cible, qui ne compte pour rien
+  // (p. 15, éq. 22). L'intégration point-masse donne cette somme sans approximation,
+  // le vent lu à la position de la balle à chaque étage du RK4. Contrôlé sur son
+  // exemple (balle M80, p. 17, table 3) par BallisticsGuide/validation_vent.jl.
+  function windZonesAt(p) {
+    const zs = p.windZones || [];
+    if (zs.length === 0) {
+      const th = p.windAngleDeg * Math.PI / 180.0, w = p.windSpeedMph * 0.44704;
+      return [[Infinity, -w * Math.cos(th), w * Math.sin(th)]];
+    }
+    return zs.slice().sort((a, b) => a.untilYd - b.untilYd).map(z => {
+      const th = z.angleDeg * Math.PI / 180.0, w = z.speedMph * 0.44704;
+      return [isFinite(z.untilYd) ? yardsToM(z.untilYd) : Infinity, -w * Math.cos(th), w * Math.sin(th)];
+    });
+  }
+
+  // Vent [wx, wz] à la distance x [m] : la première zone dont la limite est au-delà de
+  // x ; calme après la dernière.
+  function windAt(zones, x) {
+    for (const z of zones) if (x < z[0]) return [z[1], z[2]];
+    return [0.0, 0.0];
   }
 
   function windDeflectionLagRule(windCrossMs, tof, rangeM, v0Ms) {
@@ -867,10 +934,8 @@ const ExteriorBallistics = (() => {
     const oeY = omegaE * Math.sin(lat);
     const oeZ = -omegaE * Math.cos(lat) * Math.sin(azm);
 
-    // Wind components
-    const wAng = p.windAngleDeg * Math.PI / 180.0;
-    const wx = -si.w * Math.cos(wAng);
-    const wz =  si.w * Math.sin(wAng);
+    // Wind, by zones (a single zone without end when `windZones` is empty)
+    const zones = windZonesAt(p);
     const wy = 0.0;
 
     // Incline: resolve gravity in the LOS frame. The component perpendicular to the
@@ -883,6 +948,7 @@ const ExteriorBallistics = (() => {
     // Zero angle + dialed corrections
     let theta0 = findZeroAngle(p);
     theta0 += moaToRad(p.elevationMoa);
+    theta0 += windJumpRad(p);       // après le zéro par air calme, qui ne doit pas l'absorber
     const psi0 = moaToRad(p.windageMoa);
 
     const sg = millerSg(p);
@@ -898,6 +964,7 @@ const ExteriorBallistics = (() => {
 
     function derivs(sv) {
       const [_x, _y, _z, _vx, _vy, _vz] = sv;
+      const [wx, wz] = windAt(zones, _x);
       const vrx = _vx - wx, vry = _vy - wy, vrz = _vz - wz;
       const vrel = Math.sqrt(vrx * vrx + vry * vry + vrz * vrz);
       const Ma = vrel / aS;
@@ -1048,8 +1115,10 @@ const ExteriorBallistics = (() => {
   return {
     DEFAULT_SHOT, makeShotParams,
     millerSg, spinDriftInches, SPIN_DRIFT_UNCERTAINTY, stationPressureInhg,
+    windJumpRad, WIND_JUMP_KL, WIND_JUMP_UNCERTAINTY,
     coriolisHorizontal, eotvosVertical,
     windDeflectionLagRule,
+    windZonesAt,
     aerodynamicJump, inclinedFireEffectiveRange,
     findZeroAngle, solveTrajectory, trajectoryTable,
   };

@@ -107,6 +107,22 @@ GRILLE = [
          massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
          bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
          windSpeedMph=10, windAngleDeg=45),
+    # Vent par zones (ajouté le 2026-12-10, McCoy BRL-R-1900 éq. 21) : 10 mph de gauche
+    # jusqu'à 300 yd, 15 mph de droite à 30° de l'axe (composante axiale) jusqu'à 700,
+    # puis 5 mph de gauche jusqu'au bout. La dernière limite est finie : le JSON ne
+    # porte pas l'infini. Mêmes sémantiques des deux côtés — chaque vent souffle JUSQU'À
+    # sa limite, calme au-delà de la dernière.
+    # ÉCART CONNU, dans la tolérance : py-ballisticcalc lit le vent au début de chaque pas
+    # de 2,5 ms et ne change de zone qu'au pas qui suit la limite, soit 4 à 5 ft trop tard
+    # à ces vitesses ; nous le lisons à chaque étage du RK4 (pas de 0,5 ms). Sa dérive est
+    # donc plus à droite que la nôtre de 0,04 po à 400 yd et de 0,23 po à 1 200 yd.
+    # Décaler nos limites de 4 à 5 ft ramène l'écart sous 0,05 po (vérifié le 2026-12-10).
+    dict(id="65cm-140-g7-vent-zones", desc="6.5 CM 140 gr — vent par zones (3 zones)",
+         massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
+         bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
+         windZones=[dict(untilYd=300, speedMph=10, angleDeg=90),
+                    dict(untilYd=700, speedMph=15, angleDeg=240),
+                    dict(untilYd=100000, speedMph=5, angleDeg=90)]),
 
     # -- La dérive gyroscopique ---------------------------------------------------
     # Même formule des deux côtés (Litz, 1,25·(Sg+1,2)·t^1,83) : ce cas ne teste pas la
@@ -178,7 +194,13 @@ def calculer(cas):
                 temperature=Temperature.Fahrenheit(p["tempF"]),
                 humidity=p["humidityPct"])
     vents = []
-    if p["windSpeedMph"]:
+    if p.get("windZones"):
+        # Zones : elles remplacent le vent unique, comme dans notre solveur.
+        for z in sorted(p["windZones"], key=lambda z: z["untilYd"]):
+            vents.append(Wind(velocity=Velocity.MPH(z["speedMph"]),
+                              direction_from=180.0 - z["angleDeg"],
+                              until_distance=Distance.Yard(z["untilYd"])))
+    elif p["windSpeedMph"]:
         vents.append(Wind(velocity=Velocity.MPH(p["windSpeedMph"]),
                           direction_from=180.0 - p["windAngleDeg"]))
 

@@ -148,7 +148,7 @@ with Reloading Guide and Julia Implementations}\\[2cm]
 {\large\itshape Merging Core Theory, Advanced Effects, and Practical Shooting Tools\\
 Drag Models (G1--G8), Coriolis \& E\"otv\"os Effects, Spin Drift,\\
 Aerodynamic Jump, Wind Deflection, and Handloading Data}\\[1.5cm]
-{\large Version 3.14 --- \today}
+{\large Version 3.15 --- \today}
 \end{titlepage}
 
 \begin{abstract}
@@ -183,6 +183,8 @@ Version 3.12 (2026-12-09) corrects what Section~\ref{sec:spin_drift} says of the
 Version 3.13 (2026-12-09) gives the spin drift an uncertainty, $\pm 25\,\%$, which the libraries carry and the calculator prints. It is the spread of the known disagreements, not a confidence interval: Litz's two measured drifts lie 13\,\% above and 24\,\% below what the solver gives for them, and theory on measured coefficients 10 to 20\,\% below on three bullets. Section~\ref{sec:spin_drift} gives what the band does not cover.
 
 Version 3.14 (2026-12-10) adds a third measured drift, that of the flat-base M1906 bullet in the 1911 manual of the M1903 rifle: 15.6 inches at 1000 yards from a 100-yard zero, 10 to 19\,\% above the solver, inside the band. Beyond 1000 yards, in subsonic flight, the same table exceeds the formula by 40 to 55\,\%, so the band is stated for supersonic and transonic flight only. The extreme-spread table now cites Taylor and Grubbs (1975), the source of Grubbs's Table~6, hosted with nine other federal reports in the site's library.
+
+Version 3.15 (2026-12-10) brings six additions to the exterior-ballistics solver and its checks. The wind may change along the path: the libraries take it by zones (Section~\ref{sec:wind_zones}), and the solver reproduces McCoy's linear winds of BRL Report 1900 within 0.8\,\%; the same section shows that the wind column of the 1911 table is 0.87 times the lag rule from 800 to 2400 yards, a fitted level rather than a measured curve. A crosswind at the muzzle now also moves the impact vertically (Section~\ref{sec:wind_jump}), by McCoy's linear theory with a factor of our own fitted to five measured bullets, $\pm 20\,\%$: 0.43\,MOA for 10\,mph on a .308 175\,gr. The calculator marks the spin drift of subsonic rows, where its band is not established. The error budget (Table~\ref{tab:error_budget}) states its convention, one standard deviation, and the source or the absence of source behind each row, after the US Army's error budget and Litz's WEZ; an advertised BC can be off by 12\,\% in the median, a bias to be trued and not a $\sigma$. A fourth check of the spin drift, on the 7.62\,mm M80 ball and M62 tracer measured by the BRL in 1967, finds the tracer anomaly of the 5.56\,mm again (28\,\% above the formula), and Miller's rule giving the tracer half its true $S_g$. A second campaign on the M855 (ARL, 2010) confirms the moments of the 6-DOF set within 5\,\% and measures a roll damping of $-0.013$, which changes the drift by 1\,\%.
 \end{abstract}
 
 \pagenumbering{roman}
@@ -1383,6 +1385,37 @@ To understand wind deflection accurately, we use the Didion approximation, often
 
 This equation is remarkably accurate (typically within 5\% of a complex 6-DOF solver) and provides an intuitive physical breakthrough: \textbf{wind deflection is entirely caused by aerodynamic drag}. If a bullet had zero drag (a vacuum time of flight), the bracket equals zero, and wind drift is zero! The more slippery a bullet is, the smaller the gap between $t_{\mathrm{actual}}$ and vacuum time, resulting in less wind deflection.
 
+For a point mass in flat fire the rule is not an approximation at all. McCoy derived it from the equations of motion and checked it against numerical integration for the 7.62\,mm M80 bullet under a 5\,m/s crosswind: 4.839\,m at 1000\,m both ways \citep[Table~2, p.~12]{mccoy1976wind}. The library's solver, integrated with any wind, reproduces the rule on its own time of flight to three decimals (\texttt{validation\_vent.jl}).
+
+\subsection{Wind That Changes Along the Path}
+\label{sec:wind_zones}
+
+Since the deflection is linear in the crosswind, the effect of a wind that changes downrange is the sum of the effects of each stretch. McCoy's equation~(21) gives the share of a wind $\bar{W}_z$ blowing between $X_1$ and $X_2$ \citep[p.~14]{mccoy1976wind}:
+\begin{equation}
+  \Delta z(R) = \bar{W}_z \left\{\left[t(R) - t(X_1) - \frac{R - X_1}{V_x(X_1)}\right] - \left[t(R) - t(X_2) - \frac{R - X_2}{V_x(X_2)}\right]\right\}
+  \label{eq:wind_zones}
+\end{equation}
+where $t$ and $V_x$ are taken on the no-wind trajectory. Each stretch weighs by the lag time it adds, and that weight falls towards the target, where it vanishes (his eq.~22, p.~15): the wind near the shooter counts for much more than the same wind near the target. His worked example (p.~17, Table~3) puts the M80 bullet under two crosswinds of the same 5\,m/s average, one rising linearly from nothing at the muzzle to 10\,m/s at the target, the other falling. They give 4.022 and 5.657\,m at 1000\,m, against 4.839 for the constant wind.
+
+The libraries take a wind by zones (\texttt{wind\_zones} in Julia, \texttt{windZones} in JavaScript, three zones in the calculator): each zone blows from the previous limit to its own, the last one to the target, and the zones replace the single wind. The solver reads the wind at the bullet's position at every stage of the integration, which gives the sum~\eqref{eq:wind_zones} without the flat-fire approximation. The zero is still set in calm air. On McCoy's example, with a G7 coefficient fitted to his time of flight at 1000\,m (his intermediate velocities then fall within 0.7\,\%), the solver gives 3.991 and 5.687\,m, within 0.8\,\% of his integration, and agrees with equation~\eqref{eq:wind_zones} evaluated on its own trajectory within 0.01\,\%. For this bullet the half of the range nearest the muzzle carries 61\,\% of the deflection of a constant wind, the last tenth 1\,\%. A third-party solver, py-ballisticcalc, agrees on a three-zone case within 0.23\,inch at 1200 yards; it changes zone only at the integration step that follows the limit, 4 to 5 feet late, and moving the limits by that much closes the gap.
+
+\paragraph{The 1911 wind column.} The 1911 manual of the M1903 rifle gives, beside the drift, the deviation produced by a 1\,mph wind normal to the plane of fire, out to 2850 yards, under the statement that ``this drift and the deviations due to wind'' were ``determined by experimental firings, up to 2,000 yards'' \citep[p.~64]{wardept1911m1903}. The column is not a measured curve. From 800 to 2400 yards it equals 0.865 to 0.873 times the lag rule computed on the times of flight of the manual's own table of fire (p.~59); a series of firings does not come out that regular. The firings fixed a coefficient; the windage table on the next page is marked ``[Computed.]'' (p.~65). The column therefore does not test the shape of the wind model, only its level, and says that the firings of the time found 13\,\% less deflection per announced mile per hour than the rule. The cause is not established. The four-cup anemometer of the Weather Bureau read high, by nothing at 10\,mph and 10\,\% at 20\,mph \citep[Appendix~V, p.~51]{harrison1963wind}, which could explain part of it, but nothing says the 1911 firings used it. The Army's rule of thumb quoted by Whelen (range in hundreds of yards times wind in mph, divided by ten, in minutes) is lower still, 10.5 inches per mph at 1000 yards, and his own ``rough'' firing at 500 yards, 25 inches for 10\,mph, is 0.93 of the lag rule \citep[p.~132]{whelen1946vol2}. The solver keeps the rule, exact for a point mass.
+
+\subsection{Vertical Jump from a Crosswind}
+\label{sec:wind_jump}
+
+A crosswind also moves the impact vertically. As the bullet leaves the muzzle into a crosswind $W$, the air meets it at an angle $W/V_0$: the bullet starts with a yaw. Its nose swings into the relative wind, and the yaw arm this sets off deflects the trajectory by a constant angle, established within 10 to 20 yards of the muzzle \citep[p.~90]{litz2015applied}. For a right-hand twist a wind from the left puts the impact low, a wind from the right high; a left-hand twist turns it over (pp.~86--91). The linear theory gives the angle in closed form \citep[eq.~12.98, quoted by \citealp{boatright2018coning}, p.~33]{mccoy1999modern}:
+\begin{equation}
+  J = k_a^2\,\frac{C_{L\alpha}}{C_{M\alpha}}\;\frac{2\pi}{n}\;\frac{W_\perp}{V_0},
+  \qquad k_a^2 = \frac{I_x}{m\,d^2},
+  \label{eq:wind_jump}
+\end{equation}
+with $n$ the twist in calibres. It is the aerodynamic jump of \citet[eq.~10.5, p.~78]{murphy1963free} for an initial yaw $W/V_0$ and no initial yaw rate. On McCoy's 168\,gr Sierra at 2600\,fps, 1:12, his measured coefficients give 0.355\,MOA for 10\,mph, the figure Litz quotes from him (``0.35\,MOA'', p.~89), and the library's 6-DOF, run with the same wind on both sides, 0.354; on the M855 at 3000\,fps, 1:7, the theory and the 6-DOF both give 0.402. That agreement is not an experimental validation: the 6-DOF and the theory rest on the same physics. No firing that isolates the effect has been found; the one real target in the literature, five shots of \citet[pp.~195--198]{vaughn1998} in an unmeasured wind, cannot be quantified.
+
+\paragraph{Without the coefficients.} A point-mass solver knows neither $k_a$ nor $C_{L\alpha}/C_{M\alpha}$. Over the five bullets whose coefficients the BRL measured (M118, Sierra 190 and 168\,gr in BRL-MR-3733; M855 and SS109 in BRL-MR-3476) and McCoy's tables of the 168\,gr, $k_a^2$ varies little (0.104 to 0.109) while $C_{L\alpha}/C_{M\alpha}$ falls as the bullet lengthens, so that $K = k_a^2 C_{L\alpha}/C_{M\alpha}$ times the length $l$ in calibres stays between 0.439 and 0.494. The libraries take $K = 0.46/l$ (\texttt{WIND\_JUMP\_KL}), a fit of our own, not a published one, which reproduces the measured bullets within $\pm 7\,\%$ (0.361 against 0.355\,MOA on the 168\,gr, 0.384 against 0.402 on the M855). Outside them it is untested: all five measure 3.98 to 4.31 calibres, at Mach 2.2 to 2.7, with ogive and boat tail. The libraries give the jump a relative uncertainty of $\pm 20\,\%$ (\texttt{WIND\_JUMP\_UNCERTAINTY}). Litz's correlation \citep[eq.~5.4, p.~88]{litz2015applied}, $0.01\,S_g - 0.0024\,l + 0.032$\,MOA per mph, fitted to his own 6-DOF runs, reads 9 to 17\,\% above the theory on the measured bullets, and depends on air density through $S_g$, which the theory does not.
+
+\paragraph{How the solver applies it.} The jump is added to the launch angle after the zero, which is computed in calm air and must not absorb it (\texttt{wind\_jump\_rad}, switch \texttt{enable\_wind\_jump}). Only the wind at the muzzle counts, the first zone when the wind is given by zones (section~\ref{sec:wind_zones}). For a .308 175\,gr bullet at 2600\,fps from a 1:10 barrel, 10\,mph of full crosswind moves the impact by 0.43\,MOA, 12\,cm at 1000\,m. Each change of the wind along the path should start a smaller jump of its own \citep[p.~35]{boatright2018coning}; no source quantifies it, and the solver leaves it out.
+
 \section{Spin Drift}
 \label{sec:spin_drift}
 
@@ -1397,7 +1430,7 @@ where $\Delta z_{\mathrm{spin}}$ is the horizontal deflection in inches, $S_g$ i
 
 Two limits remain. Between different bullets at the same $S_g$, drift also scales with $I_y/I_x$ and $C_{L\alpha}/C_{M\alpha}$, which neither form captures: of four 5.56\,mm projectiles measured by the BRL and integrated at the same twist and velocity, the two ball rounds drift 17\,\% less than the formula predicts and a tracer 35\,\% more. And the formula's absolute level is not settled. On McCoy's .308 example, first-order theory with his measured coefficients gives 9.3 inches at 1000 yards, as do his 6-DOF and the library's; the formula gives 11.6, 24\,\% more, and 20\,\% more on the two ball rounds. Neither figure is a measurement: the formula reproduces simulations on predicted aerodynamics, the theory runs on spark-range coefficients. Litz tested the formula afterwards by drift firing, two rifles of opposite twist fired side by side (pp.~98--103): a Berger 175\,gr bullet drifted 11.4 inches between 100 and 1000 yards (95\,\% interval 10.1 to 12.7) against 10.4 predicted, a 185\,gr bullet 6.7 inches (6.0 to 7.4) against 8.8. The formula lies within the first interval and 31\,\% above the second, and the two measured drifts stand in a ratio of 0.59 where it gives 0.85. Two bullets cannot settle the level; only more measured drift can. The time exponent 1.83 holds: calibrated at 1000 yards, $t^{1.83}$ follows the integrated drift within 2\,\% from 400 to 1200 yards.
 
-\paragraph{How far to trust it.} The libraries give equation~\eqref{eq:spin_drift}, with Miller's $S_g$, a relative uncertainty of $\pm 25\,\%$ (\texttt{SPIN\_DRIFT\_UNCERTAINTY}), and the calculator prints it in the heading of its spin-drift column. The band is the spread of the known disagreements, not a confidence interval, which three measurements cannot give. In Litz's conditions (37\,\degF, 28.95\,inHg, Miller's $S_g$ 2.28 and 1.95), the solver gives 10.1 and 8.8 inches between 100 and 1000 yards; the measured drifts lie 13\,\% above the first and 24\,\% below the second. A third measured drift comes from the 1911 manual of the M1903 rifle \citep[p.~64]{wardept1911m1903}: the flat-base M1906 bullet (150\,gr, 2700\,fps, 1:10), whose drift was ``determined by experimental firings'', two rifles of opposite twist fired together \citep[p.~81]{whelen1946vol2}. The table includes a slight lateral jump to the left; taken from a 100-yard zero, which removes it, the drift is 15.6 inches at 1000 yards, 10 to 19\,\% above the solver depending on the bullet's length, which is not published (1.10 to 1.16\,in from its weight and ogive). First-order theory on measured coefficients lies 20\,\% below the solver for McCoy's .308 and 10\,\% below for the two 5.56\,mm ball rounds. Four of these six ordinary bullets fall below the equation, but of the three measured drifts two lie above and one below, so the band stays centred on it. It does not cover everything: the lower end of the second firing's interval lies 32\,\% below, and the tracer above drifts 35\,\% more than the formula predicts. Nor is it established in subsonic flight. Beyond 1000 yards, where the M1906 bullet is subsonic, the 1911 table exceeds the formula by 40 to 55\,\%; part of that gap lies in its times of flight, computed with a constant ballistic coefficient, since firings in 1922 found the bullet slower than the table \citep[p.~290]{whelen1946vol2}. At 1000 yards the band amounts to 2 to 3 inches, about a quarter of a MOA, which the shooter settles on target.
+\paragraph{How far to trust it.} The libraries give equation~\eqref{eq:spin_drift}, with Miller's $S_g$, a relative uncertainty of $\pm 25\,\%$ (\texttt{SPIN\_DRIFT\_UNCERTAINTY}), and the calculator prints it in the heading of its spin-drift column. The band is the spread of the known disagreements, not a confidence interval, which three measurements cannot give. In Litz's conditions (37\,\degF, 28.95\,inHg, Miller's $S_g$ 2.28 and 1.95), the solver gives 10.1 and 8.8 inches between 100 and 1000 yards; the measured drifts lie 13\,\% above the first and 24\,\% below the second. A third measured drift comes from the 1911 manual of the M1903 rifle \citep[p.~64]{wardept1911m1903}: the flat-base M1906 bullet (150\,gr, 2700\,fps, 1:10), whose drift was ``determined by experimental firings'', two rifles of opposite twist fired together \citep[p.~81]{whelen1946vol2}. The table includes a slight lateral jump to the left; taken from a 100-yard zero, which removes it, the drift is 15.6 inches at 1000 yards, 10 to 19\,\% above the solver depending on the bullet's length, which is not published (1.10 to 1.16\,in from its weight and ogive). First-order theory on measured coefficients lies 20\,\% below the solver for McCoy's .308, 10\,\% below for the two 5.56\,mm ball rounds and 5\,\% below for the 7.62\,mm M80 ball measured by \citet{piddington1967}. Four of these six ordinary bullets fall below the equation, but of the three measured drifts two lie above and one below, so the band stays centred on it. It does not cover everything: the lower end of the second firing's interval lies 32\,\% below, and tracers drift more than the formula predicts at their true $S_g$, the 5.56\,mm tracer above by 35\,\% and the 7.62\,mm M62 by 28\,\%, while the M80 ball fired from the same rifle stays 13\,\% under it (\texttt{validation\_brl1833.jl}). Miller's rule makes the tracer worse: built for lead-cored bullets, it gives the long and light M62 an $S_g$ of 1.14 instead of 2.26, and the solver half its computed drift. Nor is it established in subsonic flight. Beyond 1000 yards, where the M1906 bullet is subsonic, the 1911 table exceeds the formula by 40 to 55\,\%; part of that gap lies in its times of flight, computed with a constant ballistic coefficient, since firings in 1922 found the bullet slower than the table \citep[p.~290]{whelen1946vol2}. At 1000 yards the band amounts to 2 to 3 inches, about a quarter of a MOA, which the shooter settles on target.
 
 \subsection{Gyroscopic Stability Factor}
 
@@ -1475,7 +1508,7 @@ For a spin-stabilized bullet with initial yaw $\alpha_0$ \citep{mccoy1999modern}
 \end{equation}
 where $\theta_{\mathrm{jump}}$ is the jump angle, $C_{L_\alpha}$ is the lift force derivative, $k_t$ is the transverse radius of gyration, $\alpha_{\mathrm{trim}}$ is the equilibrium yaw angle, $p_s$ is the dimensionless spin rate, and $r_s$ is the dimensionless stability derivative.
 
-In practice, aerodynamic jump is absorbed into zero-offset and has a random component that contributes to group size rather than a systematic bias.
+In practice, aerodynamic jump is absorbed into zero-offset and has a random component that contributes to group size rather than a systematic bias. The exception is the jump started by a crosswind at the muzzle, which changes with the wind and is not absorbed by a calm-air zero (Section~\ref{sec:wind_jump}).
 
 \section{Magnus Effect}
 
@@ -1893,6 +1926,8 @@ test barrel's twist is not published; the published $S_g$ implies $7.01''$ and
 $7.18''$, which is the $1{:}7''$ of the M16A2 and M249 that the report discusses in
 its dispersion section --- an independent check that the set and the theory are
 mutually consistent.
+
+\paragraph{A second campaign on the M855.} \citet{silton2010m855} fired the M855 again in the ARL's spark range, 38 rounds of another lot, with roll pins, which gives the only measurement of its roll damping found (\texttt{validation\_silton.jl}). Their group fits (Table~8, p.~20, halved from the $pd/2V$ normalisation of their software) agree with BRL-MR-3476 on the moments that fix stability and drift: $C_{M\alpha}$ within 2.5\,\% and $C_{L\alpha}$ within 5\,\% from Mach 1.18 to 2.62. The drag of the library's set is 5 to 8\,\% higher at five Mach numbers out of six, which Silton and Howell put down to the yaw drag that a $C_D$ contains (p.~20), and the pitch damping differs by a third or more. Their roll damping, $C_{l_p} = -0.013$ on average, is 30\,\% stronger than the service value $-0.010$ the library uses for want of a measurement; fed into the 6-DOF, it lowers the M855's drift at 500\,m by 1.2\,\%, and their whole set by 2.2\,\%. The library keeps BRL-MR-3476.
 
 \subsection{Deriving $C_{D_0}$ from the Ballistic Coefficient}
 
@@ -2684,26 +2719,38 @@ Let's define the terms:
 
 \begin{table}[H]
 \centering
-\caption{Error budget: 6.5 Creedmoor, 140 gr, BC$_{\text{G7}}$ = 0.311, 2700 fps at 1000 yd, 100 yd zero, ICAO standard atmosphere. Shift of the impact for each uncertainty, computed with the 3-DOF solver; the vertical rows keep the launch angle of the nominal load, as a rifle zeroed once does.}
+\caption{Error budget: 6.5 Creedmoor, 140 gr, BC$_{\text{G7}}$ = 0.311, 2700 fps, 1:8 twist, at 1000 yd, 100 yd zero, ICAO standard atmosphere. Shift of the impact for each uncertainty, computed with the 3-DOF solver; the vertical rows keep the launch angle of the nominal load, as a rifle zeroed once does. Each uncertainty is one standard deviation. Wind rows: 10\,mph of full crosswind, or from $60^{\circ}$ for the direction; the BC's horizontal shift is in that 10\,mph crosswind. Regenerated by \texttt{validation\_bilan.jl}.}
 \label{tab:error_budget}
-\small
-\begin{tabular}{@{}lccc@{}}
+\footnotesize
+\begin{tabular}{@{}lcccp{4.4cm}@{}}
 \toprule
-\textbf{Parameter} & \textbf{Uncertainty} & \textbf{Vertical (in)} & \textbf{Horizontal (in)} \\
+\textbf{Parameter} & \textbf{$\sigma$} & \textbf{Vert.\ (in)} & \textbf{Horiz.\ (in)} & \textbf{Basis of the uncertainty} \\
 \midrule
-Muzzle velocity & $\pm$10 fps & 3.1 & --- \\
-BC & $\pm$3\% & 5.8 & 3.0 (10 mph cross) \\
-Wind speed (10 mph cross) & $\pm$2 mph & --- & 14.7 \\
-Wind direction (10 mph from $60^{\circ}$) & $\pm 10^{\circ}$ & --- & 6.3 \\
-Air temperature (density only) & $\pm \SI{5.6}{\celsius}$ ($\pm 10\,\degF$) & 2.9 & --- \\
-Range estimation & $\pm$5 yd & 4.5 & --- \\
-Spin drift (uncompensated) & --- & --- & 8.1 \\
-Coriolis ($45^{\circ}$N, uncomp.) & --- & $\pm$2.5 (E/W) & 2.5 \\
+Muzzle velocity & 10 fps & 3.1 & --- & shot-to-shot SD of careful handloads (Litz, high confidence) \\
+BC & 3\% & 5.8 & 3.0 & no published $\sigma$; see text \\
+Wind speed & 2 mph & 0.7 (jump) & 14.7 & between Litz's medium and low confidence \\
+Wind direction & $10^{\circ}$ & --- & 6.3 & assumed; no source \\
+Air temperature (density) & 10\,\degF & 2.9 & --- & unmeasured temperature (ARL) \\
+Range estimation & 5 yd & 4.5 & --- & Litz, medium confidence \\
+Spin drift (uncompensated) & --- & --- & 8.1 & systematic \\
+Coriolis ($45^{\circ}$N) & --- & $\pm$2.5 (E/W) & 2.5 & systematic \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Key insight:} Wind reading dominates the error budget at long range: speed and direction together come to 16 inches (root sum of squares), against 9 inches for all the vertical sources combined. Among those, the BC leads --- a 3\,\% error moves the impact further than 10\,fps of velocity --- followed by the range estimate. Spin drift and Coriolis are systematic: once computed, they are dialled out. The temperature row is the air alone; the powder's response to temperature, often larger, depends on the load (Section~\ref{sec:propellant_temp}). Until version 3.10 this table was computed with a re-zero for each variation, which hid most of the vertical shifts (velocity 2.5, BC 3.2, temperature 0.8, range 1.5 inches).
+\paragraph{What the uncertainties mean.} The rows are combined below as a root sum of squares, which is only meaningful if each uncertainty is one standard deviation of an independent source, the convention of the US Army's error budget for sniper fire control \citep[p.~7]{vonwahlde1999error}. The confidence sets of Litz's WEZ analysis are stated differently: their wind and range uncertainties are 95\,\% bounds, so that their $\sigma$ is half the stated value, while their velocity is a standard deviation \citep[Table~16.1 and note~22, p.~272]{litz2015applied}. Row by row:
+\begin{itemize}[noitemsep]
+  \item \emph{Velocity}: 10\,fps is Litz's high-confidence SD, careful handloading. The Army report takes 15\,ft/s from one occasion to the next \emph{and} 15\,ft/s from shot to shot \citep[pp.~10, 16--17]{vonwahlde1999error}.
+  \item \emph{BC}: no error budget gives a $\sigma$ for it, neither the Army's nor Litz's WEZ. A measured BC repeats within about 1\,\% by Litz's method \citep[p.~28]{litz2015applied} and 3\,\% by two chronographs \citep[p.~1]{halloran2012bc}; 3\,\% is the uncertainty of a \emph{measured} BC. An \emph{advertised} G1 BC is another matter: over 21 bullets measured at the US Air Force Academy, the advertised value exceeded the measured one by a median of 12\,\%, by 15 to 25\,\% for a third of them and by 45\,\% for one \citep[Table~1, p.~3]{halloran2012bc}, and Litz finds errors ``15\,\% or more in both directions'' (p.~28). Such an error is a bias, not a $\sigma$: it is removed by truing (Section~\ref{sec:truing}), not by widening this row.
+  \item \emph{Wind speed}: 2\,mph lies between Litz's medium ($\pm 2.5$\,mph at 95\,\%, $\sigma = 1.25$) and low confidence ($\pm 4$, $\sigma = 2$). The Army report gives a spotter without a wind sensor 5\,mph from one occasion to the next, an assumption it calls ``generous'', and 3\,mph from shot to shot, from anemometer records \citep[pp.~12--13]{vonwahlde1999error}. With the crosswind jump of Section~\ref{sec:wind_jump}, the speed also moves the impact vertically, by 0.7 inch here.
+  \item \emph{Wind direction}: assumed. Neither Litz nor the Army report counts it apart from the crosswind.
+  \item \emph{Temperature}: an unmeasured change between the zero and the shot, $\pm 10\,\degF$ in the Army report, assumed there too \citep[p.~17]{vonwahlde1999error}. With a thermometer the row disappears.
+  \item \emph{Range}: 5\,yd is the $\sigma$ of Litz's medium confidence ($\pm 10$\,yd at 95\,\%: expert reticle ranging, or a laser on a poor target). A laser on a good target ($\pm 1$\,yd at 95\,\%) brings the row down to 0.4 inch; the Army report took 5\,\% of the range for its MELIOS rangefinder, ``arbitrarily'', midway in field measurements of 3.4 to 9.3\,\% (p.~14).
+\end{itemize}
+
+\paragraph{What the table leaves out.} The Army report counts three more sources (p.~10): a cant of $\sigma = 1^{\circ}$, which at 1000 yards moves this bullet 6.5 inches sideways, more than the BC row, and which a scope level removes; a zero error of 0.04 to 0.09\,mil (1.4 to 3.2 inches here); and an aiming error of 0.1\,mil for the best marksmen (3.6 inches on each axis).
+
+\textbf{Key insight:} With a rangefinder, wind reading dominates the error budget at long range: speed and direction together come to 16 inches (root sum of squares), against 9 inches for all the vertical sources combined. Among those, the BC leads --- a 3\,\% error moves the impact further than 10\,fps of velocity --- followed by the range estimate. Without a rangefinder the ranking changes: at Litz's low confidence ($\pm 50$\,yd at 95\,\%, $\sigma = 25$\,yd) the range alone moves the impact 22 inches. Spin drift and Coriolis are systematic: once computed, they are dialled out. The temperature row is the air alone; the powder's response to temperature, often larger, depends on the load (Section~\ref{sec:propellant_temp}). Until version 3.10 this table was computed with a re-zero for each variation, which hid most of the vertical shifts (velocity 2.5, BC 3.2, temperature 0.8, range 1.5 inches).
 
 
 % ============================================================================

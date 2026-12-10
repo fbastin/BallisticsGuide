@@ -3,7 +3,7 @@
   "produit_par": "scripts/gen_ballistics_reference.py",
   "bibliotheque": "py-ballisticcalc 2.3.1",
   "moteur": "rk4_engine",
-  "date": "2026-08-22",
+  "date": "2026-12-10",
   "avertissement": "Deuxième avis, pas oracle. En cas de divergence, ARBITRER contre les tables publiées (Litz, McCoy) ou la DOPE mesurée."
  },
  "cas": [
@@ -870,6 +870,122 @@
      "windage_in": 81.5414,
      "vel_fps": 1209.8172,
      "tof_s": 1.991061
+    }
+   ]
+  },
+  {
+   "id": "65cm-140-g7-vent-zones",
+   "desc": "6.5 CM 140 gr — vent par zones (3 zones)",
+   "massGrains": 140,
+   "caliberIn": 0.264,
+   "bc": 0.311,
+   "dragModel": "G7",
+   "muzzleVelFps": 2700,
+   "bulletLengthIn": 1.34,
+   "sightHeightIn": 1.5,
+   "zeroRangeYd": 100,
+   "maxRangeYd": 1200,
+   "windZones": [
+    {
+     "untilYd": 300,
+     "speedMph": 10,
+     "angleDeg": 90
+    },
+    {
+     "untilYd": 700,
+     "speedMph": 15,
+     "angleDeg": 240
+    },
+    {
+     "untilYd": 100000,
+     "speedMph": 5,
+     "angleDeg": 90
+    }
+   ],
+   "lignes": [
+    {
+     "yd": 100,
+     "drop_in": 0.0,
+     "windage_in": 0.5544,
+     "vel_fps": 2553.2282,
+     "tof_s": 0.114261
+    },
+    {
+     "yd": 200,
+     "drop_in": -3.8373,
+     "windage_in": 2.2805,
+     "vel_fps": 2410.9095,
+     "tof_s": 0.23518
+    },
+    {
+     "yd": 300,
+     "drop_in": -13.6609,
+     "windage_in": 5.2795,
+     "vel_fps": 2273.2089,
+     "tof_s": 0.363331
+    },
+    {
+     "yd": 400,
+     "drop_in": -30.2153,
+     "windage_in": 8.0698,
+     "vel_fps": 2141.3347,
+     "tof_s": 0.499312
+    },
+    {
+     "yd": 500,
+     "drop_in": -54.3528,
+     "windage_in": 8.9105,
+     "vel_fps": 2014.0855,
+     "tof_s": 0.643776
+    },
+    {
+     "yd": 600,
+     "drop_in": -87.0606,
+     "windage_in": 7.6211,
+     "vel_fps": 1890.963,
+     "tof_s": 0.797506
+    },
+    {
+     "yd": 700,
+     "drop_in": -129.4898,
+     "windage_in": 3.9897,
+     "vel_fps": 1771.5763,
+     "tof_s": 0.961423
+    },
+    {
+     "yd": 800,
+     "drop_in": -183.0069,
+     "windage_in": -0.3969,
+     "vel_fps": 1654.6335,
+     "tof_s": 1.13666
+    },
+    {
+     "yd": 900,
+     "drop_in": -249.2459,
+     "windage_in": -3.6697,
+     "vel_fps": 1541.1014,
+     "tof_s": 1.324555
+    },
+    {
+     "yd": 1000,
+     "drop_in": -330.155,
+     "windage_in": -5.6961,
+     "vel_fps": 1431.0679,
+     "tof_s": 1.526614
+    },
+    {
+     "yd": 1100,
+     "drop_in": -428.0829,
+     "windage_in": -6.3239,
+     "vel_fps": 1324.9106,
+     "tof_s": 1.744566
+    },
+    {
+     "yd": 1200,
+     "drop_in": -545.8733,
+     "windage_in": -5.3825,
+     "vel_fps": 1223.3724,
+     "tof_s": 1.980349
     }
    ]
   },

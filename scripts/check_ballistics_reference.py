@@ -95,9 +95,13 @@ for (const c of CAS) {
     tempF: c.tempF, pressureInhg: c.pressureInhg, humidityPct: c.humidityPct,
     pressureIsSeaLevel: false, altitudeFt: 0,
     windSpeedMph: c.windSpeedMph, windAngleDeg: c.windAngleDeg,
+    windZones: c.windZones || [],
     twistIn: c.twistIn, twistDirection: 1,
     latitudeDeg: c.latitudeDeg, azimuthDeg: c.azimuthDeg,
     enableCoriolis: c.enableCoriolis, enableSpinDrift: c.enableSpinDrift,
+    // Le saut vertical dû au vent traversier (2026-12-10) n'existe pas chez py-ballisticcalc :
+    // on compare sans lui. Il est contrôlé à part (validation_vent.jl, 6-DOF du dépôt).
+    enableWindJump: false,
     inclineDeg: 0,
   };
   let traj;

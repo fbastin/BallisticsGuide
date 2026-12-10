@@ -229,6 +229,49 @@ CAS = [
      [dict(m=168, d=0.308, bc=0.462, v=2600, zr=100, tr=1000, lat=50, az=90, w=0, inc=0, hum=0),
       dict(m=140, d=0.264, bc=0.610, v=2700, zr=200, tr=800, lat=-33, az=45, w=10, inc=0, hum=0)]),
 
+    # Vent par zones (2026-12-10, McCoy BRL-R-1900 éq. 21). La dérive ET la chute : une
+    # zone à 45° porte une composante axiale, qui ne se voit que sur la chute. Zones
+    # données dans le désordre (le tri doit être le même des deux côtés), vent qui change
+    # de côté, et une zone qui s'arrête avant la cible (calme au-delà).
+    ("solve_trajectory · vent par zones @500",
+     "(r = EB.solve_trajectory(EB.ShotParameters(mass_grains={m}, caliber_in={d}, bc={bc}, "
+     "muzzle_vel_fps={v}, zero_range_yd={zr}, target_range_yd={tr}, wind_speed_mph=7.0, "
+     "wind_zones={jz}))[501]; r.windage_m + 1000 * r.drop_m)",
+     "(r => r.windageM + 1000 * r.dropM)(EB.solveTrajectory({{...EB.DEFAULT_SHOT, massGrains:{m}, caliberIn:{d}, bc:{bc}, "
+     "muzzleVelFps:{v}, zeroRangeYd:{zr}, targetRangeYd:{tr}, windSpeedMph:7.0, "
+     "windZones:{xz}}})[500])",
+     [dict(m=140, d=0.264, bc=0.311, v=2700, zr=100, tr=1000,
+           jz="[(Inf, 12.0, 270.0), (200.0, 8.0, 45.0), (600.0, 15.0, 100.0)]",
+           xz="[{untilYd:Infinity, speedMph:12, angleDeg:270}, {untilYd:200, speedMph:8, angleDeg:45}, "
+              "{untilYd:600, speedMph:15, angleDeg:100}]"),
+      dict(m=175, d=0.308, bc=0.243, v=2600, zr=100, tr=1000,
+           jz="[(300.0, 10.0, 90.0)]", xz="[{untilYd:300, speedMph:10, angleDeg:90}]")]),
+
+    # Saut vertical dû au vent traversier (2026-12-10). Le sens du pas, l'angle du vent,
+    # et la PREMIÈRE zone seule quand le vent est donné par zones. Puis la chute qui en
+    # résulte, au pas à gauche : l'angle entre par l'angle de départ, après le zéro.
+    ("wind_jump_rad",
+     "EB.wind_jump_rad(EB.ShotParameters(mass_grains={m}, caliber_in={d}, bullet_length_in={L}, "
+     "muzzle_vel_fps={v}, twist_in={tw}, twist_direction={td}, wind_speed_mph={w}, wind_angle_deg={a}, "
+     "wind_zones={jz}))",
+     "EB.windJumpRad({{...EB.DEFAULT_SHOT, massGrains:{m}, caliberIn:{d}, bulletLengthIn:{L}, "
+     "muzzleVelFps:{v}, twistIn:{tw}, twistDirection:{td}, windSpeedMph:{w}, windAngleDeg:{a}, "
+     "windZones:{xz}}})",
+     [dict(m=175, d=0.308, L=1.24, v=2600, tw=10, td=1, w=10, a=90, jz="NTuple{3,Float64}[]", xz="[]"),
+      dict(m=175, d=0.308, L=1.24, v=2600, tw=10, td=-1, w=10, a=240, jz="NTuple{3,Float64}[]", xz="[]"),
+      dict(m=62, d=0.224, L=0.906, v=3000, tw=7, td=1, w=0, a=90,
+           jz="[(Inf, 20.0, 90.0), (150.0, 12.0, 300.0)]",
+           xz="[{untilYd:Infinity, speedMph:20, angleDeg:90}, {untilYd:150, speedMph:12, angleDeg:300}]")]),
+    ("solve_trajectory · chute avec saut dû au vent @500",
+     "EB.solve_trajectory(EB.ShotParameters(mass_grains={m}, caliber_in={d}, bc={bc}, bullet_length_in={L}, "
+     "muzzle_vel_fps={v}, twist_in={tw}, twist_direction={td}, wind_speed_mph={w}, wind_angle_deg={a}, "
+     "enable_wind_jump={j}, enable_coriolis=false, target_range_yd=1000.0))[501].drop_m",
+     "EB.solveTrajectory({{...EB.DEFAULT_SHOT, massGrains:{m}, caliberIn:{d}, bc:{bc}, bulletLengthIn:{L}, "
+     "muzzleVelFps:{v}, twistIn:{tw}, twistDirection:{td}, windSpeedMph:{w}, windAngleDeg:{a}, "
+     "enableWindJump:{j}, enableCoriolis:false, targetRangeYd:1000}})[500].dropM",
+     [dict(m=175, d=0.308, bc=0.243, L=1.24, v=2600, tw=10, td=-1, w=15, a=270, j="true"),
+      dict(m=175, d=0.308, bc=0.243, L=1.24, v=2600, tw=10, td=-1, w=15, a=270, j="false")]),
+
     ("solve_trajectory · vitesse @500",
      "EB.solve_trajectory(EB.ShotParameters(mass_grains={m}, caliber_in={d}, bc={bc}, "
      "muzzle_vel_fps={v}, zero_range_yd={zr}, target_range_yd={tr}, humidity_pct={hum}))[501].v_total",
