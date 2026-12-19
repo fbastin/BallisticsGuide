@@ -16,12 +16,20 @@
 
 // ---------- language ----------
 
-export let lang = document.body.dataset.lang || 'en';
+// Two homes. On its own page, the language is <body data-lang> (shared/lang.js), and the
+// page's .lang-toggle switches it. On tireur.org, the lesson sits in a page of the site,
+// whose includes/lang-toggle.php defines window.siteLang() and fires `site:langchange`:
+// the site owns the language (its header's FR/EN, localStorage, ?lang=en), and the lesson
+// only follows. There, <body> is the site's, so the lesson never writes data-lang on it:
+// lecons.css hides the other language from the site's own <html data-lang>.
+const onSite = typeof window.siteLang === 'function';
+export let lang = onSite ? window.siteLang() : (document.body.dataset.lang || 'en');
 const listeners = [];
 export function onLang(f) { listeners.push(f); }
 export const L = o => (typeof o === 'string' ? o : o[lang] ?? o.en);
 
 function applyLang() {
+  if (onSite) return;
   document.documentElement.lang = lang;
   document.body.dataset.lang = lang;
   const t = document.body.dataset[lang === 'fr' ? 'titleFr' : 'titleEn'];
@@ -35,9 +43,11 @@ function applyLang() {
 
 export function setLang(l) {
   lang = l;
-  document.cookie = `lang=${l}; path=/; max-age=2592000; SameSite=Lax`;
-  const u = new URL(location.href);
-  if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(null, '', u); }
+  if (!onSite) {
+    document.cookie = `lang=${l}; path=/; max-age=2592000; SameSite=Lax`;
+    const u = new URL(location.href);
+    if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(null, '', u); }
+  }
   applyLang();
   for (const f of listeners) f(l);
 }
@@ -246,9 +256,13 @@ export function math(el) {
 
 export function start() {
   applyLang();
-  for (const b of document.querySelectorAll('.lang-toggle')) {
-    b.addEventListener('click', () => setLang(lang === 'fr' ? 'en' : 'fr'));
+  if (onSite) {
+    document.addEventListener('site:langchange', e => { if (e.detail && e.detail.lang !== lang) setLang(e.detail.lang); });
+  } else {
+    for (const b of document.querySelectorAll('.lang-toggle')) {
+      b.addEventListener('click', () => setLang(lang === 'fr' ? 'en' : 'fr'));
+    }
   }
-  math(document.body);
+  math(document.querySelector('.lesson') || document.body);
   for (const host of document.querySelectorAll('.runnable')) runnable(host);
 }

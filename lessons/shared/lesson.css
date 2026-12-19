@@ -1,6 +1,16 @@
-/* Ballistics lessons (style of the finance lessons on slashbin.net): one style for every page. Light and dark follow the system. */
+/* Ballistics lessons: one style for every lesson, light and dark following the system.
 
-:root {
+   TWO USES, NEVER MIXED. Opened on its own (GitHub, a local server), a lesson is a whole
+   page: <body class="lesson-page">, and the rules under .lesson-page give it its fonts,
+   colours, header and footer, in the style of the finance lessons on slashbin.net. Served
+   by tireur.org (techniques/balistique/lecons/), it sits in the site's own page: there is
+   no .lesson-page, the site's header, menu and type stay as they are, and the site's
+   lecons.css points the variables below at its own tokens.
+
+   Every other rule is scoped to .lesson (the container of a lesson's content), so that it
+   cannot reach the site around it: no bare `h2`, `blockquote` or `details` here. */
+
+.lesson-page, .lesson {
   --bg: #fbfaf7;
   --fg: #1d2330;
   --muted: #5d6676;
@@ -11,14 +21,14 @@
   --good: #2f7d4f;
   --code-bg: #f4f2ec;
   --code-fg: #1d2330;
+  --run-fg: #fff;
   --serif: "Source Serif 4", "Source Serif Pro", Charter, "Iowan Old Style", Georgia, serif;
   --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
   --tk-kw: #a626a4; --tk-str: #50a14f; --tk-num: #986801; --tk-fn: #4078f2; --tk-com: #8a8f98;
-  color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  .lesson-page, .lesson {
     --bg: #14171d;
     --fg: #e4e6ea;
     --muted: #9aa3b2;
@@ -29,176 +39,173 @@
     --good: #6cc58f;
     --code-bg: #1b1f27;
     --code-fg: #e4e6ea;
+    --run-fg: #10141a;
     --tk-kw: #ff7b72; --tk-str: #a5d6ff; --tk-num: #79c0ff; --tk-fn: #d2a8ff; --tk-com: #8b949e;
   }
 }
 
-/* One language at a time (shared/lang.js sets data-lang before the page is drawn). */
+/* One language at a time. On its own page, shared/lang.js sets <body data-lang> before the
+   page is drawn; on tireur.org, lecons.css does the same from the site's <html data-lang>. */
 body[data-lang="fr"] [lang="en"]:not(.lang-toggle), body[data-lang="en"] [lang="fr"]:not(.lang-toggle) { display: none !important; }
 
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
+/* ---------- the page of its own (.lesson-page) ---------- */
+
+.lesson-page { color-scheme: light dark; }
+.lesson-page, .lesson-page * { box-sizing: border-box; }
+html:has(> body.lesson-page) { -webkit-text-size-adjust: 100%; }
+body.lesson-page {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
   font: 18px/1.6 var(--serif);
   font-variant-numeric: lining-nums;
 }
-a { color: var(--accent); }
-code { font: 0.86em var(--mono); background: var(--code-bg); padding: 0.08em 0.3em; border-radius: 3px; }
-b { font-weight: 600; }
+.lesson-page a { color: var(--accent); }
+.lesson-page code { font: 0.86em var(--mono); background: var(--code-bg); padding: 0.08em 0.3em; border-radius: 3px; }
+.lesson-page b { font-weight: 600; }
 
-.top, .bottom {
+.lesson-page .top, .lesson-page .bottom {
   max-width: 46rem; margin: 0 auto; padding: 0.9rem 1.25rem;
   display: flex; align-items: center; gap: 1rem;
   font-family: var(--sans); font-size: 0.85rem;
 }
-.top .back, .bottom a { text-decoration: none; color: var(--muted); }
-.top .back:hover, .bottom a:hover { color: var(--accent); }
-.lang-toggle {
+.lesson-page .top .back, .lesson-page .bottom a { text-decoration: none; color: var(--muted); }
+.lesson-page .top .back:hover, .lesson-page .bottom a:hover { color: var(--accent); }
+.lesson-page .lang-toggle {
   margin-left: auto; font: 500 0.8rem var(--sans); color: var(--fg);
   background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 0.3rem 0.8rem; cursor: pointer;
 }
-.lang-toggle:hover { border-color: var(--accent); color: var(--accent); }
-.bottom { border-top: 1px solid var(--rule); margin-top: 3rem; padding-bottom: 2rem; }
+.lesson-page .lang-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.lesson-page .bottom { border-top: 1px solid var(--rule); margin-top: 3rem; padding-bottom: 2rem; }
 
-main { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+.lesson-page main { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+.lesson-page .lesson-head { padding: 1.5rem 0 0.5rem; border-bottom: 1px solid var(--rule); margin-bottom: 1rem; }
+.lesson-page h1 { font-size: 2.1rem; line-height: 1.2; margin: 0.3rem 0 0.8rem; font-weight: 600; }
+.lesson-page h2 { font-size: 1.35rem; line-height: 1.3; margin: 2.6rem 0 0.6rem; font-weight: 600; }
+.lesson-page img.hero { display: block; width: 100%; height: auto; border-radius: 8px; margin: 0.5rem 0 1.5rem; }
+.lesson-page .intro { font-size: 1.05rem; }
 
-.lesson-head { padding: 1.5rem 0 0.5rem; border-bottom: 1px solid var(--rule); margin-bottom: 1rem; }
-.kicker { font: 600 0.78rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2); margin: 0; }
-h1 { font-size: 2.1rem; line-height: 1.2; margin: 0.3rem 0 0.8rem; font-weight: 600; }
-h2 { font-size: 1.35rem; line-height: 1.3; margin: 2.6rem 0 0.6rem; font-weight: 600; }
-.levels { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
-.level { font: 500 0.75rem var(--sans); padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--rule); color: var(--muted); }
-.level-1::before { content: "● "; color: var(--good); }
-.level-3::before { content: "●●● "; color: var(--accent-2); letter-spacing: -0.15em; margin-right: 0.15em; }
+@media (max-width: 560px) {
+  body.lesson-page { font-size: 17px; }
+  .lesson-page h1 { font-size: 1.7rem; }
+}
 
-section.advanced > h2::after {
+/* ---------- the content of a lesson (.lesson), on its own page or on the site ---------- */
+
+.lesson .kicker { font: 600 0.78rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2); margin: 0; }
+.lesson .levels { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
+.lesson .level { font: 500 0.75rem var(--sans); padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--rule); color: var(--muted); }
+.lesson .level-1::before { content: "● "; color: var(--good); }
+.lesson .level-3::before { content: "●●● "; color: var(--accent-2); letter-spacing: -0.15em; margin-right: 0.15em; }
+
+.lesson section.advanced > h2::after {
   content: "université"; font: 500 0.7rem var(--sans); color: var(--accent-2);
   border: 1px solid currentColor; border-radius: 999px; padding: 0.05rem 0.5rem; margin-left: 0.6rem; vertical-align: 0.25em;
 }
-body[data-lang="en"] section.advanced > h2::after { content: "university"; }
+body[data-lang="en"] .lesson section.advanced > h2::after { content: "university"; }
 
-blockquote {
+.lesson blockquote {
   margin: 1rem 0; padding: 0.8rem 1.2rem; border-left: 3px solid var(--accent-2);
   background: var(--panel); font-style: italic; border-radius: 0 6px 6px 0;
 }
-blockquote p { margin: 0; }
-.key { border: 1px solid var(--rule); border-left: 3px solid var(--accent); background: var(--panel); padding: 0.7rem 1rem; border-radius: 0 6px 6px 0; font-weight: 500; }
+.lesson blockquote p { margin: 0; }
+.lesson .key { border: 1px solid var(--rule); border-left: 3px solid var(--accent); background: var(--panel); padding: 0.7rem 1rem; border-radius: 0 6px 6px 0; font-weight: 500; }
 
-.katex { font-size: 1.05em; }
-.nobreak { white-space: nowrap; }
-.katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
+.lesson .katex { font-size: 1.05em; }
+.lesson .nobreak { white-space: nowrap; }
+.lesson .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
 
-table.plain { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin: 0.8rem 0; }
-table.plain th, table.plain td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.5rem; text-align: left; vertical-align: top; }
-table.plain th { font: 600 0.8rem var(--sans); color: var(--muted); }
+.lesson table.plain { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin: 0.8rem 0; }
+.lesson table.plain th, .lesson table.plain td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.5rem; text-align: left; vertical-align: top; }
+.lesson table.plain th { font: 600 0.8rem var(--sans); color: var(--muted); }
 
 /* « À retenir »: a framed box. */
-section.takeaways {
+.lesson section.takeaways {
   margin: 2.6rem 0; padding: 0.2rem 1.4rem 0.4rem; border: 1px solid var(--rule);
   border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--panel);
 }
-section.takeaways > h2 { margin-top: 1rem; }
-section.takeaways li { margin-bottom: 0.4rem; }
+.lesson section.takeaways > h2 { margin-top: 1rem; }
+.lesson section.takeaways li { margin-bottom: 0.4rem; }
 
-ol.exercises > li { margin-bottom: 1.2rem; }
-ol.exercises > li.advanced::marker { color: var(--accent-2); }
-details { background: var(--panel); border-radius: 6px; padding: 0.4rem 0.9rem; }
-summary { cursor: pointer; font: 500 0.85rem var(--sans); color: var(--accent); }
-.refs { font-size: 0.92rem; }
+.lesson ol.exercises > li { margin-bottom: 1.2rem; }
+.lesson ol.exercises > li.advanced::marker { color: var(--accent-2); }
+.lesson details { background: var(--panel); border-radius: 6px; padding: 0.4rem 0.9rem; }
+.lesson summary { cursor: pointer; font: 500 0.85rem var(--sans); color: var(--accent); }
+.lesson .refs { font-size: 0.92rem; }
 
 /* ---------- figures ---------- */
-.fig { margin: 1.6rem 0; padding: 1rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
-.fig figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 0.6rem; }
-.fig-body { font-family: var(--sans); font-size: 0.85rem; }
-.series-label { display: block; }
-.series-label span { display: block; margin-bottom: 0.3rem; }
-input.series { width: 100%; font: 0.95rem var(--mono); padding: 0.45rem 0.6rem; border: 1px solid var(--rule); border-radius: 5px; background: var(--bg); color: var(--fg); }
-.presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.8rem; }
-.presets button, .redraw {
+.lesson .fig { margin: 1.6rem 0; padding: 1rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
+.lesson .fig figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 0.6rem; }
+.lesson .fig-body { font-family: var(--sans); font-size: 0.85rem; }
+.lesson .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.8rem; }
+.lesson .presets button, .lesson .redraw {
   font: 0.78rem var(--sans); padding: 0.25rem 0.65rem; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--rule); background: var(--bg); color: var(--fg);
 }
-.presets button:hover, .redraw:hover { border-color: var(--accent); color: var(--accent); }
-.fig-msg:empty { display: none; }
-.fig-msg { color: var(--accent-2); }
-table.results { border-collapse: collapse; margin: 0.4rem 0 0.8rem; font-variant-numeric: tabular-nums; }
-table.results th, table.results td { padding: 0.2rem 0.7rem 0.2rem 0; text-align: left; font-weight: normal; }
-table.results th { color: var(--muted); }
-table.results td:last-child, table.results tr:first-child th:not(:first-child) { text-align: right; }
-table.results td.sym { color: var(--muted); }
-.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.6rem 1.2rem; align-items: end; margin-bottom: 0.6rem; }
-.slider { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.5rem; }
-.slider-label { grid-column: 1 / -1; color: var(--muted); }
-.slider input { width: 100%; accent-color: var(--accent); }
-.slider output { min-width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; }
-.redraw { justify-self: start; }
+.lesson .presets button:hover, .lesson .redraw:hover { border-color: var(--accent); color: var(--accent); }
+.lesson .fig-msg:empty { display: none; }
+.lesson .fig-msg { color: var(--accent-2); }
+.lesson table.results { border-collapse: collapse; margin: 0.4rem 0 0.8rem; font-variant-numeric: tabular-nums; }
+.lesson table.results th, .lesson table.results td { padding: 0.2rem 0.7rem 0.2rem 0; text-align: left; font-weight: normal; border: 0; background: none; }
+.lesson table.results th { color: var(--muted); }
+.lesson table.results td:last-child, .lesson table.results tr:first-child th:not(:first-child) { text-align: right; }
+.lesson .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.6rem 1.2rem; align-items: end; margin-bottom: 0.6rem; }
+.lesson .slider { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.5rem; }
+.lesson .slider-label { grid-column: 1 / -1; color: var(--muted); }
+.lesson .slider input { width: 100%; accent-color: var(--accent); }
+.lesson .slider output { min-width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.lesson .redraw { justify-self: start; }
 
-.chart { width: 100%; height: auto; display: block; font: 11px var(--sans); }
-.chart .grid line { stroke: var(--rule); stroke-width: 1; }
-.chart .grid line.v { stroke-dasharray: 2 3; }
-.chart .grid text, .chart .axis-label { fill: var(--muted); }
-.chart .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 1 3; }
-.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.s-real { stroke: var(--fg); stroke-width: 2.2; }
-.s-geom { stroke: var(--accent); stroke-dasharray: 7 4; stroke-width: 2.4; }
-.s-arith { stroke: var(--accent-2); stroke-dasharray: 1.5 4; stroke-width: 2.6; }
-.s-path { stroke: var(--muted); stroke-width: 1; opacity: 0.22; }
-.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; color: var(--muted); margin-top: 0.3rem; }
-.legend-item svg { vertical-align: middle; }
-.legend-item .s-path { opacity: 0.6; }
+.lesson .chart { width: 100%; height: auto; display: block; font: 11px var(--sans); }
+.lesson .chart .grid line { stroke: var(--rule); stroke-width: 1; }
+.lesson .chart .grid line.v { stroke-dasharray: 2 3; }
+.lesson .chart .grid text, .lesson .chart .axis-label { fill: var(--muted); }
+.lesson .chart .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 1 3; }
+.lesson .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.lesson .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; color: var(--muted); margin-top: 0.3rem; }
+.lesson .legend-item svg { vertical-align: middle; }
 
 /* ---------- code that runs ---------- */
-.runnable { margin: 1.4rem 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
-.runnable-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--rule); font: 0.8rem var(--sans); }
-.runnable-bar .file { font-family: var(--mono); color: var(--muted); text-decoration: none; }
-.runnable-bar .file:hover { color: var(--accent); }
-.runnable-bar .spacer { flex: 1; }
-.runnable-bar button { font: 500 0.8rem var(--sans); border-radius: 5px; padding: 0.25rem 0.7rem; cursor: pointer; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); }
-.runnable-bar button.run { background: var(--accent); border-color: var(--accent); color: #fff; }
-@media (prefers-color-scheme: dark) { .runnable-bar button.run { color: #10141a; } }
-.runnable-editor .cm-editor { font: 0.82rem/1.5 var(--mono); background: var(--code-bg); color: var(--code-fg); max-height: 30rem; }
-.runnable-editor .cm-scroller { font-family: var(--mono); }
-.runnable-editor .cm-gutters { background: var(--code-bg); color: var(--muted); border-right: 1px solid var(--rule); }
-.runnable-editor .cm-editor.cm-focused { outline: 2px solid var(--accent); outline-offset: -2px; }
-.runnable-editor .cm-cursor { border-left-color: var(--fg); }
-.tk-kw { color: var(--tk-kw); } .tk-str { color: var(--tk-str); } .tk-num { color: var(--tk-num); }
-.tk-fn { color: var(--tk-fn); } .tk-com { color: var(--tk-com); font-style: italic; }
-.plain-editor { width: 100%; border: 0; font: 0.82rem/1.5 var(--mono); padding: 0.6rem; background: var(--code-bg); color: var(--code-fg); resize: vertical; }
-.runnable-out { margin: 0; padding: 0.6rem 0.8rem; border-top: 1px solid var(--rule); background: var(--bg); font: 0.8rem/1.45 var(--mono); white-space: pre-wrap; min-height: 2.2rem; max-height: 22rem; overflow: auto; }
-.runnable-out:empty { display: none; }
-.runnable-out .err, .runnable-out.err { color: var(--accent-2); }
-.runnable-hint { margin: 0; padding: 0.35rem 0.8rem; font: 0.75rem var(--sans); color: var(--muted); border-top: 1px solid var(--rule); }
-.runnable-hint code { font-size: 0.95em; }
+.lesson .runnable { margin: 1.4rem 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
+.lesson .runnable-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--rule); font: 0.8rem var(--sans); }
+.lesson .runnable-bar .file { font-family: var(--mono); color: var(--muted); text-decoration: none; }
+.lesson .runnable-bar .file:hover { color: var(--accent); }
+.lesson .runnable-bar .spacer { flex: 1; }
+.lesson .runnable-bar button { font: 500 0.8rem var(--sans); border-radius: 5px; padding: 0.25rem 0.7rem; cursor: pointer; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); }
+.lesson .runnable-bar button.run { background: var(--accent); border-color: var(--accent); color: var(--run-fg); }
+.lesson .runnable-editor .cm-editor { font: 0.82rem/1.5 var(--mono); background: var(--code-bg); color: var(--code-fg); max-height: 30rem; }
+.lesson .runnable-editor .cm-scroller { font-family: var(--mono); }
+.lesson .runnable-editor .cm-gutters { background: var(--code-bg); color: var(--muted); border-right: 1px solid var(--rule); }
+.lesson .runnable-editor .cm-editor.cm-focused { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lesson .runnable-editor .cm-cursor { border-left-color: var(--fg); }
+.lesson .tk-kw { color: var(--tk-kw); } .lesson .tk-str { color: var(--tk-str); } .lesson .tk-num { color: var(--tk-num); }
+.lesson .tk-fn { color: var(--tk-fn); } .lesson .tk-com { color: var(--tk-com); font-style: italic; }
+.lesson .plain-editor { width: 100%; border: 0; font: 0.82rem/1.5 var(--mono); padding: 0.6rem; background: var(--code-bg); color: var(--code-fg); resize: vertical; }
+.lesson .runnable-out { margin: 0; padding: 0.6rem 0.8rem; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: var(--bg); color: var(--fg); font: 0.8rem/1.45 var(--mono); white-space: pre-wrap; min-height: 2.2rem; max-height: 22rem; overflow: auto; }
+.lesson .runnable-out:empty { display: none; }
+.lesson .runnable-out .err, .lesson .runnable-out.err { color: var(--accent-2); }
+.lesson .runnable-hint { margin: 0; padding: 0.35rem 0.8rem; font: 0.75rem var(--sans); color: var(--muted); border-top: 1px solid var(--rule); }
+.lesson .runnable-hint code { font-size: 0.95em; }
 
 /* ---------- the list of lessons ---------- */
-img.hero { display: block; width: 100%; height: auto; border-radius: 8px; margin: 0.5rem 0 1.5rem; }
-.intro { font-size: 1.05rem; }
-.lessons { list-style: none; padding: 0; margin: 1.5rem 0; }
-.lessons li { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 0.8rem; background: var(--panel); }
-.lessons a.title { font-size: 1.15rem; font-weight: 600; text-decoration: none; }
-.lessons a.title:hover { text-decoration: underline; }
-.lessons p { margin: 0.4rem 0 0.5rem; }
-
-@media (max-width: 560px) {
-  body { font-size: 17px; }
-  h1 { font-size: 1.7rem; }
-}
+.lesson .lessons { list-style: none; padding: 0; margin: 1.5rem 0; }
+.lesson .lessons li { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 0.8rem; background: var(--panel); }
+.lesson .lessons a.title { font-size: 1.15rem; font-weight: 600; text-decoration: none; }
+.lesson .lessons a.title:hover { text-decoration: underline; }
+.lesson .lessons p { margin: 0.4rem 0 0.5rem; }
 
 /* ---------- ballistics figures ---------- */
-.fig-note { color: var(--muted); margin: 0.4rem 0 0; }
-.fig-status { color: var(--muted); align-self: center; font-variant-numeric: tabular-nums; }
-.bars .bar-head { font: 600 12px var(--sans); fill: var(--fg); }
-.bars .bar-label { fill: var(--muted); font-size: 12px; }
-.bars .bar-value { fill: var(--fg); font-size: 12px; font-variant-numeric: tabular-nums; white-space: pre; }
-.bars .total { font-weight: 600; fill: var(--fg); }
-.bar-v { fill: var(--accent-2); opacity: 0.75; }
-.bar-h { fill: var(--accent); opacity: 0.75; }
-.bar.total { opacity: 1; }
-.shots circle { fill: var(--fg); opacity: 0.55; }
-.ell1, .ell2 { fill: none; stroke: var(--accent); stroke-width: 1.6; }
-.ell2 { stroke-dasharray: 6 4; }
-.moa { fill: none; stroke: var(--accent-2); stroke-width: 1.2; stroke-dasharray: 2 3; }
-.moa-label { fill: var(--accent-2); font-size: 11px; }
+.lesson .fig-note { color: var(--muted); margin: 0.4rem 0 0; }
+.lesson .fig-status { color: var(--muted); align-self: center; font-variant-numeric: tabular-nums; }
+.lesson .bars .bar-head { font: 600 12px var(--sans); fill: var(--fg); }
+.lesson .bars .bar-label { fill: var(--muted); font-size: 12px; }
+.lesson .bars .bar-value { fill: var(--fg); font-size: 12px; font-variant-numeric: tabular-nums; white-space: pre; }
+.lesson .bars .total { font-weight: 600; fill: var(--fg); }
+.lesson .bar-v { fill: var(--accent-2); opacity: 0.75; }
+.lesson .bar-h { fill: var(--accent); opacity: 0.75; }
+.lesson .bar.total { opacity: 1; }
+.lesson .shots circle { fill: var(--fg); opacity: 0.55; }
+.lesson .ell1, .lesson .ell2 { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.lesson .ell2 { stroke-dasharray: 6 4; }
+.lesson .moa { fill: none; stroke: var(--accent-2); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.lesson .moa-label { fill: var(--accent-2); font-size: 11px; }
