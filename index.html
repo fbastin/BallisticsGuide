@@ -99,13 +99,13 @@
         <h3>Stabilité gyroscopique</h3>
         <p>
           La formule de Miller permet de vérifier qu'un pas de rayure stabilise
-          correctement un projectile donné. Un facteur S<sub>g</sub>&nbsp;&gt;&nbsp;1,4
-          est recommandé pour les applications militaires ; les tireurs benchrest
-          visent ~1,2 pour maximiser le CB.
+          correctement un projectile donné. Au-dessus de S<sub>g</sub>&nbsp;=&nbsp;1,5,
+          la balle réalise tout son CB (seuil recommandé par Litz) ; en dessous, elle
+          vole droit mais avec un lacet résiduel qui coûte du CB.
         </p>
         <dl class="card-facts">
-          <dt>S<sub>g</sub> &gt; 1,4</dt><dd>bien stabilisé</dd>
-          <dt>S<sub>g</sub> &asymp; 1,0</dt><dd>marginal</dd>
+          <dt>S<sub>g</sub> &ge; 1,5</dt><dd>CB réalisé en entier</dd>
+          <dt>1,0 &ndash; 1,5</dt><dd>marginal &mdash; perte de CB, 9&nbsp;% à S<sub>g</sub>&nbsp;=&nbsp;1,2 dans les mesures de Litz</dd>
           <dt>S<sub>g</sub> &lt; 1,0</dt><dd>instable &mdash; basculement</dd>
         </dl>
       </div>
@@ -119,9 +119,9 @@
           varie brutalement, pouvant provoquer une instabilité dynamique.
         </p>
         <dl class="card-facts">
-          <dt>Subsonique</dt><dd>&lt; Mach 0,9 (&lt; 310 m/s)</dd>
+          <dt>Subsonique</dt><dd>&lt; Mach 0,9 (&lt; 306 m/s à 15&nbsp;&deg;C)</dd>
           <dt>Transsonique</dt><dd>Mach 0,9 &ndash; 1,2</dd>
-          <dt>Supersonique</dt><dd>&gt; Mach 1,2 (&gt; 410 m/s)</dd>
+          <dt>Supersonique</dt><dd>&gt; Mach 1,2 (&gt; 408 m/s à 15&nbsp;&deg;C)</dd>
         </dl>
       </div>
 
@@ -146,6 +146,9 @@
           déduit la vitesse et la pression de chambre tout le long du
           canon, sans simuler la combustion.
         </p>
+        <p class="card-note">Deux constantes ne fixent qu'une forme&nbsp;: sur le seul tir
+          instrumenté comparé (5,56&times;45), la courbe donne environ 520&nbsp;bar à la bouche
+          contre 900 mesurés. La pression à la bouche ne se lit pas sur la courbe.</p>
       </div>
 
       <div class="card">
@@ -194,9 +197,11 @@
         <span class="card-num">8</span>
         <h3>Traînée aérodynamique</h3>
         <p>
-          Le calculateur utilise les tables BRL complètes G1 et G7 avec
-          interpolation par spline cubique (C&sup2;) pour une continuité
-          optimale dans la zone transsonique.
+          Le calculateur utilise les tables de référence complètes G1 et G7
+          (84 et 79 nœuds), interpolées par spline cubique (C&sup2;)&nbsp;: sur ces
+          tables denses, la spline suit mieux la courbe que l'interpolation
+          linéaire. Elle serait au contraire à proscrire sur les tables mesurées
+          creuses, où elle oscille autour du genou transsonique.
           L'intégration se fait par Runge-Kutta d'ordre 4 (RK4).
         </p>
       </div>
@@ -208,7 +213,10 @@
           Modèle complet de vent avec composantes longitudinale et transversale.
           La règle de Didion (lag rule) donne une bonne approximation :
           la déflexion est proportionnelle à la différence entre le temps de vol
-          réel et le temps de vol dans le vide.
+          réel et le temps de vol dans le vide. Le vent traversier à la bouche
+          fait aussi sauter la balle verticalement (vers le bas pour un vent de
+          gauche avec un pas à droite)&nbsp;: le calculateur l'inclut. La bibliothèque
+          accepte en outre un vent par zones le long de la trajectoire.
         </p>
       </div>
 
@@ -229,9 +237,11 @@
         <h3>Effet Coriolis &amp; Eötvös</h3>
         <p>
           La rotation terrestre induit une déflexion horizontale (Coriolis)
-          et verticale (Eötvös). Ces effets sont négligeables en dessous de
-          600&nbsp;m mais significatifs au-delà de 1&nbsp;000&nbsp;m, surtout aux
-          hautes latitudes.
+          et verticale (Eötvös). Ces effets sont faibles en dessous de
+          600&nbsp;m mais significatifs au-delà de 1&nbsp;000&nbsp;m. La composante
+          horizontale croît avec la latitude&nbsp;; la verticale dépend de la
+          direction du tir (nulle vers le nord ou le sud, maximale vers l'est ou
+          l'ouest) et est la plus forte à l'équateur.
         </p>
       </div>
 
@@ -296,6 +306,7 @@
             <tr><td>Rechargement benchrest</td><td>&lt; 2</td></tr>
           </tbody>
         </table>
+        <p class="card-note">Ordres de grandeur sans source retrouvée (tableau repris du manuel).</p>
       </div>
 
       <div class="card">
@@ -303,7 +314,7 @@
         <h3>Test Satterlee (ladder test)</h3>
         <p>
           Méthode de développement incrémental : un projectile par dose
-          croissante (pas de 0,3&nbsp;gr) permet d'identifier le
+          croissante, par petits pas de charge, permet d'identifier le
           <em>n&oelig;ud de vitesse</em> &mdash; la zone où la vitesse
           varie le moins en fonction de la charge. Cette charge est la moins
           sensible aux variations involontaires.
@@ -318,7 +329,8 @@
           de densit&eacute; de l'air provoque un d&eacute;calage vertical significatif entre
           saisons. Pour un 6.5&nbsp;CM de 140&nbsp;gr &agrave; 2&nbsp;700&nbsp;fps et une poudre
           &agrave; 0,5&nbsp;fps/&deg;F, le point d'impact &agrave; 1&nbsp;000&nbsp;yards se d&eacute;place
-          d'environ 5&nbsp;MOA entre 0&nbsp;&deg;F et 120&nbsp;&deg;F, sans re-z&eacute;rotage.
+          d'environ 5&nbsp;MOA entre 0&nbsp;&deg;F et 120&nbsp;&deg;F, sans re-z&eacute;rotage,
+          dont 3,4&nbsp;MOA dus &agrave; l'air seul (solveur du calculateur).
         </p>
       </div>
 
@@ -326,9 +338,10 @@
         <span class="card-num">17</span>
         <h3>Implications balistiques</h3>
         <p>
-          Le manuel d&eacute;taille comment optimiser le CB via la
-          profondeur de si&egrave;ge, r&eacute;duire la sensibilit&eacute; thermique et
-          minimiser la dispersion verticale par une pr&eacute;paration rigoureuse.
+          Le manuel d&eacute;taille comment choisir la profondeur de sertissage
+          (aucun r&eacute;glage g&eacute;n&eacute;ral n'est publi&eacute;&nbsp;: il se mesure sur l'arme),
+          r&eacute;duire la sensibilit&eacute; thermique et estimer la dispersion verticale
+          que cause l'&eacute;cart type des vitesses.
         </p>
       </div>
 
@@ -342,7 +355,8 @@
     <h2>Calculateur balistique en ligne</h2>
     <p>
       Solveur 3-DOF complet avec intégration RK4, tables de traînée G1/G7 (BRL),
-      correction atmosphérique, Coriolis, dérive gyroscopique et vent.
+      correction atmosphérique, Coriolis et Eötvös, dérive gyroscopique, vent et
+      saut vertical dû au vent.
       Fonctionne entièrement dans le navigateur &mdash; aucune donnée transmise au serveur.
     </p>
     <a href="calculateur.html" class="btn btn-primary btn-large">Lancer le calculateur</a>
@@ -358,10 +372,11 @@
       <div class="card">
         <h3>Bibliographie</h3>
         <ul class="ref-list">
-          <li>Litz, B. (2011). <em>Applied Ballistics for Long-Range Shooting</em></li>
-          <li>McCoy, R. (1999). <em>Modern Exterior Ballistics</em></li>
-          <li>Litz, B. (2015). <em>Ballistic Performance of Rifle Bullets</em></li>
-          <li>Carlucci, D. &amp; Jacobson, S. (2007). <em>Ballistics: Theory and Design of Guns and Ammunition</em></li>
+          <li>Litz, B. (2015). <em>Applied Ballistics for Long Range Shooting</em>, 3<sup>e</sup>&nbsp;éd.</li>
+          <li>McCoy, R. (2012). <em>Modern Exterior Ballistics</em>, 2<sup>e</sup>&nbsp;éd. (1<sup>re</sup>&nbsp;éd. 1999)</li>
+          <li>Litz, B. (2015). <em>Ballistic Performance of Rifle Bullets</em>, 2<sup>e</sup>&nbsp;éd.</li>
+          <li>Carlucci, D. &amp; Jacobson, S. (2008). <em>Ballistics: Theory and Design of Guns and Ammunition</em></li>
+          <li>Corner, J. (1950). <em>Theory of the Interior Ballistics of Guns</em></li>
         </ul>
       </div>
 
@@ -369,7 +384,7 @@
         <h3>Le projet</h3>
         <p>
           Ce guide est le compagnon web du manuel
-          <em>Consolidated Competition Ballistics: A Comprehensive Mathematical Manual</em>
+          <em>Competition Ballistics: A Comprehensive Mathematical Manual</em>
           (<a href="doc/ballistics_manual.pdf">PDF</a>).
           Le code source (Julia &amp; JavaScript) est disponible sur
           <a href="https://github.com/fbastin/BallisticsGuide" target="_blank" rel="noopener">GitHub</a>.
