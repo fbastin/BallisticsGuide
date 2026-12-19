@@ -15,6 +15,20 @@ const s = (tag, attrs = {}, text) => {
   return e;
 };
 
+// A drawing's own width is its host's, at most the 640 units the figures were drawn for:
+// on a phone the picture is then drawn narrower instead of being shrunk, and its text keeps
+// its size (a 640-wide drawing shown 330 pixels wide had labels 6 pixels high).
+const hostWidth = host => Math.round(Math.min(640, Math.max(280, host.clientWidth || 640)));
+// Redraws when that width changes (a phone turned, a window resized), once per frame.
+function onResize(host, redraw) {
+  if (typeof ResizeObserver !== 'function') return;
+  let last = hostWidth(host), pending = 0;
+  new ResizeObserver(() => {
+    if (pending || hostWidth(host) === last) return;
+    pending = requestAnimationFrame(() => { pending = 0; last = hostWidth(host); redraw(); });
+  }).observe(host);
+}
+
 // ---------- units: metric in French, the manual's units in English ----------
 
 const fr = () => lang === 'fr';
@@ -115,8 +129,12 @@ function budgetFigure(fig) {
     });
   }
 
+  let drawn = null;
   function draw(b, t) {
-    const W = 640, rowH = 22, gap = 14, labelW = 190, valueW = 140;
+    drawn = [b, t];
+    // Narrow, each label goes above its bar, which then has the whole width.
+    const W = hostWidth(chart), narrow = W < 520;
+    const headH = 22, gap = 14, rowH = narrow ? 36 : 22, labelW = narrow ? 0 : 190, valueW = narrow ? 110 : 140;
     const rows = [];
     for (const g of GROUPS) {
       rows.push({ head: L(g.name) });
@@ -125,21 +143,25 @@ function budgetFigure(fig) {
       rows.push({ total: true, value: tot, axis: g.axis, name: { fr: 'Total (somme quadratique)', en: 'Total (root sum of squares)' } });
     }
     const max = Math.max(...rows.filter(r => r.value != null).map(r => r.value)) || 1;
-    const H = rows.reduce((a, r) => a + (r.head ? rowH + gap : rowH), 0) + 4;
+    const H = rows.reduce((a, r) => a + (r.head ? headH + gap : rowH), 0) + 4;
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart bars', role: 'img', 'aria-label': L({ fr: 'Bilan d’erreurs', en: 'Error budget' }) });
     let y = 0;
     for (const r of rows) {
       if (r.head) {
         y += gap;
         svg.append(s('text', { x: 0, y: y + 14, class: 'bar-head' }, r.head));
-        y += rowH;
+        y += headH;
         continue;
       }
       const w = (W - labelW - valueW) * r.value / max;
-      svg.append(s('text', { x: labelW - 8, y: y + 15, 'text-anchor': 'end', class: r.total ? 'bar-label total' : 'bar-label' }, L(r.total ? r.name : ROW_NAMES[r.id])));
-      svg.append(s('rect', { x: labelW, y: y + 4, width: Math.max(w, 0.5), height: rowH - 8, rx: 2, class: `bar ${r.axis === 'V' ? 'bar-v' : 'bar-h'}${r.total ? ' total' : ''}` }));
+      const label = L(r.total ? r.name : ROW_NAMES[r.id]), cls = r.total ? ' total' : '';
+      const barY = narrow ? y + 18 : y + 4, textY = narrow ? y + 28 : y + 15;
+      svg.append(narrow
+        ? s('text', { x: 0, y: y + 13, class: 'bar-label' + cls }, label)
+        : s('text', { x: labelW - 8, y: y + 15, 'text-anchor': 'end', class: 'bar-label' + cls }, label));
+      svg.append(s('rect', { x: labelW, y: barY, width: Math.max(w, 0.5), height: 14, rx: 2, class: `bar ${r.axis === 'V' ? 'bar-v' : 'bar-h'}${cls}` }));
       const txt = len(r.value) + (r.total ? '' : `   ${num(100 * r.share, 0)} %`);
-      svg.append(s('text', { x: labelW + w + 6, y: y + 15, class: r.total ? 'bar-value total' : 'bar-value' }, txt));
+      svg.append(s('text', { x: labelW + w + 6, y: textY, class: 'bar-value' + cls }, txt));
       y += rowH;
     }
     chart.replaceChildren(svg);
@@ -149,6 +171,7 @@ function budgetFigure(fig) {
   // per frame at most.
   const schedule = () => { if (!pending) pending = requestAnimationFrame(() => { pending = 0; paint(); }); };
   watchers.push(schedule);
+  onResize(chart, () => { if (drawn) draw(...drawn); });
   onLang(() => { paint(); });
   paint();
 }
@@ -201,7 +224,8 @@ function impactsFigure(fig) {
     const { sv, sh, c, R } = ctx;
     // A square plot, wide enough for the 2-sigma ellipse and most shots.
     const half = Math.max(2.6 * Math.max(sv, sh), R * Math.PI / 10800);
-    const W = 640, Hh = 400, m = { l: 52, r: 12, t: 10, b: 36 };
+    const W = hostWidth(chart), narrow = W < 560;              // narrow: square, as the plot is
+    const Hh = narrow ? W : 400, m = { l: narrow ? 44 : 52, r: 12, t: 10, b: 36 };
     const pw = W - m.l - m.r, ph = Hh - m.t - m.b;
     const k = Math.min(pw, ph) / (2 * half);                  // pixels per metre, the same on both axes
     const cx = m.l + pw / 2, cy = m.t + ph / 2;
@@ -248,6 +272,7 @@ function impactsFigure(fig) {
   }
 
   fire.addEventListener('click', () => { seed++; begin(); });
+  onResize(chart, paint);
   onLang(paint);
   begin();
 }
