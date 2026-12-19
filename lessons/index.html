@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçons de balistique</title>
+<meta name="description" content="Des mini-leçons de balistique, chacune sur une question précise, avec les dérivations et le solveur du guide à exécuter dans la page. / Mini-lessons in ballistics, each on one precise question, with the derivations and the guide’s solver to run in the page.">
+<link rel="stylesheet" href="shared/lesson.css">
+</head>
+<body data-title-fr="Leçons de balistique" data-title-en="Ballistics lessons">
+<script src="shared/lang.js"></script>
+
+<header class="top">
+  <a class="back" href="/techniques/balistique/"><span lang="fr">← Balistique</span><span lang="en">← Ballistics</span></a>
+  <button type="button" class="lang-toggle" hidden></button>
+</header>
+
+<main>
+  <header class="lesson-head">
+    <h1><span lang="fr">Leçons de balistique</span><span lang="en">Ballistics lessons</span></h1>
+  </header>
+
+  <p class="intro" lang="fr">Le <a href="../doc/ballistics_manual.pdf">manuel du guide</a> explique comment tout fonctionne, en plus de cent pages. Ces leçons partent plutôt d’une question qu’un tireur se pose, et y répondent en une page : le raisonnement, les formules, et le solveur du guide, celui du calculateur du site, à exécuter et à modifier dans la page.</p>
+  <p class="intro" lang="en">The <a href="../doc/ballistics_manual.pdf">guide’s manual</a> explains how everything works, in more than a hundred pages. These lessons start instead from a question a shooter asks, and answer it in one page: the reasoning, the formulas, and the guide’s solver, the one behind the site’s calculator, to run and change in the page.</p>
+
+  <ol class="lessons">
+    <li>
+      <a class="title" href="01-bilan-erreurs/"><span lang="fr">Qu’est-ce qui fait rater à longue distance&nbsp;?</span><span lang="en">What makes you miss at long range?</span></a>
+      <p lang="fr">À 914&nbsp;m, la vitesse, le coefficient balistique, le vent, la température et la distance déplacent chacun l’impact. De combien, comment ces écarts se combinent, et faut-il acheter une balance ou un télémètre : le bilan d’erreurs, la somme quadratique, et une simulation pour la vérifier.</p>
+      <p lang="en">At 1000 yards, velocity, ballistic coefficient, wind, temperature and range each move the impact. By how much, how those shifts combine, and whether to buy a scale or a rangefinder: the error budget, the root sum of squares, and a simulation to check it.</p>
+      <p class="levels"><span class="level level-1" lang="fr">Secondaire et cégep</span><span class="level level-1" lang="en">High school and college</span><span class="level level-3" lang="fr">Université</span><span class="level level-3" lang="en">University</span></p>
+    </li>
+  </ol>
+
+  <p lang="fr">Le code est dans le dépôt <a href="https://github.com/fbastin/BallisticsGuide">BallisticsGuide</a>, avec ses tests : chaque nombre d’une leçon est vérifié contre le solveur et contre le manuel, et chaque exemple peut aussi s’exécuter avec Node.js.</p>
+  <p lang="en">The code is in the <a href="https://github.com/fbastin/BallisticsGuide">BallisticsGuide</a> repository, with its tests: every number of a lesson is checked against the solver and the manual, and every example can also run with Node.js.</p>
+</main>
+
+<footer class="bottom">
+  <a href="/techniques/balistique/"><span lang="fr">Balistique sur tireur.org</span><span lang="en">Ballistics on tireur.org</span></a>
+</footer>
+
+<script type="module">
+  import { start } from './shared/lesson.mjs';
+  start();
+</script>
+</body>
+</html>

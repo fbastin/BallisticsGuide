@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qu’est-ce qui fait rater à longue distance ? · Leçons de balistique</title>
+<meta name="description" content="Le bilan d’erreurs d’un tir à 914 m (1000 verges) : de combien la vitesse, le coefficient balistique, le vent, la température et la distance déplacent l’impact, et pourquoi on additionne les carrés. Une mini-leçon avec le solveur du guide à exécuter dans la page. / The error budget of a shot at 1000 yd: how far velocity, ballistic coefficient, wind, temperature and range move the impact, and why the squares are added. A mini-lesson with the guide’s solver to run in the page.">
+<link rel="stylesheet" href="../shared/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../shared/lesson.css">
+</head>
+<body data-title-fr="Qu’est-ce qui fait rater à longue distance ? · Leçons de balistique" data-title-en="What makes you miss at long range? · Ballistics lessons">
+<script src="../shared/lang.js"></script>
+
+<header class="top">
+  <a class="back" href="../index.html"><span lang="fr">← Leçons de balistique</span><span lang="en">← Ballistics lessons</span></a>
+  <button type="button" class="lang-toggle" hidden></button>
+</header>
+
+<main class="lesson">
+
+<header class="lesson-head">
+  <p class="kicker"><span lang="fr">Leçon 1</span><span lang="en">Lesson 1</span></p>
+  <h1><span lang="fr">Qu’est-ce qui fait rater à longue distance&nbsp;?</span><span lang="en">What makes you miss at long range?</span></h1>
+  <p class="levels">
+    <span class="level level-1" lang="fr">Secondaire et cégep : sections 1 à 7</span>
+    <span class="level level-1" lang="en">High school and college: sections 1 to 7</span>
+    <span class="level level-3" lang="fr">Université : section 8 et exercices 4 et 5</span>
+    <span class="level level-3" lang="en">University: section 8 and exercises 4 and 5</span>
+  </p>
+</header>
+
+<section id="question">
+  <h2><span lang="fr">1. La question</span><span lang="en">1. The question</span></h2>
+  <blockquote>
+    <p lang="fr">Une tireuse de 6,5 Creedmoor vise une cible à 914&nbsp;m (1000 verges). Sa vitesse initiale varie d’environ 3&nbsp;m/s d’un coup à l’autre, elle ne connaît le coefficient balistique de sa balle qu’à 3&nbsp;% près, elle lit le vent à 3&nbsp;km/h près et estime la distance à 5&nbsp;m près. Avec 500&nbsp;$ à dépenser, vaut-il mieux acheter une meilleure balance à poudre, ou un meilleur télémètre&nbsp;?</p>
+    <p lang="en">A 6.5 Creedmoor shooter aims at a target at 1000 yards. Her muzzle velocity varies by about 10 fps from shot to shot, she knows her bullet’s ballistic coefficient within 3 %, she reads the wind within 2 mph and estimates the range within 5 yards. With $500 to spend, should she buy a better powder scale, or a better rangefinder?</p>
+  </blockquote>
+  <p lang="fr">Pour répondre, il faut savoir deux choses : de combien chaque incertitude déplace l’impact, et comment ces déplacements se combinent. C’est ce qu’on appelle un <b>bilan d’erreurs</b>. L’armée américaine en a dressé un pour le tir de précision (von Wahlde et Metz, 1999), et Bryan Litz en tire sa méthode de la zone d’engagement (WEZ). Cette leçon refait celui du <a href="../../doc/ballistics_manual.pdf">manuel du guide</a>, chapitre «&nbsp;Error Budget and Sensitivity Analysis&nbsp;», en calculant chaque ligne dans la page.</p>
+  <p lang="en">To answer, two things are needed: how far each uncertainty moves the impact, and how those shifts combine. This is called an <b>error budget</b>. The US Army drew one up for sniper fire (von Wahlde and Metz, 1999), and Bryan Litz builds his weapon employment zone (WEZ) method on the same idea. This lesson redoes the one of the <a href="../../doc/ballistics_manual.pdf">guide’s manual</a>, chapter “Error Budget and Sensitivity Analysis”, computing every row in the page.</p>
+</section>
+
+<section id="sensitivity">
+  <h2><span lang="fr">2. D’une incertitude à un écart sur la cible</span><span lang="en">2. From an uncertainty to a shift on the target</span></h2>
+  <p lang="fr">Le cas est celui du manuel : une balle de 140&nbsp;grains, de coefficient balistique G7 0,311, lancée à 823&nbsp;m/s (2700&nbsp;fps) par un canon au pas de 1:8″, réglée à 91&nbsp;m (100 verges), dans l’atmosphère standard. Les trajectoires viennent du solveur du guide, celui du <a href="/calculateur-balistique.php">calculateur de tireur.org</a> : un modèle à point matériel, intégré par Runge-Kutta d’ordre 4.</p>
+  <p lang="en">The case is the manual’s: a 140-grain bullet with a G7 ballistic coefficient of 0.311, fired at 2700 fps from a 1:8″ twist barrel, zeroed at 100 yards, in the standard atmosphere. The trajectories come from the guide’s solver, the one behind the <a href="/calculateur-balistique.php">tireur.org calculator</a>: a point-mass model, integrated with fourth-order Runge-Kutta.</p>
+  <p lang="fr">Notons \(Y\) la position de l’impact sur la cible (en hauteur ou en dérive) et \(p\) une entrée du calcul, la vitesse initiale par exemple. La <b>sensibilité</b> de l’impact à cette entrée est la dérivée \(\partial Y/\partial p\). On l’estime par une différence centrée : on calcule deux trajectoires, l’une avec \(p - \sigma\), l’autre avec \(p + \sigma\), et</p>
+  <p lang="en">Write \(Y\) for the position of the impact on the target (its height or its drift) and \(p\) for one input of the computation, the muzzle velocity for instance. The <b>sensitivity</b> of the impact to that input is the derivative \(\partial Y/\partial p\). It is estimated by a central difference: two trajectories are computed, one with \(p - \sigma\), the other with \(p + \sigma\), and</p>
+  \[ \frac{\partial Y}{\partial p} \approx \frac{Y(p + \sigma) - Y(p - \sigma)}{2\sigma}, \qquad \sigma_Y \approx \Bigl| \frac{\partial Y}{\partial p} \Bigr| \, \sigma = \frac{|Y(p + \sigma) - Y(p - \sigma)|}{2} . \]
+  <p lang="fr">Si l’entrée a un écart-type \(\sigma\), l’impact a, au premier ordre, l’écart-type \(\sigma_Y\) : la moitié de l’écart entre les deux impacts. Pour la vitesse, \(\sigma = 10\) fps (3&nbsp;m/s) : à 2690 et à 2710&nbsp;fps, les impacts sont à 15,6&nbsp;cm l’un de l’autre, d’où \(\sigma_Y = 7{,}8\) cm, soit 2,55&nbsp;cm par m/s de vitesse.</p>
+  <p lang="en">If the input has a standard deviation \(\sigma\), the impact has, to first order, the standard deviation \(\sigma_Y\): half the gap between the two impacts. For the velocity, \(\sigma = 10\) fps: at 2690 and 2710 fps the impacts are 6.1 inches apart, hence \(\sigma_Y = 3.06\) in, or 0.306 inch per fps.</p>
+  <p lang="fr">Un point compte plus qu’il n’y paraît : l’arme a été réglée <em>une fois</em>, avec la charge nominale. Un coup plus lent part avec le même angle et tombe plus bas&nbsp;; on ne refait pas le zéro pour chaque coup. Refaire le zéro à chaque variation cacherait la plus grande partie des écarts verticaux. Le manuel l’a fait jusqu’à sa version 3.10, et sa table sous-estimait ainsi la vitesse, le coefficient balistique et surtout la température.</p>
+  <p lang="en">One point matters more than it seems: the rifle was zeroed <em>once</em>, with the nominal load. A slower shot leaves at the same angle and lands lower; the zero is not redone for every shot. Re-zeroing for every variation would hide most of the vertical shifts. The manual did so until its version 3.10, and its table thereby understated the velocity, the ballistic coefficient and above all the temperature.</p>
+  <div class="runnable" data-src="examples/sensibilite"></div>
+</section>
+
+<section id="budget">
+  <h2><span lang="fr">3. Le bilan, ligne par ligne</span><span lang="en">3. The budget, row by row</span></h2>
+  <p lang="fr">Chaque incertitude reçoit un écart-type, tiré des sources quand elles en donnent un :</p>
+  <p lang="en">Each uncertainty gets a standard deviation, taken from the sources when they give one:</p>
+  <table class="plain">
+    <thead><tr>
+      <th><span lang="fr">Entrée</span><span lang="en">Input</span></th>
+      <th>\(\sigma\)</th>
+      <th><span lang="fr">D’où vient-il</span><span lang="en">Where it comes from</span></th>
+    </tr></thead>
+    <tbody>
+      <tr><td><span lang="fr">Vitesse initiale</span><span lang="en">Muzzle velocity</span></td><td><span lang="fr">3&nbsp;m/s (10&nbsp;fps)</span><span lang="en">10 fps</span></td><td><span lang="fr">l’écart-type coup à coup d’un rechargement soigné (Litz, confiance «&nbsp;haute&nbsp;»)</span><span lang="en">the shot-to-shot SD of careful handloads (Litz, high confidence)</span></td></tr>
+      <tr><td><span lang="fr">Coefficient balistique</span><span lang="en">Ballistic coefficient</span></td><td>3&nbsp;%</td><td><span lang="fr">aucune source ne donne d’écart-type ; c’est la répétabilité d’un CB mesuré à deux chronographes (Halloran et al., 2012)</span><span lang="en">no source gives a standard deviation; this is the repeatability of a BC measured with two chronographs (Halloran et al., 2012)</span></td></tr>
+      <tr><td><span lang="fr">Vitesse du vent</span><span lang="en">Wind speed</span></td><td><span lang="fr">3,2&nbsp;km/h (2&nbsp;mph)</span><span lang="en">2 mph</span></td><td><span lang="fr">entre les confiances «&nbsp;moyenne&nbsp;» et «&nbsp;basse&nbsp;» de Litz, pour un vent traversier de 16&nbsp;km/h (10&nbsp;mph)</span><span lang="en">between Litz’s medium and low confidence, for a 10 mph crosswind</span></td></tr>
+      <tr><td><span lang="fr">Direction du vent</span><span lang="en">Wind direction</span></td><td>10°</td><td><span lang="fr">supposé, sans source ; vent de 16&nbsp;km/h venant de 60°</span><span lang="en">assumed, no source; a 10 mph wind from 60°</span></td></tr>
+      <tr><td><span lang="fr">Température de l’air</span><span lang="en">Air temperature</span></td><td><span lang="fr">5,6&nbsp;°C (10&nbsp;°F)</span><span lang="en">10 °F</span></td><td><span lang="fr">un changement non mesuré entre le zéro et le tir (von Wahlde et Metz)</span><span lang="en">an unmeasured change between the zero and the shot (von Wahlde and Metz)</span></td></tr>
+      <tr><td><span lang="fr">Distance</span><span lang="en">Range</span></td><td><span lang="fr">4,6&nbsp;m (5 verges)</span><span lang="en">5 yd</span></td><td><span lang="fr">la confiance «&nbsp;moyenne&nbsp;» de Litz : estimation au réticule par un expert, ou laser sur une cible difficile</span><span lang="en">Litz’s medium confidence: expert reticle ranging, or a laser on a poor target</span></td></tr>
+    </tbody>
+  </table>
+  <p lang="fr">La figure calcule chaque ligne avec le solveur, comme à la section 2. Le vent agit sur les deux axes : il pousse la balle de côté et, par le <a href="/wiki/doku.php?id=technique:balistique_exterieure#le_saut_vertical_du_au_vent">saut dû au vent</a>, la relève ou l’abaisse un peu. Déplacez les curseurs, ou choisissez un des scénarios.</p>
+  <p lang="en">The figure computes every row with the solver, as in section 2. The wind acts on both axes: it pushes the bullet sideways and, through the crosswind jump, raises or lowers it slightly. Move the sliders, or pick one of the scenarios.</p>
+  <figure class="fig" data-fig="budget">
+    <div class="fig-body"></div>
+    <figcaption>
+      <span lang="fr">Le bilan d’erreurs du manuel, recalculé dans la page. En orange, ce qui déplace l’impact en hauteur&nbsp;; en bleu, de côté. Chaque total est la somme quadratique de son axe (section 4).</span>
+      <span lang="en">The manual’s error budget, recomputed in the page. In orange, what moves the impact up or down; in blue, sideways. Each total is the root sum of squares of its axis (section 4).</span>
+    </figcaption>
+  </figure>
+  <p lang="fr">Avec les valeurs du manuel, à 914&nbsp;m, le vent l’emporte de loin : 37,3&nbsp;cm pour sa vitesse, 16,1&nbsp;cm pour sa direction. En hauteur, le coefficient balistique mène avec 14,8&nbsp;cm&nbsp;; viennent ensuite, presque à égalité, la vitesse initiale (7,8&nbsp;cm), la température (7,4&nbsp;cm) et la distance (7,1&nbsp;cm).</p>
+  <p lang="en">With the manual’s values, at 1000 yards, the wind wins by far: 14.7 inches for its speed, 6.3 for its direction. Vertically, the ballistic coefficient leads with 5.8 inches; then come, nearly level, the muzzle velocity (3.1), the temperature (2.9) and the range (2.8).</p>
+</section>
+
+<section id="rss">
+  <h2><span lang="fr">4. Pourquoi on additionne les carrés</span><span lang="en">4. Why the squares are added</span></h2>
+  <p lang="fr">Les erreurs ne s’additionnent pas simplement : un coup trop rapide peut tomber dans une rafale qui le pousse dans l’autre sens. Si les sources sont <b>indépendantes</b>, ce sont leurs <b>variances</b> qui s’additionnent. Pour une somme \(Y = Y_1 + \dots + Y_n\) de termes indépendants,</p>
+  <p lang="en">Errors do not simply add up: a fast shot may meet a gust that pushes it the other way. If the sources are <b>independent</b>, it is their <b>variances</b> that add up. For a sum \(Y = Y_1 + \dots + Y_n\) of independent terms,</p>
+  \[ \operatorname{Var}(Y) = \sum_{i=1}^{n} \operatorname{Var}(Y_i), \qquad \sigma_Y = \sqrt{\sigma_1^2 + \sigma_2^2 + \dots + \sigma_n^2} . \]
+  <p lang="fr">C’est la <b>somme quadratique</b>, le théorème de Pythagore appliqué aux écarts-types. En hauteur, \(\sqrt{7{,}8^2 + 14{,}8^2 + 1{,}9^2 + 7{,}4^2 + 7{,}1^2} \approx 19{,}7\) cm&nbsp;; de côté, \(\sqrt{37{,}3^2 + 16{,}1^2 + 7{,}7^2} \approx 41{,}4\) cm. La figure donne aussi la <b>part</b> de chaque ligne, \(\sigma_i^2/\sigma_Y^2\) : la vitesse du vent fait à elle seule 81&nbsp;% de la variance horizontale, et le coefficient balistique 57&nbsp;% de la verticale.</p>
+  <p lang="en">This is the <b>root sum of squares</b>, Pythagoras’ theorem applied to standard deviations. Vertically, \(\sqrt{3.06^2 + 5.84^2 + 0.73^2 + 2.90^2 + 2.81^2} \approx 7.8\) in; sideways, \(\sqrt{14.69^2 + 6.32^2 + 3.03^2} \approx 16.3\) in. The figure also gives each row’s <b>share</b>, \(\sigma_i^2/\sigma_Y^2\): the wind speed alone makes 81 % of the horizontal variance, and the ballistic coefficient 57 % of the vertical.</p>
+  <p lang="fr">Les carrés écrasent les petites lignes. Supprimer entièrement l’erreur de direction ne ramène l’horizontal que de 41,4 à 38,1&nbsp;cm&nbsp;; lire la vitesse du vent deux fois mieux (1&nbsp;mph au lieu de 2) le ramène à 25,8&nbsp;cm. Un chargement deux fois plus régulier (5&nbsp;fps au lieu de 10) fait passer le vertical de 19,7 à 18,5&nbsp;cm seulement.</p>
+  <p lang="en">The squares crush the small rows. Removing the direction error entirely only brings the horizontal from 16.3 down to 15.0 inches; reading the wind speed twice as well (1 mph instead of 2) brings it to 10.2. A load twice as consistent (5 fps instead of 10) takes the vertical from 7.8 to 7.3 inches only.</p>
+  <p class="key" lang="fr">Dans une somme quadratique, seule la plus grande ligne compte vraiment : on réduit d’abord celle-là, et réduire une petite ligne ne sert presque à rien.</p>
+  <p class="key" lang="en">In a root sum of squares, only the largest row really counts: reduce that one first; reducing a small row achieves almost nothing.</p>
+  <div class="runnable" data-src="examples/bilan"></div>
+</section>
+
+<section id="range">
+  <h2><span lang="fr">5. La distance : tout dépend du télémètre</span><span lang="en">5. The range: it all depends on the rangefinder</span></h2>
+  <p lang="fr">La correction en hauteur se règle comme un <b>angle</b> : à 914&nbsp;m, la balle tombe de 8,40&nbsp;m sous la ligne de visée, et la lunette doit monter de \(a(R) = 8{,}40/914{,}4\), soit 31,6 MOA. Si la tireuse estime la distance à \(R + d\) alors que la cible est à \(R\), elle affiche l’angle \(a(R + d)\), et son coup passe à</p>
+  <p lang="en">The elevation correction is dialled as an <b>angle</b>: at 1000 yards the bullet drops 331 inches below the line of sight, and the scope must come up by \(a(R) = 331/36\,000\) rad, that is 31.6 MOA. If the shooter estimates the range at \(R + d\) while the target stands at \(R\), she dials the angle \(a(R + d)\), and her shot passes at</p>
+  \[ \Delta Y = R\,\bigl[\,a(R + d) - a(R)\,\bigr] \approx R\,a'(R)\,d \]
+  <p lang="fr">du point visé. Avec \(\sigma_d = 4{,}6\) m (5 verges), cela fait 7,1&nbsp;cm. Les trois confiances de Litz donnent trois mondes :</p>
+  <p lang="en">from the point of aim. With \(\sigma_d = 5\) yd, that is 2.8 inches. Litz’s three confidence levels give three different worlds:</p>
+  <ul lang="fr">
+    <li>un télémètre laser sur une bonne cible, \(\sigma_d = 0{,}5\) verge : 0,7&nbsp;cm, la ligne disparaît&nbsp;;</li>
+    <li>un expert au réticule, \(\sigma_d = 5\) verges : 7,1&nbsp;cm, à égalité avec la vitesse et la température&nbsp;;</li>
+    <li>la distance estimée à l’œil, \(\sigma_d = 25\) verges (±50 à 95&nbsp;%) : 35,7&nbsp;cm, presque autant que le vent, et le total vertical monte à 40,2&nbsp;cm, au niveau de l’horizontal.</li>
+  </ul>
+  <ul lang="en">
+    <li>a laser rangefinder on a good target, \(\sigma_d = 0.5\) yd: 0.3 inch, the row disappears;</li>
+    <li>an expert with a reticle, \(\sigma_d = 5\) yd: 2.8 inches, level with velocity and temperature;</li>
+    <li>the range judged by eye, \(\sigma_d = 25\) yd (±50 at 95 %): 14.1 inches, nearly as much as the wind, and the vertical total climbs to 15.8 inches, level with the horizontal.</li>
+  </ul>
+  <p lang="fr">D’où la réponse à la question de départ. Sans télémètre, c’est le télémètre qu’il faut acheter : il fait passer le vertical de 40,2 à 18,4&nbsp;cm. Avec un télémètre, ni l’un ni l’autre : la balance ne gagne qu’un centimètre en hauteur, et ce qui reste à gagner est dans la lecture du vent, qui ne s’achète pas, elle s’apprend.</p>
+  <p lang="en">Hence the answer to the opening question. Without a rangefinder, buy the rangefinder: it takes the vertical from 15.8 down to 7.2 inches. With a rangefinder, neither: the scale gains less than half an inch vertically, and what remains to be gained lies in reading the wind, which cannot be bought, only learned.</p>
+  <p lang="fr">Une erreur instructive : jusqu’à sa version 3.17, le manuel prenait pour cette ligne la variation de la <em>chute</em>, \(h(R + d) - h(R)\), et trouvait 11,3&nbsp;cm au lieu de 7,1. C’était oublier que la ligne de visée, elle aussi, descend quand on affiche un angle plus grand (exercice 4).</p>
+  <p lang="en">An instructive mistake: until its version 3.17, the manual took for this row the change in <em>drop</em>, \(h(R + d) - h(R)\), and found 4.5 inches instead of 2.8. That forgot that the line of sight, too, comes down when a larger angle is dialled (exercise 4).</p>
+</section>
+
+<section id="sigma">
+  <h2><span lang="fr">6. Écart-type ou intervalle à 95&nbsp;%&nbsp;?</span><span lang="en">6. Standard deviation or 95 % interval?</span></h2>
+  <p lang="fr">La somme quadratique n’a de sens que si chaque ligne est un <b>écart-type</b>. C’est la convention du bilan de l’armée américaine, qui donne ses incertitudes «&nbsp;as one standard deviation (sigma) values&nbsp;» (von Wahlde et Metz, p.&nbsp;7). Les confiances de Litz sont énoncées autrement : ses bornes de vent et de distance sont des intervalles à 95&nbsp;%, dont l’écart-type est la moitié, alors que sa vitesse est déjà un écart-type.</p>
+  <p lang="en">The root sum of squares only makes sense if each row is a <b>standard deviation</b>. That is the convention of the US Army’s budget, which gives its uncertainties “as one standard deviation (sigma) values” (von Wahlde and Metz, p. 7). Litz’s confidence levels are stated differently: his wind and range bounds are 95 % intervals, whose standard deviation is half the stated value, while his velocity is already a standard deviation.</p>
+  <p lang="fr">Lire «&nbsp;±4&nbsp;km/h à 95&nbsp;%&nbsp;» (±2,5&nbsp;mph, la confiance moyenne de Litz) comme un écart-type double la ligne du vent. Lu correctement, \(\sigma = 2\) km/h (1,25&nbsp;mph), et l’horizontal tombe de 41,4 à 29,3&nbsp;cm. Avant de combiner des incertitudes venues de sources différentes, il faut donc savoir ce que chacune énonce.</p>
+  <p lang="en">Reading “±2.5 mph at 95 %” (Litz’s medium confidence) as a standard deviation doubles the wind row. Read correctly, \(\sigma = 1.25\) mph, and the horizontal falls from 16.3 to 11.6 inches. Before combining uncertainties from different sources, one must know what each of them states.</p>
+</section>
+
+<section id="bias">
+  <h2><span lang="fr">7. Ce que la somme ne compte pas</span><span lang="en">7. What the sum leaves out</span></h2>
+  <p lang="fr">Une erreur <b>aléatoire</b> change d’un coup à l’autre ; un <b>biais</b> déplace tous les coups de la même façon. La somme quadratique ne parle que des premières. Les biais se calculent et se corrigent :</p>
+  <p lang="en">A <b>random</b> error changes from one shot to the next; a <b>bias</b> moves every shot the same way. The root sum of squares only speaks of the former. Biases are computed and corrected:</p>
+  <ul lang="fr">
+    <li>la <b>dérive gyroscopique</b> pousse cette balle de 20,5&nbsp;cm à droite à 914&nbsp;m, et la <b>force de Coriolis</b> de 6,5&nbsp;cm à 45° de latitude, plus 6,4&nbsp;cm en hauteur pour un tir vers l’est ou l’ouest. Le solveur les connaît&nbsp;: on les affiche, elles disparaissent&nbsp;;</li>
+    <li>un <b>coefficient balistique annoncé</b> par le fabricant est souvent faux : sur 21 balles mesurées à l’Air Force Academy, la valeur annoncée dépassait la mesurée de 12&nbsp;% en médiane, et de 45&nbsp;% pour l’une d’elles (Halloran et al., 2012). C’est un biais, qu’on corrige en ajustant la vitesse ou le CB sur des impacts réels (le <i>truing</i>), et non en élargissant la ligne du CB.</li>
+  </ul>
+  <ul lang="en">
+    <li><b>spin drift</b> pushes this bullet 8.1 inches to the right at 1000 yards, and the <b>Coriolis</b> force 2.6 inches at 45° latitude, plus 2.5 inches vertically when firing east or west. The solver knows them: dial them, and they are gone;</li>
+    <li>a manufacturer’s <b>advertised ballistic coefficient</b> is often wrong: over 21 bullets measured at the Air Force Academy, the advertised value exceeded the measured one by a median of 12 %, and by 45 % for one of them (Halloran et al., 2012). That is a bias, corrected by fitting the velocity or the BC to real impacts (truing), not by widening the BC row.</li>
+  </ul>
+  <p lang="fr">D’autres erreurs aléatoires manquent à la table. Le bilan de l’armée compte un <b>dévers</b> de \(\sigma = 1°\) : l’arme penchée, le canon, qui pointe 35 MOA au-dessus de la ligne de visée, envoie la balle de côté, de 16,4&nbsp;cm ici, plus que la ligne du CB. Un niveau à bulle sur la lunette le supprime. Il compte aussi l’erreur de zéro (3,6 à 8,1&nbsp;cm) et le pointage du tireur (9,0&nbsp;cm pour «&nbsp;un tireur d’élite bien entraîné, dans de bonnes conditions&nbsp;»). Enfin, la ligne de température ne compte que l’air : la poudre, dont la vitesse varie avec la température, ajoute souvent davantage, selon la charge.</p>
+  <p lang="en">Other random errors are missing from the table. The Army’s budget counts a <b>cant</b> of \(\sigma = 1°\): with the rifle tilted, the barrel, which points 35 MOA above the line of sight, throws the bullet sideways, by 6.5 inches here, more than the BC row. A scope level removes it. It also counts the zero error (1.4 to 3.2 inches) and the shooter’s aim (3.5 inches for “a highly trained sniper, during benign conditions”). Finally, the temperature row counts the air only: the powder, whose velocity changes with temperature, often adds more, depending on the load.</p>
+</section>
+
+<section id="simulation" class="advanced">
+  <h2><span lang="fr">8. Vérifier la somme quadratique par simulation</span><span lang="en">8. Checking the root sum of squares by simulation</span></h2>
+  <p lang="fr">La somme quadratique repose sur deux hypothèses : les sources sont indépendantes, et l’impact varie <em>linéairement</em> avec chaque entrée sur quelques écarts-types. La seconde se vérifie en tirant. On tire au hasard toutes les entrées à la fois, chacune selon une loi normale de l’écart-type de la table, et on calcule la trajectoire complète de chaque coup, sans linéariser. Si l’hypothèse tient, les impacts ont les écarts-types de la somme quadratique, et ils remplissent les ellipses comme le prévoit une loi normale.</p>
+  <p lang="en">The root sum of squares rests on two assumptions: the sources are independent, and the impact varies <em>linearly</em> with each input over a few standard deviations. The second can be checked by shooting. Every input is drawn at random at once, each from a normal law with the table’s standard deviation, and the full trajectory of each shot is computed, without linearizing. If the assumption holds, the impacts have the standard deviations of the root sum of squares, and they fill the ellipses the way a normal law predicts.</p>
+  <p lang="fr">Pour une loi normale à deux dimensions d’écarts-types \(\sigma_V\) et \(\sigma_H\), la quantité \(q = (V/\sigma_V)^2 + (H/\sigma_H)^2\) suit une loi du khi-deux à deux degrés de liberté, de densité \(\tfrac12 e^{-q/2}\). La proportion des coups dans l’ellipse à \(k\sigma\) est donc</p>
+  <p lang="en">For a two-dimensional normal law with standard deviations \(\sigma_V\) and \(\sigma_H\), the quantity \(q = (V/\sigma_V)^2 + (H/\sigma_H)^2\) follows a chi-squared law with two degrees of freedom, of density \(\tfrac12 e^{-q/2}\). The share of the shots inside the \(k\sigma\) ellipse is therefore</p>
+  \[ P(q \le k^2) = \int_0^{k^2} \tfrac12 e^{-q/2}\,dq = 1 - e^{-k^2/2}, \]
+  <p lang="fr">soit 39,3&nbsp;% à \(1\sigma\) et 86,5&nbsp;% à \(2\sigma\) : à deux dimensions, l’ellipse à \(1\sigma\) ne contient pas les deux tiers des coups, comme l’intervalle \(\pm\sigma\) d’une seule variable, mais moins de quatre sur dix.</p>
+  <p lang="en">that is 39.3 % at \(1\sigma\) and 86.5 % at \(2\sigma\): in two dimensions the \(1\sigma\) ellipse does not hold two thirds of the shots, as the \(\pm\sigma\) interval of a single variable does, but fewer than four in ten.</p>
+  <p lang="fr">La simulation laisse de côté la ligne de direction : la table la calcule pour un vent venant de 60°, et non pour le vent de travers des autres lignes, à 90°, où une erreur de direction ne déplace presque rien. Les ellipses sont donc celles des autres lignes.</p>
+  <p lang="en">The simulation leaves out the direction row: the table computes it for a wind from 60°, not for the full crosswind of the other rows, at 90°, where a direction error moves almost nothing. The ellipses are therefore those of the other rows.</p>
+  <figure class="fig" data-fig="impacts">
+    <div class="fig-body"></div>
+    <figcaption>
+      <span lang="fr">Chaque point est un coup dont toutes les entrées ont été tirées au hasard, avec les écarts-types et la distance choisis dans la figure de la section 3. L’ellipse pleine est à \(1\sigma\), la tiretée à \(2\sigma\), d’après la somme quadratique. Le cercle pointillé mesure 1 MOA de diamètre.</span>
+      <span lang="en">Each dot is a shot whose inputs were all drawn at random, with the standard deviations and the range chosen in the figure of section 3. The solid ellipse is at \(1\sigma\), the dashed one at \(2\sigma\), from the root sum of squares. The dotted circle is 1 MOA across.</span>
+    </figcaption>
+  </figure>
+  <p lang="fr">Avec 1000 coups, le code ci-dessous trouve 19,2&nbsp;cm d’écart-type vertical pour 19,7 prévus, 38,2&nbsp;cm d’horizontal pour 38,1, et 40&nbsp;% puis 87&nbsp;% des coups dans les deux ellipses. L’écart vertical est de l’ordre de l’erreur d’échantillonnage : l’écart-type estimé sur \(N\) coups a lui-même un écart-type d’environ \(\sigma/\sqrt{2N}\), soit 0,4&nbsp;cm ici. Les nombres viennent d’un générateur MRG32k3a (<a href="../lib/random.mjs" target="_blank"><code>lib/random.mjs</code></a>) à graine fixe : chaque exécution redonne les mêmes coups.</p>
+  <p lang="en">With 1000 shots, the code below finds a vertical standard deviation of 7.55 inches for 7.77 predicted, a horizontal one of 15.03 for 15.00, and 40 % then 87 % of the shots in the two ellipses. The vertical gap is of the order of the sampling error: a standard deviation estimated from \(N\) shots has itself a standard deviation of about \(\sigma/\sqrt{2N}\), here 0.17 inch. The numbers come from an MRG32k3a generator (<a href="../lib/random.mjs" target="_blank"><code>lib/random.mjs</code></a>) with a fixed seed: every run gives the same shots.</p>
+  <div class="runnable" data-src="examples/simulation"></div>
+</section>
+
+<section id="takeaways" class="takeaways">
+  <h2><span lang="fr">À retenir</span><span lang="en">Takeaways</span></h2>
+  <ul lang="fr">
+    <li>L’écart que donne une incertitude \(\sigma\) est la moitié de l’écart entre les impacts à \(p - \sigma\) et à \(p + \sigma\), l’arme gardant l’angle de son zéro.</li>
+    <li>Des erreurs indépendantes se combinent en somme quadratique, \(\sigma_Y = \sqrt{\sum \sigma_i^2}\), à condition que chaque ligne soit un écart-type.</li>
+    <li>La plus grande ligne domine : à 914&nbsp;m, avec un télémètre, c’est la lecture du vent. Sans télémètre, la distance la rejoint.</li>
+    <li>Les biais (dérive gyroscopique, Coriolis, CB annoncé) ne vont pas dans la somme : ils se calculent et se corrigent.</li>
+  </ul>
+  <ul lang="en">
+    <li>The shift an uncertainty \(\sigma\) gives is half the gap between the impacts at \(p - \sigma\) and \(p + \sigma\), the rifle keeping the angle of its zero.</li>
+    <li>Independent errors combine as a root sum of squares, \(\sigma_Y = \sqrt{\sum \sigma_i^2}\), provided each row is a standard deviation.</li>
+    <li>The largest row dominates: at 1000 yards, with a rangefinder, it is wind reading. Without a rangefinder, the range comes level with it.</li>
+    <li>Biases (spin drift, Coriolis, advertised BC) do not go into the sum: they are computed and corrected.</li>
+  </ul>
+</section>
+
+<section id="exercises">
+  <h2><span lang="fr">Exercices</span><span lang="en">Exercises</span></h2>
+  <ol class="exercises">
+    <li>
+      <p lang="fr">Le chronographe d’un tireur indique un écart-type de 4,6&nbsp;m/s (15&nbsp;fps) au lieu de 3. Que devient la ligne de vitesse, puis le total vertical&nbsp;? Vérifiez avec la figure.</p>
+      <p lang="en">A shooter’s chronograph shows a standard deviation of 15 fps instead of 10. What does the velocity row become, and then the vertical total? Check with the figure.</p>
+      <details><summary><span lang="fr">Solution</span><span lang="en">Solution</span></summary>
+        <p lang="fr">La ligne est proportionnelle à \(\sigma\) : \(7{,}8 \times 1{,}5 \approx 11{,}7\) cm. Le total devient \(\sqrt{19{,}7^2 - 7{,}8^2 + 11{,}7^2} \approx 21{,}6\) cm : la moitié de plus sur la vitesse ne coûte que 10&nbsp;% sur le total.</p>
+        <p lang="en">The row is proportional to \(\sigma\): \(3.06 \times 1.5 \approx 4.59\) in. The total becomes \(\sqrt{7.77^2 - 3.06^2 + 4.59^2} \approx 8.49\) in: half as much again on the velocity costs only 10 % on the total.</p>
+      </details>
+    </li>
+    <li>
+      <p lang="fr">Un tireur sans télémètre (\(\sigma_d = 25\) verges) hésite entre un télémètre laser et une meilleure balance, qui ramènerait l’écart-type de sa vitesse de 10 à 5&nbsp;fps. Comparez les deux totaux verticaux avec les scénarios de la figure.</p>
+      <p lang="en">A shooter without a rangefinder (\(\sigma_d = 25\) yd) hesitates between a laser rangefinder and a better scale, which would bring his velocity SD from 10 down to 5 fps. Compare the two vertical totals with the figure’s scenarios.</p>
+      <details><summary><span lang="fr">Solution</span><span lang="en">Solution</span></summary>
+        <p lang="fr">Avec le télémètre, le vertical passe de 40,2 à 18,4&nbsp;cm. Avec la balance, il ne descend qu’à 39,6&nbsp;cm : la ligne de distance, 35,7&nbsp;cm, écrase tout le reste.</p>
+        <p lang="en">With the rangefinder, the vertical falls from 15.8 to 7.2 inches. With the scale, it only comes down to 15.6 inches: the range row, 14.1 inches, crushes everything else.</p>
+      </details>
+    </li>
+    <li>
+      <p lang="fr">Pourquoi une erreur de 10° sur la direction déplace-t-elle l’impact de 16,1&nbsp;cm pour un vent venant de 60°, mais presque pas pour un vent venant de 90°&nbsp;?</p>
+      <p lang="en">Why does a 10° direction error move the impact by 6.3 inches for a wind from 60°, but hardly at all for a wind from 90°?</p>
+      <details><summary><span lang="fr">Solution</span><span lang="en">Solution</span></summary>
+        <p lang="fr">Seule la composante traversière, \(W \sin\theta\), pousse la balle de côté. Sa dérivée, \(W\cos\theta\), vaut la moitié de \(W\) à 60° et zéro à 90°, où le sinus est à son maximum. Un vent de travers pur est donc le plus fort, mais le moins sensible à sa direction.</p>
+        <p lang="en">Only the crosswind component, \(W \sin\theta\), pushes the bullet sideways. Its derivative, \(W\cos\theta\), is half of \(W\) at 60° and zero at 90°, where the sine is at its maximum. A pure crosswind is therefore the strongest, but the least sensitive to its direction.</p>
+      </details>
+    </li>
+    <li class="advanced">
+      <p lang="fr">Notons \(h(x)\) la chute sous la ligne de visée à la distance \(x\) et \(a(x) = h(x)/x\) l’angle de correction. Montrez qu’au premier ordre en \(d\), l’ancienne formule \(h(R + d) - h(R)\) et la bonne, \(R\,[a(R + d) - a(R)]\), diffèrent de \(a(R)\,d\). Vérifiez avec les nombres de la section 5.</p>
+      <p lang="en">Write \(h(x)\) for the drop below the line of sight at range \(x\) and \(a(x) = h(x)/x\) for the correction angle. Show that, to first order in \(d\), the old formula \(h(R + d) - h(R)\) and the right one, \(R\,[a(R + d) - a(R)]\), differ by \(a(R)\,d\). Check with the numbers of section 5.</p>
+      <details><summary><span lang="fr">Solution</span><span lang="en">Solution</span></summary>
+        <p lang="fr">\(R\,a'(R) = R\,\bigl(h'(R)/R - h(R)/R^2\bigr) = h'(R) - a(R)\). L’ancienne formule vaut \(h'(R)\,d\), la bonne \(\bigl(h'(R) - a(R)\bigr)\,d\) : elles diffèrent de \(a(R)\,d\), la descente de la ligne de visée quand on affiche la distance \(R + d\). Ici \(|a(R)| = 9{,}19\) mrad et \(d = 4{,}57\) m donnent 4,20&nbsp;cm, et l’écart entre l’ancienne ligne et la nouvelle vaut, lui aussi, 4,20&nbsp;cm.</p>
+        <p lang="en">\(R\,a'(R) = R\,\bigl(h'(R)/R - h(R)/R^2\bigr) = h'(R) - a(R)\). The old formula gives \(h'(R)\,d\), the right one \(\bigl(h'(R) - a(R)\bigr)\,d\): they differ by \(a(R)\,d\), the drop of the line of sight when the range \(R + d\) is dialled. Here \(|a(R)| = 9.19\) mrad and \(d = 5\) yd give 1.65 inches, and the gap between the old row and the new one is 1.65 inches too.</p>
+      </details>
+    </li>
+    <li class="advanced">
+      <p lang="fr">Dans le code de la simulation, faites varier \(N\) (100, 1000, 4000) et observez l’écart entre l’écart-type simulé et la somme quadratique. Diminue-t-il comme \(1/\sqrt{N}\)&nbsp;? Passez ensuite à \(\sigma_d = 50\) verges : la somme quadratique reste-t-elle juste&nbsp;? Pour le savoir, estimez le terme du second ordre de la ligne de distance, \(\tfrac12 R\,a''(R)\,\sigma_d^2\), avec la fonction <code>rangeMiss</code> de <code>budget.mjs</code>.</p>
+      <p lang="en">In the simulation code, vary \(N\) (100, 1000, 4000) and watch the gap between the simulated standard deviation and the root sum of squares. Does it shrink like \(1/\sqrt{N}\)? Then set \(\sigma_d = 50\) yd: does the root sum of squares still hold? To find out, estimate the second-order term of the range row, \(\tfrac12 R\,a''(R)\,\sigma_d^2\), with the function <code>rangeMiss</code> of <code>budget.mjs</code>.</p>
+      <details><summary><span lang="fr">Solution</span><span lang="en">Solution</span></summary>
+        <p lang="fr">L’erreur d’échantillonnage, \(\sigma/\sqrt{2N}\), passe d’environ 1,4&nbsp;cm à 0,2&nbsp;cm de \(N = 100\) à 4000, et l’écart observé suit, au hasard près. Avec \(\sigma_d = 50\) verges, la somme quadratique tient encore. Le terme du second ordre, la demi-somme <code>(rangeMiss(base, R, d) + rangeMiss(base, R, -d)) / 2</code> avec \(d = \sigma_d\), ne relève la moyenne des impacts que de 1,85&nbsp;cm, pour un écart-type vertical de 74&nbsp;cm : à cette distance, la courbure de \(a(x)\) est trop faible pour compter. La simulation trouve un écart-type proche de la somme quadratique, à l’erreur d’échantillonnage près.</p>
+        <p lang="en">The sampling error, \(\sigma/\sqrt{2N}\), goes from about 0.55 inch to 0.09 inch between \(N = 100\) and 4000, and the observed gap follows it, up to chance. With \(\sigma_d = 50\) yd, the root sum of squares still holds. The second-order term, the half-sum <code>(rangeMiss(base, R, d) + rangeMiss(base, R, -d)) / 2</code> with \(d = \sigma_d\), raises the mean of the impacts by only 0.73 inch, against a vertical standard deviation of 29 inches: at this range, the curvature of \(a(x)\) is too weak to matter. The simulation finds a standard deviation close to the root sum of squares, within the sampling error.</p>
+      </details>
+    </li>
+  </ol>
+</section>
+
+<section id="code">
+  <h2><span lang="fr">Le code de la leçon</span><span lang="en">The code of the lesson</span></h2>
+  <p lang="fr">Tout le code de cette page est dans le dépôt <a href="https://github.com/fbastin/BallisticsGuide">BallisticsGuide</a>, à côté du manuel et du solveur : le bilan dans <a href="budget.mjs" target="_blank"><code>lessons/01-bilan-erreurs/budget.mjs</code></a>, les exemples dans <code>lessons/01-bilan-erreurs/examples/</code>, et les tests, qui vérifient chaque nombre de la page contre la table du manuel, dans <a href="budget.test.mjs" target="_blank"><code>budget.test.mjs</code></a>. La physique n’est pas réécrite : les trajectoires viennent de <code>src/CompetitionBallistics.js</code>, dont un test vérifie la parité avec la version Julia du manuel. Avec Node.js 20 ou plus récent, <code>node --test lessons/</code> lance les tests, et <code>node lessons/01-bilan-erreurs/examples/bilan.fr.mjs</code> exécute un exemple.</p>
+  <p lang="en">All the code of this page is in the <a href="https://github.com/fbastin/BallisticsGuide">BallisticsGuide</a> repository, next to the manual and the solver: the budget in <a href="budget.mjs" target="_blank"><code>lessons/01-bilan-erreurs/budget.mjs</code></a>, the examples in <code>lessons/01-bilan-erreurs/examples/</code>, and the tests, which check every number of the page against the manual’s table, in <a href="budget.test.mjs" target="_blank"><code>budget.test.mjs</code></a>. The physics is not rewritten: the trajectories come from <code>src/CompetitionBallistics.js</code>, whose parity with the manual’s Julia version a test checks. With Node.js 20 or later, <code>node --test lessons/</code> runs the tests, and <code>node lessons/01-bilan-erreurs/examples/bilan.en.mjs</code> runs an example.</p>
+</section>
+
+<section id="references">
+  <h2><span lang="fr">Pour aller plus loin</span><span lang="en">Further reading</span></h2>
+  <ul class="refs">
+    <li>F. Bastin, <a href="../../doc/ballistics_manual.pdf"><i>Competition Ballistics</i></a>, manuel du guide / the guide’s manual, chapitres / chapters “Error Budget and Sensitivity Analysis” et / and “Dispersion, Hit Probability and Velocity Truing”.</li>
+    <li>R. von Wahlde, D. Metz, <a href="https://www.tireur.org/books/libres/arl_tr_2065_von_wahlde_metz_sniper_error_budget_1999.pdf"><i>Sniper Weapon Fire Control Error Budget Analysis</i></a>, ARL-TR-2065, U.S. Army Research Laboratory, 1999.</li>
+    <li>B. Litz, <i>Applied Ballistics for Long Range Shooting</i>, 3<sup>e</sup> éd. / 3rd ed., Applied Ballistics, 2015, chapitre 16 / chapter 16.</li>
+    <li>A. Halloran, C. Huntsman, C. Demers, M. Courtney, <i>More Inaccurate Specifications of Ballistic Coefficients</i>, United States Air Force Academy, 2012.</li>
+    <li>R. L. McCoy, <i>Modern Exterior Ballistics</i>, 2<sup>e</sup> éd. / 2nd ed., Schiffer, 2012.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="bottom">
+  <a href="../index.html"><span lang="fr">Toutes les leçons</span><span lang="en">All the lessons</span></a>
+</footer>
+
+<script src="../shared/vendor/katex/katex.min.js"></script>
+<script src="../shared/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="../shared/vendor/codemirror.min.js"></script>
+<script type="module" src="figures.mjs"></script>
+</body>
+</html>

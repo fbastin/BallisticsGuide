@@ -32,6 +32,7 @@ This repository is the companion code for the manual: ***"Competition Rifle Ball
 │   ├── CompetitionBallistics.js  # JavaScript port — the copy served by tireur.org
 │   ├── app.jl                   # Dash.jl web application
 │   └── BallisticsTutorial.jl     # Pluto.jl tutorial notebook
+├── lessons/                     # Mini-lessons, one question each, solver run in the page
 ├── scripts/                     # Validation harness (parity, frozen reference)
 ├── data/ballistics/             # Frozen, provenance-stamped third-party reference
 ├── doc/
@@ -43,7 +44,7 @@ This repository is the companion code for the manual: ***"Competition Rifle Ball
 The two ports are kept in line by the validation harness — see
 [Replaying the validation controls](#replaying-the-validation-controls). GitHub
 Actions runs it on every push to `main` and every pull request that touches
-`src/`, `scripts/`, `data/` or the workflow itself.
+`src/`, `scripts/`, `data/`, `lessons/` or the workflow itself.
 
 ## 🛠️ Installation & Setup
 
@@ -89,6 +90,19 @@ Launch the interactive dashboard to visualize trajectories and compare bullets:
 julia src/app.jl
 ```
 Then open your browser at `http://localhost:8050`.
+
+### Lessons
+
+`lessons/` holds mini-lessons in French and English, each on one question a shooter
+asks (the first: *what makes you miss at long range?*, the manual's error budget),
+with the derivations, interactive figures and examples that run the JavaScript solver
+in the page. They are static pages: serve the repository (`python3 -m http.server`)
+and open `/lessons/`. Their tests recompute every number a lesson quotes and look for
+it in the page:
+
+```bash
+node --test lessons/    # Node.js 20 or later
+```
 
 ### Interactive Tutorial
 
@@ -145,14 +159,17 @@ python3 scripts/check_ballistics_reference.py              # 15 cases, 174 point
 julia scripts/check_6dof_validation.jl --verbose
 julia scripts/check_6dof_validation.jl --selftest   # guard self-check
 
-# 4. (optional, deliberate) regenerate the frozen reference — it is provenance-stamped
+# 4. every number quoted by the lessons, against the solver and the manual
+node --test lessons/
+
+# 5. (optional, deliberate) regenerate the frozen reference — it is provenance-stamped
 #    (library version, engine, date) and must not be refreshed casually:
 python3 scripts/gen_ballistics_reference.py   # requires py-ballisticcalc
 ```
 
-Checks 1–3 pass on a healthy checkout, and GitHub Actions runs them on
+Checks 1–4 pass on a healthy checkout, and GitHub Actions runs them on
 every push to `main` and every pull request that touches `src/`, `scripts/`,
-`data/` or the workflow. The `validation_*.jl` scripts at the root print the
+`data/`, `lessons/` or the workflow. The `validation_*.jl` scripts at the root print the
 longer comparisons behind check 3; they explain, they do not gate. If a divergence appears, the rule is:
 **arbitrate against the published tables (McCoy, Litz) or measured data — never
 align one implementation to the other.** The frozen reference is a second opinion,

@@ -11,12 +11,14 @@ on:
       - 'src/**'
       - 'scripts/**'
       - 'data/**'
+      - 'lessons/**'
       - '.github/workflows/validation.yml'
   pull_request:
     paths:
       - 'src/**'
       - 'scripts/**'
       - 'data/**'
+      - 'lessons/**'
       - '.github/workflows/validation.yml'
 
 jobs:
@@ -54,3 +56,8 @@ jobs:
 
       - name: Autotest 6-DOF — le garde doit mordre
         run: julia --startup-file=no scripts/check_6dof_validation.jl --selftest
+
+      # Chaque nombre cité par une leçon est recalculé par le solveur JS et cherché
+      # dans la page : un changement de src/ qui le déplace fait échouer ce pas.
+      - name: Leçons — chaque nombre de la page contre le solveur et le manuel
+        run: node --test lessons/
