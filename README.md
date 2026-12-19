@@ -42,7 +42,8 @@ This repository is the companion code for the manual: ***"Competition Rifle Ball
 
 The two ports are kept in line by the validation harness — see
 [Replaying the validation controls](#replaying-the-validation-controls). GitHub
-Actions runs it on every push and pull request.
+Actions runs it on every push to `main` and every pull request that touches
+`src/`, `scripts/`, `data/` or the workflow itself.
 
 ## 🛠️ Installation & Setup
 
@@ -113,8 +114,8 @@ built to catch *different* failure modes:
    cannot see an error *shared by both ports* (this happened: identical
    supersonic drag tables, wrong above Mach 1.03, with perfect parity). The
    solver is therefore confronted with a frozen, provenance-stamped reference
-   produced by the independent library `py-ballisticcalc` (point-masse 3-DOF,
-   RK4 engine): 14 cases, 162 points. A frozen file, not a live call — a
+   produced by the independent library `py-ballisticcalc` (3-DOF point-mass,
+   RK4 engine): 15 cases, 174 points. A frozen file, not a live call — a
    reference hosted elsewhere is a revocable loan, not a fixture.
 3. **Analytic cases and convergence** — standard atmosphere density, speed of
    sound, barometric pressure, zero-angle search, form factor identities.
@@ -150,7 +151,8 @@ python3 scripts/gen_ballistics_reference.py   # requires py-ballisticcalc
 ```
 
 Checks 1–3 pass on a healthy checkout, and GitHub Actions runs them on
-every push and pull request. The `validation_*.jl` scripts at the root print the
+every push to `main` and every pull request that touches `src/`, `scripts/`,
+`data/` or the workflow. The `validation_*.jl` scripts at the root print the
 longer comparisons behind check 3; they explain, they do not gate. If a divergence appears, the rule is:
 **arbitrate against the published tables (McCoy, Litz) or measured data — never
 align one implementation to the other.** The frozen reference is a second opinion,

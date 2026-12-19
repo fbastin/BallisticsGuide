@@ -446,22 +446,28 @@ effective_mass(m_bullet::Real, m_charge::Real) = m_bullet + m_charge / 3.0
 """
     burn_fraction(ξ; θ=0.0) -> z
 
-Geometric form function: z(ξ) = ξ·(1 + θ·ξ).
+Geometric form function: z(ξ) = ξ·(1 + θ − θ·ξ), Corner's z = (1 − f)(1 + θf) with the
+web fraction remaining f = 1 − ξ (Theory of the Interior Ballistics of Guns, 1950, pp. 31–32).
 - `ξ`: linear fraction burned (e/e₀), 0 ≤ ξ ≤ 1
-- `θ`: form factor (0 = slab, >0 progressive, <0 degressive)
+- `θ`: form factor, −1 ≤ θ ≤ 1 (0 = tube, neutral; >0 degressive, 1 = long cord; <0 progressive)
+
+Until 2026-12-19 this read ξ·(1 + θξ), which gives z(1) = 1 + θ, and called θ > 0 progressive.
 """
-burn_fraction(ξ::Real; θ::Real=0.0) = ξ * (1.0 + θ * ξ)
+burn_fraction(ξ::Real; θ::Real=0.0) = ξ * (1.0 + θ - θ * ξ)
 
 """
-    propellant_energy(charge_mass_kg, impetus, z) -> Q [J]
+    propellant_energy(charge_mass_kg, impetus, z; gamma=1.25) -> Q [J]
 
-Total chemical energy released: Q = C·f·z.
+Energy released: Q = C·f·z/(γ − 1). The impetus f = R·T₀ is not an energy per unit mass;
+f/(γ − 1) is (Corner 1950, p. 144). Until 2026-12-19 this returned C·f·z, about four times
+too little.
 - `charge_mass_kg`: propellant charge mass [kg]
 - `impetus`: force constant f [J/kg]
 - `z`: fraction burned (0–1)
+- `gamma`: ratio of specific heats of the gas
 """
-propellant_energy(charge_mass_kg::Real, impetus::Real, z::Real) =
-    charge_mass_kg * impetus * z
+propellant_energy(charge_mass_kg::Real, impetus::Real, z::Real; gamma::Real=1.25) =
+    charge_mass_kg * impetus * z / (gamma - 1.0)
 
 """
     chamber_pressure_closed_bomb(; C, f, z, V_ch, rho_p, eta_sp) -> P [Pa]
@@ -1061,9 +1067,9 @@ const WIND_JUMP_KMAX = 0.15
 
 Relative uncertainty of `wind_jump_rad`: ±20 %, the ±7 % spread of K·l over the measured
 bullets, its drift with Mach (about ±5 % from Mach 2.0 to 2.7) and the margin to the
-6-DOF runs outside them. On the nine ball bullets whose coefficients the BRL measured,
-from the .22 LR to the .50 (2.06 to 4.46 calibres), the measured K lies between 0.81 and
-1.08 times the rule, ceiling included; tracers lie outside (M62: 1.76). No firing that
+6-DOF runs outside them. On the nine bullets without a tracer whose coefficients the BRL
+measured, from the .22 LR to the .50 (2.06 to 4.46 calibres), the measured K lies between
+0.81 and 1.08 times the rule, ceiling included; tracers lie outside (M62: 1.76). No firing that
 isolates the effect has been found.
 """
 const WIND_JUMP_UNCERTAINTY = 0.20
@@ -1089,7 +1095,7 @@ angle is added to the launch angle AFTER the calm-air zero, which must not absor
 
 On McCoy's 168 gr at 2600 fps, 1:12, his measured coefficients give 0.354 MOA for 10 mph,
 the figure Litz quotes from McCoy (p. 89, "0.35 MOA"), and the library's 6-DOF 0.3535;
-K·l = 0.46 gives 0.362. A .308 175 gr at 2600 fps, 1:10: 0.43 MOA for 10 mph, 12 cm at
+K·l = 0.46 gives 0.361. A .308 175 gr at 2600 fps, 1:10: 0.43 MOA for 10 mph, 12 cm at
 1000 m. A .22 LR 40 gr at 1090 fps, 1:16: 8.9 mm at 50 m for 10 mph (McCoy's 6-DOF: 9.0).
 """
 function wind_jump_rad(p::ShotParameters)
@@ -1191,7 +1197,11 @@ end
 """
     aerodynamic_jump(C_L_alpha, k_t, alpha_trim, p_s, r_s) -> θ_jump [rad]
 
-Aerodynamic jump angle (Eq. 6.13 in manual).
+⚠️ NOT McCoy's aerodynamic jump. Until 2026-12-19 the manual printed this formula as his;
+his linear theory (Modern Exterior Ballistics, 2nd ed., ch. 11, p. 244), which the manual now
+gives (section "Aerodynamic Jump"), reads J_A = k_t²·(C_Lα/C_Mα)·(i·P·ξ₀ − ξ₀′), and
+`wind_jump_rad` implements its crosswind case. This function is kept, unchanged, for the
+Julia ↔ JS parity harness until its owner decides to replace or remove it.
 """
 function aerodynamic_jump(C_L_alpha::Real, k_t::Real, alpha_trim::Real,
                           p_s::Real, r_s::Real)
@@ -2513,8 +2523,8 @@ slope as `C_Nα = C_Lα + C_D`, both read at the same Mach number.
 
     | table | nœuds | linéaire | spline |
     |---|---|---|---|
-    | G7 standard | 65 | 0,099 % | **0,049 %** |
-    | G1 standard | 53 | 0,424 % | **0,069 %** |
+    | G7 standard | 84 | 0,044 % | **0,024 %** |
+    | G1 standard | 79 | 0,069 % | **0,009 %** |
     | McCoy .308 C_D0 | 15 | **0,68 %** | 8,89 % |
     | McCoy 105 C_D0 | 12 | **2,86 %** | 6,93 % |
 
@@ -3239,7 +3249,8 @@ actually attained; the drop column reaches its round-off floor near 1e-6 m.
        give sin α: 6 % too much moment at 20° of yaw, 11 % at 26°. Negligible on the
        bullet; on the 70° shell it moved the Ch7/70 range from −0.1 to −0.3 %.
     6. (2026-12-09) `zero_range_yd` was met by a point-mass model, and the 6-DOF
-       missed its own zero by −0.20 m at 1000 yd (the tip-off's vertical jump). It
+       missed its own zero by −0.20 m at 1000 yd: the drag of the yaw that the tip-off
+       starts, not its jump (with C_Dα² = 0 the miss is +0.02 m). It
        is now met by the 6-DOF itself, and lands on McCoy's 14.68 mrad.
     7. (2026-12-09) the set inherited the struct's placeholder Magnus force,
        C_Npα = 0.1, where Appendix A gives none; it is now zero. 0.004 mrad on the
@@ -3338,7 +3349,8 @@ function solve_6dof(sp::ShotParameters6DOF)
     # height at `zero_range_yd` (the 6-DOF carries no sight height), aerodynamic jump and yaw drag included — what sighting
     # in on a target does. Until 2026-12-09 the angle came from a point-mass model
     # on the zero-yaw drag, and the 6-DOF missed its own zero: −0.20 m at 1000 yd on
-    # McCoy's .308 with its 25 rad/s tip-off, nearly all of it the vertical jump.
+    # McCoy's .308 with its 25 rad/s tip-off, nearly all of it the yaw drag of the motion
+    # the tip-off starts (+0.02 m with C_Dα² = 0; checked 2026-12-19).
     # The point-mass angle now only starts a secant iteration (`_zero6`).
     # A quadrant elevation, when given, replaces the zeroing entirely: artillery
     # is laid on an angle, not sighted in on a target.

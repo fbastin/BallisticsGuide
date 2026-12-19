@@ -46,7 +46,7 @@ jobs:
       - name: Autotest référence tierce — le garde doit mordre
         run: python3 scripts/check_ballistics_reference.py --selftest
 
-      - name: Référence tierce gelée (14 cas, 162 points)
+      - name: Référence tierce gelée (15 cas, 174 points)
         run: python3 scripts/check_ballistics_reference.py
 
       - name: Cas publiés du 6-DOF (McCoy 9.1, 9.2, théorie linéaire du §10.11)

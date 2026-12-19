@@ -66,6 +66,14 @@ const θ0 = find_zero_angle(BASE)
 # meme angle de depart que la charge nominale : le zero n'est pas refait
 angle_fixe(p) = ShotParameters(p; elevation_moa = (θ0 - find_zero_angle(p)) * 10800 / pi)
 demi(f, a, b) = abs(f(b) - f(a)) / 2 * POUCES
+# Erreur de distance : la hausse est affichee pour la distance estimee R + d,
+# la cible est a R ; l'ecart vertical est R [a(R + d) - a(R)], a(x) = h(x)/x la
+# chute vue comme un angle (chapitre de la dispersion, S_R = R |da/dR|).
+# Jusqu'au 2026-12-19 ce fichier prenait la chute h(R + d) elle-meme, comme si
+# la hausse etait juste et la cible deplacee sans que le tireur le sache, mais
+# la ligne de visee restant pointee sur R : cela comptait en trop la descente
+# de la ligne de mire, 4,5 po au lieu de 2,8 pour sigma = 5 yd.
+mal_estimee(d) = R * (a_la_distance(BASE, :drop_m; x = R + 0.9144d) / (R + 0.9144d) - a_la_distance(BASE, :drop_m) / R)
 
 lignes = [
     ("Vitesse initiale +-10 fps", "V", 3.1,
@@ -82,8 +90,8 @@ lignes = [
      demi(a -> a_la_distance(ShotParameters(BASE; wind_speed_mph = 10.0, wind_angle_deg = a), :windage_m), 50, 70)),
     ("Temperature +-10 F", "V", 2.9,
      demi(dT -> a_la_distance(angle_fixe(ShotParameters(BASE; temp_F = 59 + dT)), :drop_m), -10, 10)),
-    ("Distance +-5 yd", "V", 4.5,
-     demi(d -> a_la_distance(BASE, :drop_m; x = R + 0.9144d), -5, 5)),
+    ("Distance +-5 yd", "V", 2.8,
+     demi(mal_estimee, -5, 5)),
     ("Derive gyroscopique", "H", 8.1,
      abs(a_la_distance(ShotParameters(BASE; enable_spin_drift = true), :spin_drift_m)) * POUCES),
     ("Coriolis 45 N, tir vers l'est", "V", 2.5,
@@ -111,11 +119,17 @@ vent = rss(val.(["Vent +-2 mph (10 mph travers)", "Direction +-10 deg (10 mph de
 
 # La conclusion "le vent domine" suppose un telemetre : au niveau "bas" de Litz
 # (+-50 yd a 95 %, sigma 25 yd : distance estimee au reticule ou a l'oeil),
-# la distance seule pese plus que le vent.
-dist25 = demi(d -> a_la_distance(BASE, :drop_m; x = R + 0.9144d), -25, 25)
-dist05 = demi(d -> a_la_distance(BASE, :drop_m; x = R + 0.9144d), -0.5, 0.5)
+# la distance rejoint le vent.
+dist25 = demi(mal_estimee, -25, 25)
+dist05 = demi(mal_estimee, -0.5, 0.5)
+vert25 = rss(val.(["Vitesse initiale +-10 fps", "CB +-3 %", "Vent +-2 mph, saut vertical", "Temperature +-10 F"]) ∪ [dist25])
 @printf("  distance, sigma 25 yd (Litz \"bas\") : %.1f po ; sigma 0,5 yd (laser, \"haut\") : %.1f po\n", dist25, dist05)
-dist25 > vent || error("bilan : la distance au niveau bas de Litz ne depasse plus le vent")
+@printf("  vertical sans telemetre (distance sigma 25 yd) : %.1f po, contre %.1f pour le vent\n", vert25, vent)
+for (nom, manuel, calc) in (("distance sigma 25 yd", 14.0, dist25), ("distance sigma 0,5 yd", 0.3, dist05),
+                            ("vertical, telemetre", 8.0, vert), ("vertical sans telemetre", 16.0, vert25),
+                            ("vent seul", 16.0, vent))
+    abs(calc - manuel) <= 0.5 || error("bilan, $nom : $(round(calc, digits = 2)) po, le texte dit $manuel")
+end
 
 # Sources qu'ARL-TR-2065 compte et que la table omet (p. 10).
 cu = -a_la_distance(BASE, :drop_m) / R          # hausse affichee pour 1000 yd, rad
@@ -137,7 +151,8 @@ println("""
      Lues comme des bornes a 95 % a la maniere de Litz, vent, direction et
      distance seraient a diviser par deux, la vitesse non (c'est un SD).
   3. "Le vent domine" vaut avec un telemetre. Distance estimee au reticule
-     (Litz "bas"), la distance pese plus que le vent.
+     (Litz "bas"), la distance seule egale presque le vent, et le total
+     vertical le rejoint.
   4. ARL compte un devers de 1 deg : a 1000 yd, plus que la ligne du CB.
      Un niveau a bulle le supprime ; la table ne le compte pas.
 """)

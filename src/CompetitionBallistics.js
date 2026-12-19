@@ -384,10 +384,13 @@ const InteriorBallistics = (() => {
 
   const effectiveMass = (mBullet, mCharge) => mBullet + mCharge / 3.0;
 
-  const burnFraction = (xi, theta = 0.0) => xi * (1.0 + theta * xi);
+  // Corner's form function z = (1 − f)(1 + θf), f = 1 − ξ (1950, pp. 31–32): θ > 0 degressive.
+  // Until 2026-12-19: ξ(1 + θξ), which gives z(1) = 1 + θ.
+  const burnFraction = (xi, theta = 0.0) => xi * (1.0 + theta - theta * xi);
 
-  const propellantEnergy = (chargeMassKg, impetus, z) =>
-    chargeMassKg * impetus * z;
+  // f = R·T₀ is the impetus, not an energy per unit mass: f/(γ − 1) is (Corner, p. 144).
+  const propellantEnergy = (chargeMassKg, impetus, z, gamma = 1.25) =>
+    chargeMassKg * impetus * z / (gamma - 1.0);
 
   const chamberPressureClosedBomb = ({ C, f, z, Vch, rhoP, etaSp }) => {
     const Vgas = Vch - C * (1.0 - z) / rhoP - C * z * etaSp;
