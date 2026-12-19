@@ -116,11 +116,6 @@ CAS = [
      "EB.windDeflectionLagRule({w}, {tof}, {r}, {v})",
      [dict(w=4.5, tof=1.5, r=1000, v=800), dict(w=-2.0, tof=0.9, r=500, v=850)]),
 
-    ("aerodynamic_jump",
-     "EB.aerodynamic_jump({c}, {k}, {a}, {p}, {r})",
-     "EB.aerodynamicJump({c}, {k}, {a}, {p}, {r})",
-     [dict(c=2.8, k=0.9, a=0.002, p=0.02, r=0.004)]),
-
     ("form_factor",
      "BU.form_factor({m}, {d}, {bc})",
      "BU.formFactor({m}, {d}, {bc})",

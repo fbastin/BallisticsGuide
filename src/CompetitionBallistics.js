@@ -867,10 +867,6 @@ const ExteriorBallistics = (() => {
     return windCrossMs * (tof - tVac);
   }
 
-  function aerodynamicJump(cLAlpha, kT, alphaTrim, pS, rS) {
-    return (cLAlpha / (2.0 * kT * kT)) * (alphaTrim / (pS - rS));
-  }
-
   function inclinedFireEffectiveRange(slantRange, angleDeg) {
     return slantRange * Math.cos(angleDeg * Math.PI / 180.0);
   }
@@ -1129,7 +1125,7 @@ const ExteriorBallistics = (() => {
     coriolisHorizontal, eotvosVertical,
     windDeflectionLagRule,
     windZonesAt,
-    aerodynamicJump, inclinedFireEffectiveRange,
+    inclinedFireEffectiveRange,
     findZeroAngle, solveTrajectory, trajectoryTable,
   };
 })();

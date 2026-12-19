@@ -849,7 +849,7 @@ export TrajectoryPoint, ShotParameters,
        wind_jump_rad, WIND_JUMP_KL, WIND_JUMP_KMAX, WIND_JUMP_UNCERTAINTY,
        coriolis_horizontal, eotvos_vertical,
        wind_deflection_lag_rule, wind_zones_at,
-       aerodynamic_jump, inclined_fire_effective_range,
+       inclined_fire_effective_range,
        trajectory_table
 
 # ── Data types ──
@@ -1192,20 +1192,6 @@ function wind_deflection_lag_rule(wind_cross_ms::Real, tof::Real,
                                   range_m::Real, v0_ms::Real)
     t_vac = range_m / v0_ms
     return wind_cross_ms * (tof - t_vac)
-end
-
-"""
-    aerodynamic_jump(C_L_alpha, k_t, alpha_trim, p_s, r_s) -> θ_jump [rad]
-
-⚠️ NOT McCoy's aerodynamic jump. Until 2026-12-19 the manual printed this formula as his;
-his linear theory (Modern Exterior Ballistics, 2nd ed., ch. 11, p. 244), which the manual now
-gives (section "Aerodynamic Jump"), reads J_A = k_t²·(C_Lα/C_Mα)·(i·P·ξ₀ − ξ₀′), and
-`wind_jump_rad` implements its crosswind case. This function is kept, unchanged, for the
-Julia ↔ JS parity harness until its owner decides to replace or remove it.
-"""
-function aerodynamic_jump(C_L_alpha::Real, k_t::Real, alpha_trim::Real,
-                          p_s::Real, r_s::Real)
-    return (C_L_alpha / (2.0 * k_t^2)) * (alpha_trim / (p_s - r_s))
 end
 
 """
