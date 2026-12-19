@@ -11,8 +11,8 @@
 //
 // Code that runs: <div class="runnable" data-src="examples/name"></div> loads
 // examples/name.fr.mjs or examples/name.en.mjs into an editor. ▶ runs it in a module Web
-// Worker, so its imports (../means.mjs, ../../../lib/random.mjs) are the lesson's own
-// modules, as in Node. console.log goes to the panel below the editor.
+// Worker (shared/runner.mjs), so its imports (../budget.mjs, ../../lib/random.mjs) are the
+// lesson's own modules, as in Node. console.log goes to the panel below the editor.
 
 // ---------- language ----------
 
@@ -76,45 +76,10 @@ export function slider({ label, min, max, step, value, format, onInput }) {
 
 // ---------- the code that runs ----------
 
-// The worker: console goes back to the page, the code is imported as a module.
-const WORKER = `
-const show = (v, d) => {
-  if (typeof v === 'string') return d ? JSON.stringify(v) : v;
-  if (typeof v === 'number') return Object.is(v, -0) ? '-0' : String(v);
-  if (v === null || typeof v !== 'object') return String(v);
-  if (d > 3) return Array.isArray(v) ? '[Array]' : '[Object]';
-  if (ArrayBuffer.isView(v)) v = Array.from(v);
-  if (Array.isArray(v)) {
-    const items = v.slice(0, 100).map(x => show(x, d + 1));
-    if (v.length > 100) items.push('… ' + (v.length - 100) + ' more');
-    return '[ ' + items.join(', ') + ' ]';
-  }
-  if (v instanceof Error) return v.name + ': ' + v.message;
-  const ks = Object.keys(v);
-  return '{ ' + ks.map(k => k + ': ' + show(v[k], d + 1)).join(', ') + ' }';
-};
-const send = (t, s) => postMessage({ t, s });
-const out = t => (...a) => send(t, a.map(x => show(x, 0)).join(' '));
-console.log = console.info = console.debug = out('log');
-console.warn = console.error = out('err');
-self.onmessage = async e => {
-  const url = URL.createObjectURL(new Blob([e.data.code], { type: 'text/javascript' }));
-  try {
-    await import(url);
-  } catch (err) {
-    const m = String(err && err.stack || '').match(/blob:[^\\s)]*:(\\d+):\\d+/);
-    send('err', (err && err.name ? err.name + ': ' + err.message : String(err)) + (m ? ' (line ' + m[1] + ')' : ''));
-  }
-  send('done');
-};`;
-let workerURL = null;
-
-// Relative imports (./x.mjs, ../x.mjs) become full addresses, read from the file's own
-// address: the code runs from a blob, which has none.
-function absolutize(code, base) {
-  return code.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(["'])(\.{1,2}\/[^"']+)\2/g,
-    (all, pre, q, path) => pre + q + new URL(path, base).href + q);
-}
+// The worker is a file of the site, shared/runner.mjs, not a blob: tireur.org's Content-
+// Security-Policy forbids workers made from blob: URLs (see runner.mjs). It receives the
+// code and the address of the file it came from, against which its imports are resolved.
+const RUNNER = new URL('./runner.mjs', import.meta.url);
 
 const UI = {
   run: { fr: '▶ Exécuter', en: '▶ Run' },
@@ -235,15 +200,14 @@ function runnable(host) {
     if (worker) { finish(L(UI.stopped)); return; }
     out.textContent = '';
     out.className = 'runnable-out';
-    workerURL ??= URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }));
-    worker = new Worker(workerURL, { type: 'module' });
+    worker = new Worker(RUNNER, { type: 'module' });
     worker.onmessage = e => {
       const { t, s } = e.data;
       if (t === 'done') finish();
       else line(s, t === 'err' ? 'err' : null);
     };
     worker.onerror = e => { e.preventDefault(); finish(e.message || 'Error'); };
-    worker.postMessage({ code: absolutize(ed.value, new URL(fileOf(shownLang || lang), location.href)) });
+    worker.postMessage({ code: ed.value, base: new URL(fileOf(shownLang || lang), location.href).href });
     timer = setTimeout(() => finish(L(UI.timeout)), 20000);
     paint();
   }
