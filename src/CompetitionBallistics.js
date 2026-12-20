@@ -233,15 +233,19 @@ const BallisticUtils = (() => {
 // --------------------------------------------------------------------------
 const ReferenceData = (() => {
 
+  // Berger lengths: the OAL of Berger's Bullet Reference Charts (180 Hybrid Target 28407,
+  // 185 Juggernaut OTM Tactical 30107, the one with G7 0.283, 300 Hybrid OTM Tactical 33109).
+  // Until 2026-12-20 the 180, 185 and 300 carried 1.50, 1.30 and 1.82 in. Hornady and Sierra
+  // publish no length on their product pages: the 147 and 178 ELD-M and 175 MK are unverified.
   const COMMON_BULLETS = {
     "Berger 105 Hybrid (6mm)":       { name: "Berger 105 Hybrid (6mm)",       massGr: 105.0, caliberIn: 0.243, bcG7: 0.275, lengthIn: 1.256, twistIn: 7.5 },
     "Berger 140 Hybrid (6.5mm)":     { name: "Berger 140 Hybrid (6.5mm)",     massGr: 140.0, caliberIn: 0.264, bcG7: 0.311, lengthIn: 1.407, twistIn: 8.0 },
     "Hornady 147 ELD-M (6.5mm)":     { name: "Hornady 147 ELD-M (6.5mm)",     massGr: 147.0, caliberIn: 0.264, bcG7: 0.351, lengthIn: 1.42, twistIn: 7.5 },
-    "Berger 180 Hybrid (7mm)":       { name: "Berger 180 Hybrid (7mm)",       massGr: 180.0, caliberIn: 0.284, bcG7: 0.350, lengthIn: 1.50, twistIn: 8.5 },
+    "Berger 180 Hybrid (7mm)":       { name: "Berger 180 Hybrid (7mm)",       massGr: 180.0, caliberIn: 0.284, bcG7: 0.350, lengthIn: 1.527, twistIn: 8.5 },
     "Sierra 175 MK (.308)":          { name: "Sierra 175 MK (.308)",          massGr: 175.0, caliberIn: 0.308, bcG7: 0.243, lengthIn: 1.24, twistIn: 10.0 },
-    "Berger 185 Juggernaut (.308)":  { name: "Berger 185 Juggernaut (.308)",  massGr: 185.0, caliberIn: 0.308, bcG7: 0.283, lengthIn: 1.30, twistIn: 10.0 },
+    "Berger 185 Juggernaut (.308)":  { name: "Berger 185 Juggernaut (.308)",  massGr: 185.0, caliberIn: 0.308, bcG7: 0.283, lengthIn: 1.355, twistIn: 10.0 },
     "Hornady 178 ELD-M (.308)":      { name: "Hornady 178 ELD-M (.308)",      massGr: 178.0, caliberIn: 0.308, bcG7: 0.274, lengthIn: 1.31, twistIn: 10.0 },
-    "Berger 300 Hybrid (.338)":      { name: "Berger 300 Hybrid (.338)",      massGr: 300.0, caliberIn: 0.338, bcG7: 0.419, lengthIn: 1.82, twistIn: 9.4 },
+    "Berger 300 Hybrid (.338)":      { name: "Berger 300 Hybrid (.338)",      massGr: 300.0, caliberIn: 0.338, bcG7: 0.419, lengthIn: 1.819, twistIn: 9.4 },
   };
 
   // SAAMI maximum average pressure, transducer (Z299.4-2025) -- see the Julia module.
