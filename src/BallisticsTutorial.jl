@@ -707,7 +707,7 @@ begin
     for i in 1:step:length(traj6)
         s = traj6[i]
         r_yd = m_to_yards(s.x)
-        v_fps = ms_to_fps(s.v_total)
+        local v_fps = ms_to_fps(s.v_total)
         aoa_deg = rad2deg(s.alpha_t)
         rpm = abs(s.p_spin) / (2π) * 60
         drop_in = m_to_inches(s.y)
@@ -819,17 +819,20 @@ begin
             drop_in = m_to_inches(pt.drop_m)
             elev = drop_to_moa(abs(drop_in), r_yd)
             if pt.drop_m < 0; elev = elev; else elev = -elev; end
-            v_fps = ms_to_fps(pt.v_total)
+            local v_fps = ms_to_fps(pt.v_total)
 
             # Find matching wind point. The wind trajectory can end a hair short of the
             # calm one (different last step): fall back to its last point.
             j = findfirst(p -> p.range_m >= pt.range_m, wind_traj)
             wpt = wind_traj[something(j, lastindex(wind_traj))]
-            wind_per_mph = m_to_inches(wpt.windage_m)
+            # The calm trajectory already drifts (spin drift, Coriolis): only the
+            # difference is the wind's. Until 2026-12-20 the column printed the whole
+            # windage, 15.5 in at 1000 yd instead of 5.9.
+            wind_per_mph = m_to_inches(wpt.windage_m - pt.windage_m)
 
             @printf("║  %5.0f  │ %+6.1f  │ %5.1f   │ %5.3f  │    %7.0f    ║\n",
                     r_yd, elev, wind_per_mph, pt.time, v_fps)
-            next_r += step_m
+            global next_r += step_m
             r_yd > 1200 && break
         end
     end
