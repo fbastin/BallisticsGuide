@@ -204,9 +204,9 @@ end
 # the OAL of Berger's Bullet Reference Charts (180 Hybrid Target 28407, 185 Juggernaut OTM
 # Tactical 30107, the one with G7 0.283, 300 Hybrid OTM Tactical 33109); until 2026-12-20 the
 # 180, 185 and 300 carried 1.50, 1.30 and 1.82 in. Hornady and Sierra publish no length on
-# their product pages: the 147 and 178 ELD-M take those of the community list formerly kept by
-# JBM Ballistics, republished by ballisticcalculator.com (Open Ballistics Dataset 0.4.0, CC BY
-# 4.0), 1.44 and 1.32 in (1.42 and 1.31 until 2026-12-20, no source); Litz's drawing of the
+# their product pages: the 147 and 178 ELD-M take those of the community bullet length list
+# JBM Ballistics hosts, frozen (jbmballistics.com/downloads/lengthlist.html), 1.44 and 1.32 in
+# (1.42 and 1.31 until 2026-12-20, no source); Litz's drawing of the
 # 175 MK gives 1.240 in (Applied Ballistics, 3rd ed., fig. 16.7). G7 BCs as the makers publish
 # them (Berger's charts, Hornady's BC table at Mach 2.25), but the 175 MK's, Litz's measurement:
 # Sierra's product page gives 0.250, 2.9 % above it, and a maker's G7 gives way to a measurement

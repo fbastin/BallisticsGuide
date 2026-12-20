@@ -126,8 +126,8 @@ const BallisticUtils = (() => {
   // maximal 6 % sur la longueur. Les longueurs ne sont pas toutes publiées par le
   // fabricant, comme on l'avait écrit : Berger publie les siennes (105/140/180/
   // 185/300), Sierra aucune. Les Sierra concordaient avec la liste de longueurs
-  // de JBM Ballistics, que ballisticcalculator.com a republiée (Open Ballistics
-  // Dataset, CC BY 4.0) ; la 175 MK est aussi cotée par Litz (1,240 po, Applied
+  // de JBM Ballistics, figée mais toujours en ligne (jbmballistics.com/downloads/
+  // lengthlist.html) ; la 175 MK est aussi cotée par Litz (1,240 po, Applied
   // Ballistics, 3e éd., fig. 16.7) et la 77 MK mesurée par Ultimate Reloader
   // (0,996 po, moyenne de dix balles, mai 2025). Revu le 2026-12-20 avec les
   // longueurs Berger corrigées et celles des Hornady prises dans cette liste :
@@ -246,8 +246,8 @@ const ReferenceData = (() => {
   // 185 Juggernaut OTM Tactical 30107, the one with G7 0.283, 300 Hybrid OTM Tactical 33109).
   // Until 2026-12-20 the 180, 185 and 300 carried 1.50, 1.30 and 1.82 in. Hornady and Sierra
   // publish no length on their product pages: the 147 and 178 ELD-M take those of the community
-  // list formerly kept by JBM Ballistics, republished by ballisticcalculator.com (Open Ballistics
-  // Dataset 0.4.0, CC BY 4.0), 1.44 and 1.32 in (1.42 and 1.31 until 2026-12-20, no source);
+  // bullet length list JBM Ballistics hosts, frozen (jbmballistics.com/downloads/lengthlist.html),
+  // 1.44 and 1.32 in (1.42 and 1.31 until 2026-12-20, no source);
   // Litz's drawing of the 175 MK gives 1.240 in (Applied Ballistics, 3rd ed., fig. 16.7).
   // G7 BCs as the makers publish them (Berger's charts, Hornady's BC table at Mach 2.25), but
   // the 175 MK's, Litz's measurement: Sierra's product page gives 0.250, 2.9 % above it, and a
