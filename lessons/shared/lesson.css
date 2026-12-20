@@ -113,11 +113,19 @@ body[data-lang="en"] .lesson section.advanced > h2::after { content: "university
 
 .lesson .katex { font-size: 1.05em; }
 .lesson .nobreak { white-space: nowrap; }
+/* …but the formula itself may still break after = or + (KaTeX's own break points): nowrap
+   is inherited, and a long inline formula would otherwise widen a phone's page. */
+.lesson .nobreak .katex { white-space: normal; }
 .lesson .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
 
 .lesson table.plain { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin: 0.8rem 0; }
+/* A table too wide for a phone scrolls in its own frame, not the whole page (320 px, WCAG 1.4.10). */
+.lesson .table-scroll { overflow-x: auto; }
 .lesson table.plain th, .lesson table.plain td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.5rem; text-align: left; vertical-align: top; }
 .lesson table.plain th { font: 600 0.8rem var(--sans); color: var(--muted); }
+@media (max-width: 560px) {
+  .lesson table.plain th, .lesson table.plain td { padding: 0.4rem 0.25rem; }
+}
 
 /* « À retenir »: a framed box. */
 .lesson section.takeaways {
@@ -170,10 +178,13 @@ body[data-lang="en"] .lesson section.advanced > h2::after { content: "university
 
 /* ---------- code that runs ---------- */
 .lesson .runnable { margin: 1.4rem 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
-.lesson .runnable-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--rule); font: 0.8rem var(--sans); }
-.lesson .runnable-bar .file { font-family: var(--mono); color: var(--muted); text-decoration: none; }
+/* On a phone the bar wraps: the buttons go to a second line, at the right, instead of being
+   cut off by the rounded frame; a long file name or command breaks rather than overflowing. */
+.lesson .runnable-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--rule); font: 0.8rem var(--sans); }
+.lesson .runnable-bar .file { font-family: var(--mono); color: var(--muted); text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
 .lesson .runnable-bar .file:hover { color: var(--accent); }
 .lesson .runnable-bar .spacer { flex: 1; }
+.lesson .runnable-bar .reset { margin-left: auto; }
 .lesson .runnable-bar button { font: 500 0.8rem var(--sans); border-radius: 5px; padding: 0.25rem 0.7rem; cursor: pointer; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); }
 .lesson .runnable-bar button.run { background: var(--accent); border-color: var(--accent); color: var(--run-fg); }
 .lesson .runnable-editor .cm-editor { font: 0.82rem/1.5 var(--mono); background: var(--code-bg); color: var(--code-fg); max-height: 30rem; }
@@ -188,7 +199,7 @@ body[data-lang="en"] .lesson section.advanced > h2::after { content: "university
 .lesson .runnable-out:empty { display: none; }
 .lesson .runnable-out .err, .lesson .runnable-out.err { color: var(--accent-2); }
 .lesson .runnable-hint { margin: 0; padding: 0.35rem 0.8rem; font: 0.75rem var(--sans); color: var(--muted); border-top: 1px solid var(--rule); }
-.lesson .runnable-hint code { font-size: 0.95em; }
+.lesson .runnable-hint code { font-size: 0.95em; overflow-wrap: anywhere; }
 
 /* ---------- the list of lessons ---------- */
 .lesson .lessons { list-style: none; padding: 0; margin: 1.5rem 0; }
