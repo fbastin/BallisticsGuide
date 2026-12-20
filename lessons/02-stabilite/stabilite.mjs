@@ -36,7 +36,7 @@ export const BULLETS = Object.freeze([
   { id: '308-175', name: { fr: '.308, Sierra 175 gr MK', en: '.308, Sierra 175 gr MK' },
     massGr: 175, caliberIn: 0.308, bulletLengthIn: 1.240, twistIn: 10, muzzleVelFps: 2600 },
   { id: '308-155', name: { fr: '.308, Sierra 155 gr Palma', en: '.308, Sierra 155 gr Palma' },
-    massGr: 155, caliberIn: 0.308, bulletLengthIn: 1.194, twistIn: 12, muzzleVelFps: 2950 },
+    massGr: 155, caliberIn: 0.308, bulletLengthIn: 1.210, twistIn: 12, muzzleVelFps: 2950 },
   { id: '338-300', name: { fr: '.338, Berger 300 gr Hybrid', en: '.338, Berger 300 gr Hybrid' },
     massGr: 300, caliberIn: 0.338, bulletLengthIn: 1.819, twistIn: 9.4, muzzleVelFps: 2750 },
 ]);

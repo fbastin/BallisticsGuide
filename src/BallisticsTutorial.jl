@@ -127,7 +127,7 @@ begin
 
     # Try a heavier bullet in the same barrel
     sg_147 = miller_stability(
-        mass_gr=147.0, caliber_in=0.264, bullet_length_in=1.42,
+        mass_gr=147.0, caliber_in=0.264, bullet_length_in=1.44,
         twist_in=8.0, muzzle_vel_fps=2600.0, temp_F=59.0,
     )
     println("\n147 gr ELD-M in 1:8 twist: Sg = $(round(sg_147, digits=2))")
@@ -428,11 +428,11 @@ begin
         ("6.5 CM 140 Hybrid",  ShotParameters(mass_grains=140.0, caliber_in=0.264, bc=0.311,
             drag_model=:G7, muzzle_vel_fps=2700.0, twist_in=8.0, bullet_length_in=1.407,
             wind_speed_mph=10.0, wind_angle_deg=90.0, target_range_yd=1000.0)),
-        (".308 Win 175 SMK",   ShotParameters(mass_grains=175.0, caliber_in=0.308, bc=0.259,
+        (".308 Win 175 SMK",   ShotParameters(mass_grains=175.0, caliber_in=0.308, bc=0.243,
             drag_model=:G7, muzzle_vel_fps=2600.0, twist_in=10.0, bullet_length_in=1.24,
             wind_speed_mph=10.0, wind_angle_deg=90.0, target_range_yd=1000.0)),
-        (".223 Rem 77 SMK",    ShotParameters(mass_grains=77.0, caliber_in=0.224, bc=0.190,
-            drag_model=:G7, muzzle_vel_fps=2750.0, twist_in=7.0, bullet_length_in=1.00,
+        (".223 Rem 77 SMK",    ShotParameters(mass_grains=77.0, caliber_in=0.224, bc=0.193,
+            drag_model=:G7, muzzle_vel_fps=2750.0, twist_in=7.0, bullet_length_in=0.996,
             wind_speed_mph=10.0, wind_angle_deg=90.0, target_range_yd=1000.0)),
     ]
 
@@ -450,7 +450,7 @@ begin
         e = round(pt.energy_J / 1.35582, digits=0)
         @printf("  %-21s │ %7.0f │ %+7.1f │ %+7.1f │ %6.3f │ %9.0f\n", name, v, d, w, tf, e)
     end
-    println("\n  → The 6.5 CM has 30% less wind deflection than .308 and 50% less than .223")
+    println("\n  → The 6.5 CM has 34% less wind deflection than .308 and 48% less than .223")
 end
 
 # ╔═╡ 00000036-0000-0000-0000-000000000001

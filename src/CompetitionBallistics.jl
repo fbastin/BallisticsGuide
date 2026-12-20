@@ -204,19 +204,23 @@ end
 # the OAL of Berger's Bullet Reference Charts (180 Hybrid Target 28407, 185 Juggernaut OTM
 # Tactical 30107, the one with G7 0.283, 300 Hybrid OTM Tactical 33109); until 2026-12-20 the
 # 180, 185 and 300 carried 1.50, 1.30 and 1.82 in. Hornady and Sierra publish no length on
-# their product pages: the 147 and 178 ELD-M are unverified; Litz's drawing of the 175 MK gives
-# 1.240 in (Applied Ballistics, 3rd ed., fig. 16.7). G7 BCs as the makers publish them (Berger's
-# charts, Hornady's BC table at Mach 2.25), but the 175 MK's, Litz's measurement. Until 2026-12-20
+# their product pages: the 147 and 178 ELD-M take those of the community list formerly kept by
+# JBM Ballistics, republished by ballisticcalculator.com (Open Ballistics Dataset 0.4.0, CC BY
+# 4.0), 1.44 and 1.32 in (1.42 and 1.31 until 2026-12-20, no source); Litz's drawing of the
+# 175 MK gives 1.240 in (Applied Ballistics, 3rd ed., fig. 16.7). G7 BCs as the makers publish
+# them (Berger's charts, Hornady's BC table at Mach 2.25), but the 175 MK's, Litz's measurement:
+# Sierra's product page gives 0.250, 2.9 % above it, and a maker's G7 gives way to a measurement
+# it departs from by more than the measurement's precision (manual, v3.20). Until 2026-12-20
 # the 7 mm 180 carried 0.350, the 180 VLD Target's; the 178 ELD-M 0.274 and the .338 300 0.419,
 # older publications.
 const COMMON_BULLETS = Dict{String, BulletProfile}(
     "Berger 105 Hybrid (6mm)" => BulletProfile("Berger 105 Hybrid (6mm)", 105.0, 0.243, 0.275, 1.256, 7.5),
     "Berger 140 Hybrid (6.5mm)" => BulletProfile("Berger 140 Hybrid (6.5mm)", 140.0, 0.264, 0.311, 1.407, 8.0),
-    "Hornady 147 ELD-M (6.5mm)" => BulletProfile("Hornady 147 ELD-M (6.5mm)", 147.0, 0.264, 0.351, 1.42, 7.5),
+    "Hornady 147 ELD-M (6.5mm)" => BulletProfile("Hornady 147 ELD-M (6.5mm)", 147.0, 0.264, 0.351, 1.44, 7.5),
     "Berger 180 Hybrid (7mm)" => BulletProfile("Berger 180 Hybrid (7mm)", 180.0, 0.284, 0.349, 1.527, 8.5),
     "Sierra 175 MK (.308)" => BulletProfile("Sierra 175 MK (.308)", 175.0, 0.308, 0.243, 1.24, 10.0),
     "Berger 185 Juggernaut (.308)" => BulletProfile("Berger 185 Juggernaut (.308)", 185.0, 0.308, 0.283, 1.355, 10.0),
-    "Hornady 178 ELD-M (.308)" => BulletProfile("Hornady 178 ELD-M (.308)", 178.0, 0.308, 0.275, 1.31, 10.0),
+    "Hornady 178 ELD-M (.308)" => BulletProfile("Hornady 178 ELD-M (.308)", 178.0, 0.308, 0.275, 1.32, 10.0),
     "Berger 300 Hybrid (.338)" => BulletProfile("Berger 300 Hybrid (.338)", 300.0, 0.338, 0.421, 1.819, 9.4)
 )
 
