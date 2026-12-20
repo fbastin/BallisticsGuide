@@ -151,7 +151,7 @@ with Reloading Guide and Julia Implementations}\\[2cm]
 {\large\itshape Merging Core Theory, Advanced Effects, and Practical Shooting Tools\\
 Drag Models (G1--G8), Coriolis \& E\"otv\"os Effects, Spin Drift,\\
 Aerodynamic Jump, Wind Deflection, and Handloading Data}\\[1.5cm]
-{\large Version 3.18 --- \today}
+{\large Version 3.19 --- \today}
 \end{titlepage}
 
 \begin{abstract}
@@ -194,6 +194,8 @@ Version 3.16 (2026-12-10) tests the wind-jump factor outside the five bullets it
 Version 3.17 (2026-12-19) follows a second complete review of the manual against its sources. Errors corrected: the energy released by a burning charge is $C f z/(\gamma-1)$, not $C f z$, the impetus $f = RT_0$ not being an energy per unit mass (Corner, p.~144); the form function is Corner's, $z = \xi(1+\theta-\theta\xi)$, in which a positive $\theta$ is degressive --- the former $\xi(1+\theta\xi)$ burnt $1+\theta$ of the charge and inverted the signs; both are corrected in the libraries. The aerodynamic jump formula attributed to McCoy was not his and is replaced by his linear-theory form. In the 6-DOF chapter, the signs of the moment equations now match the solver, and the quaternion matrix is stated as the body-to-inertial one it is. The 6mm BR worked example is recomputed with the vertical jump of the crosswind, on since version~3.15 (34.6 MOA at 1000 yards instead of 34.4). In the error budget, the range row now dials the elevation for the estimated range, as the dispersion chapter defines it: 2.8 inches instead of 4.5 for 5 yards, so that without a rangefinder the range comes level with the wind rather than ahead of it. Smaller corrections: the history of the drag functions (adopted 1942--1952 from chronograph firings, not radar), the spin-drift percentages (stated against Litz's original form), the 5.56\,mm inertia errors, a schematic drag figure whose values were wrong, and some thirty figures, pages and wordings. The title drops the word ``Consolidated''.
 
 Version 3.18 (2026-12-19) corrects the length of the Berger 140\,gr Hybrid Target, the bullet of the 6.5~Creedmoor reference load. The libraries and the code examples gave 1.34\,in, and the error budget 1.35\,in, chosen to reproduce its spin drift; Berger publishes 1.407\,in \citep{berger_charts}. At 2700\,fps in a 1:8 twist, $S_g$ falls from 1.81 to 1.57, still above the 1.5 threshold of full BC, and the spin drift at 1000 yards from 8.1 to 7.6 inches (Tables~\ref{tab:drop_65cm} and~\ref{tab:error_budget}). The other rows of the error budget and its totals do not change.
+
+Version 3.19 (2026-12-20) aligns Table~\ref{tab:bullet_data} on the ballistic coefficients the makers publish. The 7\,mm 180\,gr Hybrid row carried those of the 180\,gr VLD Target (0.683 and 0.350, instead of 0.68 and 0.349); the Hornady 178\,gr ELD-M and the Berger 300\,gr Hybrid carried older publications (0.535 and 0.274, now 0.547 and 0.275; 0.818 and 0.419, now 0.822 and 0.421). The libraries' bullet list follows, with Berger's published lengths for the 7\,mm 180\,gr Hybrid (1.527 instead of 1.50\,in), the .308 185\,gr Juggernaut (1.355 instead of 1.30\,in) and the .338 300\,gr Hybrid (1.819 instead of 1.82\,in). The transonic ranges of Table~\ref{tab:transonic_ranges} do not change at their rounding.
 \end{abstract}
 
 \pagenumbering{roman}
@@ -2563,7 +2565,7 @@ The derivative is taken at a fixed launch angle; Step~6 of the worked example ab
 
 \begin{table}[H]
 \centering
-\caption{Ballistic data for popular competition bullets \citep{litz2015ballistic}; the two Hornady ELD-M, introduced in 2016, postdate that edition, and the source of their values is not recorded}
+\caption{Ballistic coefficients of popular competition bullets as their makers publish them: Berger's reference charts \citep{berger_charts}, Hornady's table at Mach 2.25 \citep{hornady_bc} and, for the G1 of the 175 MatchKing, Sierra's catalog \citep{sierra2025catalog}. The G7 of the 175 MatchKing, which the catalog does not give, is Litz's measurement \citep[p.~404]{litz2015applied}}
 \label{tab:bullet_data}
 \small
 \begin{tabular}{@{}lcccccc@{}}
@@ -2573,11 +2575,11 @@ The derivative is taken at a fixed launch angle; Step~6 of the worked example ab
 Berger 105 Hyb 6mm & 105 & .243 & 0.536 & 0.275 & 0.254 & 1:7.5 \\
 Berger 140 Hyb 6.5 & 140 & .264 & 0.607 & 0.311 & 0.287 & 1:8 \\
 Hornady 147 ELD-M & 147 & .264 & 0.697 & 0.351 & 0.301 & 1:7.5 \\
-Berger 180 Hyb 7mm & 180 & .284 & 0.683 & 0.350 & 0.319 & 1:8.5 \\
+Berger 180 Hyb 7mm & 180 & .284 & 0.68 & 0.349 & 0.319 & 1:8.5 \\
 Sierra 175 MK .308 & 175 & .308 & 0.505 & 0.243 & 0.264 & 1:10 \\
 Berger 185 Jugg .308 & 185 & .308 & 0.552 & 0.283 & 0.279 & 1:10 \\
-Hornady 178 ELD-M & 178 & .308 & 0.535 & 0.274 & 0.268 & 1:10 \\
-Berger 300 Hyb .338 & 300 & .338 & 0.818 & 0.419 & 0.375 & 1:9.4 \\
+Hornady 178 ELD-M & 178 & .308 & 0.547 & 0.275 & 0.268 & 1:10 \\
+Berger 300 Hyb .338 & 300 & .338 & 0.822 & 0.421 & 0.375 & 1:9.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2638,7 +2640,7 @@ As a bullet decelerates through the transonic zone ($0.9 \lesssim \Mach \lesssim
 .308 Win        & 175 SMK           & 0.243 & 775 & $\approx$700  & $\approx$860 \\
 6.5 Creedmoor   & 140 Berger Hybrid & 0.311 & 823 & $\approx$990  & $\approx$1200 \\
 .300 Win Mag    & 185 Berger Jugg   & 0.283 & 943 & $\approx$1110 & $\approx$1300 \\
-.338 Lapua Mag  & 300 Berger Hybrid & 0.419 & 838 & $\approx$1380 & $\approx$1660 \\
+.338 Lapua Mag  & 300 Berger Hybrid & 0.421 & 838 & $\approx$1380 & $\approx$1660 \\
 \bottomrule
 \end{tabular}
 \end{table}
