@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon pas de rayure stabilise-t-il ma balle ? · Leçons de balistique</title>
+<meta name="description" content="Le facteur de stabilité gyroscopique : pourquoi une balle doit tourner, la règle de Greenhill, la formule de Miller, le froid et l’altitude, et le pas qu’il faut à une 6 mm de 105 gr. Une mini-leçon avec la formule du guide à exécuter dans la page. / The gyroscopic stability factor: why a bullet must spin, Greenhill’s rule, Miller’s formula, cold and altitude, and the twist a 6mm 105 gr bullet needs. A mini-lesson with the guide’s formula to run in the page.">
+<link rel="stylesheet" href="../shared/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../shared/lesson.css">
+</head>
+<body class="lesson-page" data-title-fr="Mon pas de rayure stabilise-t-il ma balle ? · Leçons de balistique" data-title-en="Does my twist rate stabilize my bullet? · Ballistics lessons">
+<script src="../shared/lang.js"></script>
+
+<header class="top">
+  <a class="back" href="../index.html"><span lang="fr">← Leçons de balistique</span><span lang="en">← Ballistics lessons</span></a>
+  <button type="button" class="lang-toggle" hidden></button>
+</header>
+
+<main class="lesson">
+
+<header class="lesson-head">
+  <p class="kicker"><span lang="fr">Leçon 2</span><span lang="en">Lesson 2</span></p>
+  <h1><span lang="fr">Mon pas de rayure stabilise-t-il ma balle&nbsp;?</span><span lang="en">Does my twist rate stabilize my bullet?</span></h1>
+  <p class="levels">
+    <span class="level level-1" lang="fr">Secondaire et cégep : sections 1 à 7 et exercices 1 à 3</span>
+    <span class="level level-1" lang="en">High school and college: sections 1 to 7 and exercises 1 to 3</span>
+    <span class="level level-3" lang="fr">Université : section 8 et exercices 4 et 5</span>
+    <span class="level level-3" lang="en">University: section 8 and exercises 4 and 5</span>
+  </p>
+</header>
+
+<section id="question">
+  <h2><span lang="fr">1. La question</span><span lang="en">1. The question</span></h2>
+  <blockquote>
+    <p lang="fr">Un tireur de 6&nbsp;mm BR tire la Berger 105&nbsp;gr Hybrid Target à 814&nbsp;m/s (2670&nbsp;fps), dans un canon au pas de 1:7,5″ : un tour de rayure en 190,5&nbsp;mm. Son canon est usé. Pour le suivant, l’armurier lui propose un 1:8″, plus courant. Il tire d’avril à octobre, entre 5 et 30&nbsp;°C, à peu près au niveau de la mer. Le 1:8 stabilisera-t-il sa balle&nbsp;?</p>
+    <p lang="en">A 6mm BR shooter fires the Berger 105 gr Hybrid Target at 2670 fps, in a barrel with a 1:7.5″ twist: one turn of the rifling in 7.5 inches. His barrel is worn out. For the next one, the gunsmith offers a 1:8″, more common. He shoots from April to October, between 41 and 86 °F, close to sea level. Will the 1:8 stabilize his bullet?</p>
+  </blockquote>
+  <p lang="fr">Pour répondre, il faut une mesure de la stabilité, une valeur au-delà de laquelle elle est acquise, et savoir comment cette mesure change avec le pas, la balle et l’air. Cette balle est celle de l’exemple complet du <a href="../../doc/ballistics_manual.pdf">manuel du guide</a> (section «&nbsp;Complete Worked Example&nbsp;», étape 2), et la page du wiki <a href="/wiki/doku.php?id=technique:stabilite_gyroscopique">Stabilité gyroscopique et pas de rayure</a> traite le même sujet en référence. Ici, chaque nombre est calculé dans la page.</p>
+  <p lang="en">To answer, a measure of stability is needed, a value beyond which it is secured, and how that measure changes with the twist, the bullet and the air. This bullet is the one of the complete example of the <a href="../../doc/ballistics_manual.pdf">guide’s manual</a> (section “Complete Worked Example”, step 2), and the wiki page <a href="/wiki/doku.php?id=technique:stabilite_gyroscopique">Stabilité gyroscopique et pas de rayure</a> (in French) covers the same subject as a reference. Here, every number is computed in the page.</p>
+</section>
+
+<section id="why">
+  <h2><span lang="fr">2. Pourquoi la balle doit tourner</span><span lang="en">2. Why the bullet must spin</span></h2>
+  <p lang="fr">L’air pousse sur toute la surface de la balle ; la résultante de ces poussées s’applique en un point, le <b>centre de pression</b>. Sur une balle pointue, il se trouve en avant du centre de gravité. Tant que la balle avance exactement dans son axe, rien ne se passe. Mais dès que cet axe s’écarte un peu de la direction du vol, d’un angle qu’on appelle le <b>lacet</b>, la poussée de l’air sur le nez l’écarte davantage : c’est le <b>moment de renversement</b>. Sans rotation, la balle se met en travers en quelques mètres. Une flèche règle le problème par son empennage, qui ramène le centre de pression en arrière ; la balle de fusil, elle, tourne.</p>
+  <p lang="en">The air pushes on the whole surface of the bullet; the resultant of those pushes acts at one point, the <b>centre of pressure</b>. On a pointed bullet, it lies ahead of the centre of gravity. As long as the bullet moves exactly along its axis, nothing happens. But as soon as that axis departs a little from the direction of flight, by an angle called the <b>yaw</b>, the push of the air on the nose turns it further away: this is the <b>overturning moment</b>. Without spin, the bullet turns sideways within a few metres. An arrow solves the problem with its fletching, which moves the centre of pressure back; a rifle bullet spins instead.</p>
+  <p lang="fr">Une toupie qui tourne assez vite ne tombe pas : son poids, qui devrait la renverser, la fait seulement tourner lentement autour de la verticale. C’est la <b>précession</b>. La balle fait de même : le moment de renversement fait tourner son nez autour de la trajectoire au lieu de le rabattre, et ce mouvement s’amortit peu à peu. Encore faut-il qu’elle tourne assez vite. Le <b>facteur de stabilité gyroscopique</b> \(S_g\) compare l’effet de la rotation, qui croît comme son carré, au moment de renversement. La balle est gyroscopiquement stable si \(S_g &gt; 1\).</p>
+  <p lang="en">A top spinning fast enough does not fall: its weight, which should tip it over, only makes it turn slowly around the vertical. This is <b>precession</b>. The bullet does the same: the overturning moment makes its nose turn around the trajectory instead of flipping it, and that motion slowly dies out. It still has to spin fast enough. The <b>gyroscopic stability factor</b> \(S_g\) compares the effect of the spin, which grows as its square, with the overturning moment. The bullet is gyroscopically stable if \(S_g &gt; 1\).</p>
+  <p lang="fr">Le canon impose la rotation : la balle fait un tour chaque fois qu’elle avance d’un pas de rayure. À 814&nbsp;m/s dans un pas de 190,5&nbsp;mm, cela fait 4272 tours par seconde, 256&nbsp;320 tours par minute. Doubler la vitesse doublerait la rotation, mais quadruplerait aussi le moment de renversement, qui croît comme le carré de la vitesse ; le carré de la rotation compense exactement. Au premier ordre, \(S_g\) ne dépend donc pas de la vitesse, mais du pas : de la distance que parcourt la balle pendant un tour, comptée en calibres.</p>
+  <p lang="en">The barrel sets the spin: the bullet turns once each time it travels one twist length. At 2670 fps in a 7.5-inch twist, that is 4272 turns per second, 256,320 rpm. Doubling the velocity would double the spin, but it would also quadruple the overturning moment, which grows as the square of the velocity; the square of the spin makes up for it exactly. To first order, \(S_g\) therefore does not depend on the velocity, but on the twist: the distance the bullet travels during one turn, counted in calibers.</p>
+</section>
+
+<section id="greenhill">
+  <h2><span lang="fr">3. La règle de Greenhill (1879)</span><span lang="en">3. Greenhill’s rule (1879)</span></h2>
+  <p lang="fr">En 1879, Alfred George Greenhill, professeur de mathématiques des officiers d’artillerie à Woolwich, cherche le pas tout juste suffisant pour stabiliser un projectile allongé. Faute de pouvoir calculer les efforts de l’air sur une balle réelle, il l’assimile au seul corps dont l’écoulement était alors connu : un ellipsoïde allongé, dans un fluide lent et sans frottement. Son critère revient à \(S_g = 1\). La forme qu’en connaissent les tireurs, plus tardive (sa plus ancienne mention connue date de 1929), donne directement le pas :</p>
+  <p lang="en">In 1879, Alfred George Greenhill, professor of mathematics to the artillery officers at Woolwich, looked for the twist just sufficient to stabilize an elongated projectile. Unable to compute the forces of the air on a real bullet, he modelled it as the only body whose flow was then known: a prolate spheroid, in a slow, frictionless fluid. His criterion amounts to \(S_g = 1\). The form shooters know, a later one (its earliest known appearance is in 1929), gives the twist directly:</p>
+  \[ T = \frac{150\,d^2}{L}, \]
+  <p lang="fr">où \(T\) est le pas, \(d\) le calibre et \(L\) la longueur de la balle, tous trois en pouces. Pour la 105&nbsp;gr, longue de 31,9&nbsp;mm (1,256″) : \(T = 150 \times 0{,}243^2 / 1{,}256 = 7{,}05\) pouces. La règle ne contient ni la vitesse, ni l’air, ni la masse : la constante 150 vaut pour une balle en alliage de plomb, de densité 10,9. Elle tient pourtant mieux que ses hypothèses : appliquée aux balles modernes, sa forme d’origine correspond à un \(S_g\) de 1,6 à 2 (Miller, 2006).</p>
+  <p lang="en">where \(T\) is the twist, \(d\) the caliber and \(L\) the length of the bullet, all three in inches. For the 105 gr, 1.256 in long: \(T = 150 \times 0.243^2 / 1.256 = 7.05\) inches. The rule contains neither the velocity, nor the air, nor the mass: the constant 150 holds for a lead-alloy bullet of density 10.9. It holds up better than its assumptions, though: applied to modern bullets, its original form corresponds to an \(S_g\) of 1.6 to 2 (Miller, 2006).</p>
+  <p lang="fr">Le 1:7,5″ du tireur est plus lent que le pas de Greenhill, et le 1:8″ davantage encore. Est-ce grave&nbsp;? La règle ne le dit pas : elle donne un pas, pas une marge. Pour mesurer la marge, il faut une formule qui donne \(S_g\) lui-même.</p>
+  <p lang="en">The shooter’s 1:7.5″ is slower than Greenhill’s twist, and the 1:8″ slower still. Does it matter? The rule does not say: it gives a twist, not a margin. To measure the margin, a formula is needed that gives \(S_g\) itself.</p>
+</section>
+
+<section id="miller">
+  <h2><span lang="fr">4. La formule de Miller</span><span lang="en">4. Miller’s formula</span></h2>
+  <p lang="fr">En 2005, Don Miller publie une formule aussi simple que celle de Greenhill, mais qui donne \(S_g\) et tient compte de la vitesse et de l’air :</p>
+  <p lang="en">In 2005, Don Miller published a formula as simple as Greenhill’s, but one that gives \(S_g\) and accounts for the velocity and the air:</p>
+  \[ S_g = \frac{30\,m}{t^2\,d^3\,l\,(1 + l^2)} \cdot \Bigl(\frac{v_0}{2800}\Bigr)^{1/3} \cdot \frac{T}{T_0} \cdot \frac{P_0}{P}, \]
+  <p lang="fr">où \(m\) est la masse en grains, \(t\) le pas en calibres par tour (le pas en pouces divisé par le calibre), \(d\) le calibre en pouces, \(l\) la longueur en calibres, \(v_0\) la vitesse initiale en pieds par seconde, \(T\) et \(P\) la température et la pression de l’air, \(T_0\) = 15&nbsp;°C et \(P_0\) = 1013,25&nbsp;hPa celles de l’atmosphère standard. La température entre en kelvins : c’est un rapport de températures absolues.</p>
+  <p lang="en">where \(m\) is the mass in grains, \(t\) the twist in calibers per turn (the twist in inches divided by the caliber), \(d\) the caliber in inches, \(l\) the length in calibers, \(v_0\) the muzzle velocity in feet per second, \(T\) and \(P\) the temperature and pressure of the air, \(T_0\) = 59 °F and \(P_0\) = 29.92 inHg those of the standard atmosphere. The temperature enters in degrees Rankine (°F + 459.67): it is a ratio of absolute temperatures.</p>
+  <p lang="fr">Pour la 105&nbsp;gr : \(l = 1{,}256 / 0{,}243 = 5{,}169\) calibres, \(t = 7{,}5 / 0{,}243 = 30{,}86\) calibres par tour, et dans l’air standard</p>
+  <p lang="en">For the 105 gr: \(l = 1.256 / 0.243 = 5.169\) calibers, \(t = 7.5 / 0.243 = 30.86\) calibers per turn, and in standard air</p>
+  <div lang="fr">\[ S_g = \frac{30 \times 105}{30{,}86^2 \times 0{,}243^3 \times 5{,}169 \times (1 + 5{,}169^2)} \times \Bigl(\frac{2670}{2800}\Bigr)^{1/3} = 1{,}609 \times 0{,}984 = 1{,}58 . \]</div>
+  <div lang="en">\[ S_g = \frac{30 \times 105}{30.86^2 \times 0.243^3 \times 5.169 \times (1 + 5.169^2)} \times \Bigl(\frac{2670}{2800}\Bigr)^{1/3} = 1.609 \times 0.984 = 1.58 . \]</div>
+  <p lang="fr">Le même calcul au pas de 1:8″ donne 1,39. Le rapport suffit d’ailleurs : \(S_g\) varie comme \(1/t^2\), donc passer de 7,5 à 8&nbsp;pouces le divise par \((8/7{,}5)^2 = 1{,}14\).</p>
+  <p lang="en">The same computation for a 1:8″ twist gives 1.39. The ratio is enough, in fact: \(S_g\) varies as \(1/t^2\), so going from 7.5 to 8 inches divides it by \((8/7.5)^2 = 1.14\).</p>
+  <div class="runnable" data-src="examples/miller"></div>
+  <p lang="fr">Que valent ces nombres&nbsp;? Les mesures de Bryan Litz donnent les seuils qu’on emploie aujourd’hui :</p>
+  <p lang="en">What are these numbers worth? Bryan Litz’s measurements give the thresholds used today:</p>
+  <ul lang="fr">
+    <li>\(S_g &lt; 1\) : la balle bascule.</li>
+    <li>De 1 à 1,5 : stabilité marginale. La balle vole pointe en avant, mais avec un mouvement résiduel de lacet qui lui coûte du coefficient balistique : 9&nbsp;% à \(S_g = 1{,}2\) pour une .30 de 185&nbsp;gr, 12&nbsp;% à \(S_g = 1{,}07\) pour une 6&nbsp;mm de 95&nbsp;gr.</li>
+    <li>\(S_g \ge 1{,}5\) : la balle réalise son coefficient balistique annoncé. C’est le seuil que recommande Litz.</li>
+  </ul>
+  <ul lang="en">
+    <li>\(S_g &lt; 1\): the bullet tumbles.</li>
+    <li>From 1 to 1.5: marginal stability. The bullet flies point first, but with a residual yawing motion that costs it ballistic coefficient: 9 % at \(S_g = 1.2\) for a .30 caliber 185 gr, 12 % at \(S_g = 1.07\) for a 6mm 95 gr.</li>
+    <li>\(S_g \ge 1.5\): the bullet achieves its advertised ballistic coefficient. This is the threshold Litz recommends.</li>
+  </ul>
+  <p lang="fr">Avec son 1:7,5″, le tireur est à 1,58 : au-dessus du seuil, mais sans grande marge. Avec un 1:8″, il serait à 1,39 : sa balle volerait droit, mais en perdant un peu de son coefficient balistique.</p>
+  <p lang="en">With his 1:7.5″, the shooter is at 1.58: above the threshold, without much margin. With a 1:8″, he would be at 1.39: his bullet would fly straight, but lose some of its ballistic coefficient.</p>
+  <figure class="fig" data-fig="twist">
+    <div class="fig-body"></div>
+    <figcaption>
+      <span lang="fr">La formule de Miller, calculée dans la page. La courbe donne \(S_g\) en fonction du pas pour la balle choisie, le point celui du pas réglé ; le trait pointillé marque le pas de Greenhill. Sous 1, la balle bascule ; entre 1 et 1,5, elle perd du coefficient balistique ; au-dessus, elle le réalise. La température et l’altitude se règlent dans la figure de la section 5.</span>
+      <span lang="en">Miller’s formula, computed in the page. The curve gives \(S_g\) against the twist for the chosen bullet, the dot the one of the twist set; the dotted line marks Greenhill’s twist. Below 1, the bullet tumbles; between 1 and 1.5, it loses ballistic coefficient; above, it achieves it. Temperature and altitude are set in the figure of section 5.</span>
+    </figcaption>
+  </figure>
+</section>
+
+<section id="air">
+  <h2><span lang="fr">5. Le froid, l’altitude et la vitesse</span><span lang="en">5. Cold, altitude and velocity</span></h2>
+  <p lang="fr">Les deux derniers facteurs de la formule corrigent pour l’air. Le moment de renversement est proportionnel à la masse volumique de l’air \(\rho\), et pour un gaz \(\rho \propto P/T\). \(S_g\), qui lui est inversement proportionnel, varie donc comme \(T/P\) : l’air froid et dense est le cas défavorable, l’air chaud ou raréfié augmente \(S_g\). Le sens est facile à inverser par mégarde : c’est bien \(T/T_0\), et non \(T_0/T\).</p>
+  <p lang="en">The last two factors of the formula correct for the air. The overturning moment is proportional to the air density \(\rho\), and for a gas \(\rho \propto P/T\). \(S_g\), being inversely proportional to it, therefore varies as \(T/P\): cold, dense air is the unfavourable case, warm or thin air raises \(S_g\). The direction is easy to get wrong: it is indeed \(T/T_0\), not \(T_0/T\).</p>
+  <p lang="fr">Entre 30 et −10&nbsp;°C, la température absolue passe de 303 à 263&nbsp;K : 13&nbsp;% de moins, et autant de \(S_g\) en moins. Au niveau de la mer, le 1:7,5″ passe de 1,67 à 1,45, et garde \(S_g \ge 1{,}5\) jusqu’à 0&nbsp;°C environ. Le 1:8″ n’atteint 1,5 qu’au-dessus de 37&nbsp;°C.</p>
+  <p lang="en">Between 86 and 14 °F, the absolute temperature falls from 546 to 474 °R: 13 % less, and as much less \(S_g\). At sea level, the 1:7.5″ goes from 1.67 to 1.45, and keeps \(S_g \ge 1.5\) down to about 32 °F. The 1:8″ reaches 1.5 only above 99 °F.</p>
+  <p lang="fr">L’altitude joue dans l’autre sens. À 1000&nbsp;m, la pression de l’atmosphère standard n’est plus que de 899&nbsp;hPa, et le 1:8″ y donne 1,57 à 15&nbsp;°C. La pression à employer est celle du lieu, la pression absolue de la station, et non la pression «&nbsp;ramenée au niveau de la mer&nbsp;» des bulletins météo, qui effacerait justement l’effet de l’altitude.</p>
+  <p lang="en">Altitude works the other way. At 3000 ft, the pressure of the standard atmosphere is down to 26.82 inHg, and the 1:8″ gives 1.55 there at 59 °F. The pressure to use is that of the place, the absolute station pressure, not the pressure “corrected to sea level” of weather reports, which removes precisely the effect of altitude.</p>
+  <p lang="fr">La vitesse, enfin, compte peu, puisqu’elle n’entre que par une racine cubique : un canon plus court, qui ferait perdre 52&nbsp;m/s (170&nbsp;fps), ne retirerait que 2&nbsp;% de \(S_g\), de 1,58 à 1,55.</p>
+  <p lang="en">Velocity, finally, matters little, since it only enters through a cube root: a shorter barrel losing 170 fps would take only 2 % off \(S_g\), from 1.58 to 1.55.</p>
+  <figure class="fig" data-fig="season">
+    <div class="fig-body"></div>
+    <figcaption>
+      <span lang="fr">Le même calcul en fonction de la température, pour la balle et le pas réglés dans la figure précédente, et pour deux pas voisins à un demi-pouce. La ligne pointillée marque \(S_g = 1{,}5\) ; chaque courbe la franchit à la température indiquée. L’altitude change la pression, celle de l’atmosphère standard ; la température déplace le repère vertical, et change aussi la courbe de la section 4.</span>
+      <span lang="en">The same computation against temperature, for the bullet and twist set in the previous figure, and for two neighbouring twists half an inch apart. The dotted line marks \(S_g = 1.5\); each curve crosses it at the temperature shown. Altitude changes the pressure, that of the standard atmosphere; temperature moves the vertical marker, and also changes the curve of section 4.</span>
+    </figcaption>
+  </figure>
+  <div class="runnable" data-src="examples/conditions"></div>
+</section>
+
+<section id="twist">
+  <h2><span lang="fr">6. Le pas qu’il faut</span><span lang="en">6. The twist it takes</span></h2>
+  <p lang="fr">Puisque \(S_g \propto 1/t^2\), le pas qui donne une valeur \(S\) se déduit de n’importe quel pas connu : \(t = t_0 \sqrt{S_{g,0}/S}\). Pour la 105&nbsp;gr, dans l’air standard, il faut un tour en 7,71″ (196&nbsp;mm) pour \(S_g = 1{,}5\), et en 6,67″ (170&nbsp;mm) pour \(S_g = 2\).</p>
+  <p lang="en">Since \(S_g \propto 1/t^2\), the twist that gives a value \(S\) follows from any known twist: \(t = t_0 \sqrt{S_{g,0}/S}\). For the 105 gr, in standard air, it takes one turn in 7.71″ for \(S_g = 1.5\), and in 6.67″ for \(S_g = 2\).</p>
+  <p lang="fr">Miller recommande de choisir le pas pour \(S_g = 2\) aux conditions standard plutôt que pour 1,5 aux conditions du jour : la marge absorbe le froid, et les écarts de longueur d’un lot de balles à l’autre. Le pas courant le plus proche, 1:7″, donne 1,82, et garde \(S_g \ge 1{,}5\) jusqu’à −35&nbsp;°C.</p>
+  <p lang="en">Miller recommends choosing the twist for \(S_g = 2\) at standard conditions rather than for 1.5 on the day: the margin absorbs the cold, and the differences in length from one lot of bullets to the next. The nearest usual twist, 1:7″, gives 1.82, and keeps \(S_g \ge 1.5\) down to −32 °F.</p>
+  <p lang="fr">Et un pas trop rapide&nbsp;? On a longtemps craint la «&nbsp;sur-stabilisation&nbsp;» : une balle trop raide ne suivrait pas la courbure de sa trajectoire. Les mesures au radar Doppler ne la confirment pas : en tir tendu, un \(S_g\) plus élevé réduit plutôt la traînée. Le prix d’un pas rapide est ailleurs. La dérive gyroscopique d’une balle donnée croît comme \(\sqrt{S_g}\), c’est-à-dire comme la rotation : passer du 1:8″ au 1:7,5″ l’augmente de 7&nbsp;%, un écart constant qui se corrige comme tout le reste. Et aux très grandes vitesses de rotation, une balle à chemise mince peut éclater en vol, ce qui concerne surtout les balles légères de .224 tirées au-delà de 1070&nbsp;m/s (3500&nbsp;fps) en 1:7″, à plus de 360&nbsp;000 tours par minute.</p>
+  <p lang="en">And a twist that is too fast? “Over-stabilization” was long feared: a bullet too stiff would not follow the curve of its trajectory. Doppler radar measurements do not bear it out: in flat fire, a higher \(S_g\) rather reduces drag. The price of a fast twist lies elsewhere. The spin drift of a given bullet grows as \(\sqrt{S_g}\), that is as the spin: going from the 1:8″ to the 1:7.5″ raises it by 7 %, a constant offset corrected like everything else. And at very high spin rates, a thin-jacketed bullet can come apart in flight, which mostly concerns light .224 bullets fired beyond 3500 fps in a 1:7″, at more than 360,000 rpm.</p>
+  <p lang="fr">La réponse au tireur, donc. Au niveau de la mer, entre 5 et 30&nbsp;°C, son 1:7,5″ donne un \(S_g\) de 1,53 à 1,67 : au-dessus du seuil toute la saison. Le 1:8″ donnerait de 1,34 à 1,46 : marginal toute la saison, et d’autant plus qu’il fait froid. La balle volerait droit, mais perdrait un peu de son coefficient balistique, ce qui se voit à longue distance par une chute plus forte que celle de la table. Entre deux pas, mieux vaut le plus rapide : trop lent coûte du coefficient balistique qu’on ne récupère pas, trop rapide ne coûte qu’une dérive un peu plus forte, qui se corrige.</p>
+  <p lang="en">The answer to the shooter, then. At sea level, between 41 and 86 °F, his 1:7.5″ gives an \(S_g\) of 1.53 to 1.67: above the threshold all season. The 1:8″ would give 1.34 to 1.46: marginal all season, and the more so the colder it is. The bullet would fly straight, but lose some of its ballistic coefficient, which shows at long range as more drop than the table predicts. Between two twists, the faster is the better choice: too slow costs ballistic coefficient that cannot be recovered, too fast costs only a little more spin drift, which is corrected.</p>
+  <div class="runnable" data-src="examples/pas"></div>
+</section>
+
+<section id="limits">
+  <h2><span lang="fr">7. Ce que \(S_g\) ne dit pas</span><span lang="en">7. What \(S_g\) does not tell</span></h2>
+  <p lang="fr"><b>La longueur, pas le poids.</b> La formule veut la longueur de la balle, et c’est le poids qui est écrit sur la boîte. La bibliothèque du guide sait estimer l’une d’après l’autre pour des balles de match chemisées : 31,2&nbsp;mm (1,227″) pour 105&nbsp;gr en 6&nbsp;mm, 2,3&nbsp;% de moins que la longueur que publie Berger. Avec cette longueur, \(S_g\) vaudrait 1,69 au lieu de 1,58 : l’estimation rassure à tort. \(S_g\) varie à peu près comme \(l^{-3}\), si bien que 6&nbsp;% d’erreur sur la longueur font de −16 à +20&nbsp;% sur \(S_g\). Les balles monoblocs en cuivre, moins denses, sont plus longues à poids égal : 8&nbsp;% pour une Barnes TSX de 168&nbsp;gr en .308, soit 20&nbsp;% de \(S_g\) en moins. Les balles à pointe plastique, au contraire, sont moins exigeantes que leur longueur ne le dit, et Courtney et Miller (2012) amendent la formule pour elles. La longueur publiée par le fabricant prime sur toute estimation.</p>
+  <p lang="en"><b>Length, not weight.</b> The formula wants the length of the bullet, and the box gives its weight. The guide’s library can estimate one from the other for jacketed match bullets: 1.227 in for 105 gr in 6mm, 2.3 % less than the length Berger publishes. With that length, \(S_g\) would be 1.69 instead of 1.58: the estimate reassures wrongly. \(S_g\) varies roughly as \(l^{-3}\), so that a 6 % error in length makes −16 to +20 % in \(S_g\). Monolithic copper bullets, less dense, are longer for the same weight: 8 % for a Barnes TSX 168 gr in .308, that is 20 % less \(S_g\). Plastic-tipped bullets, on the contrary, are less demanding than their length suggests, and Courtney and Miller (2012) amend the formula for them. The length published by the maker comes before any estimate.</p>
+  <p lang="fr"><b>Le long du vol.</b> \(S_g\) n’est pas constant : il croît, parce que la balle perd sa vitesse bien plus vite que sa rotation. Sur la .308 de 168&nbsp;gr de McCoy, il passe de 1,7 à la bouche à 5,8 à 914&nbsp;m (1000 verges). La valeur de Miller, celle de la bouche, est donc le minimum du vol.</p>
+  <p lang="en"><b>Along the flight.</b> \(S_g\) is not constant: it grows, because the bullet loses its velocity much faster than its spin. On McCoy’s .308 168 gr, it goes from 1.7 at the muzzle to 5.8 at 1000 yards. Miller’s value, the muzzle one, is therefore the minimum of the flight.</p>
+  <p lang="fr"><b>La stabilité dynamique.</b> \(S_g &gt; 1\) dit que le lacet ne grandit pas sous l’effet du moment de renversement ; il ne dit pas qu’il s’amortit. Cela dépend d’autres efforts, dont certains changent de signe au passage du transsonique, vers Mach&nbsp;1 : une balle bien stable gyroscopiquement peut y devenir dynamiquement instable, et disperser. C’est une condition de plus, que la section 8 écrit, et qu’aucune règle simple ne remplace.</p>
+  <p lang="en"><b>Dynamic stability.</b> \(S_g &gt; 1\) says that the yaw does not grow under the overturning moment; it does not say that it dies out. That depends on other forces and moments, some of which change sign through the transonic, near Mach 1: a bullet well stabilized gyroscopically can become dynamically unstable there, and scatter. It is one more condition, which section 8 writes down, and which no simple rule replaces.</p>
+</section>
+
+<section id="theory" class="advanced">
+  <h2><span lang="fr">8. D’où vient la formule de Miller</span><span lang="en">8. Where Miller’s formula comes from</span></h2>
+  <p lang="fr">Notons \(\xi\) le lacet complexe (l’angle entre l’axe de la balle et sa vitesse, sa direction portée par l’argument), \(I_x\) et \(I_y\) les moments d’inertie axial et transversal de la balle, \(p\) sa vitesse de rotation, et \(M_\alpha\) la pente du moment de renversement en fonction du lacet. Sans amortissement, la théorie linéaire du vol (McCoy) donne</p>
+  <p lang="en">Write \(\xi\) for the complex yaw (the angle between the axis of the bullet and its velocity, its direction carried by the argument), \(I_x\) and \(I_y\) for the axial and transverse moments of inertia of the bullet, \(p\) for its spin rate, and \(M_\alpha\) for the slope of the overturning moment against yaw. Without damping, the linear theory of flight (McCoy) gives</p>
+  \[ I_y\,\ddot\xi - i\,I_x\,p\,\dot\xi - M_\alpha\,\xi = 0, \qquad M_\alpha = \tfrac12\,\rho\,v^2 A\,d\,C_{M_\alpha}, \]
+  <p lang="fr">où \(A = \pi d^2/4\) est la section de la balle et \(C_{M_\alpha}\) le coefficient du moment de renversement. En cherchant \(\xi = e^{i\omega t}\) :</p>
+  <p lang="en">where \(A = \pi d^2/4\) is the cross-section of the bullet and \(C_{M_\alpha}\) the overturning moment coefficient. Trying \(\xi = e^{i\omega t}\):</p>
+  \[ I_y\,\omega^2 - I_x\,p\,\omega + M_\alpha = 0, \qquad \omega = \frac{I_x\,p \pm \sqrt{I_x^2 p^2 - 4\,I_y M_\alpha}}{2\,I_y} . \]
+  <p lang="fr">Si le discriminant est positif, les deux fréquences sont réelles : le nez décrit deux mouvements circulaires superposés, la nutation, rapide, et la précession, lente, celle de la toupie. S’il est négatif, l’une des racines a une partie imaginaire négative, et \(e^{i\omega t}\) croît exponentiellement : la balle bascule. La condition de stabilité s’écrit donc</p>
+  <p lang="en">If the discriminant is positive, both frequencies are real: the nose traces two superposed circular motions, the fast nutation and the slow precession, the top’s. If it is negative, one root has a negative imaginary part, and \(e^{i\omega t}\) grows exponentially: the bullet tumbles. The stability condition is therefore</p>
+  \[ S_g = \frac{I_x^2\,p^2}{4\,I_y\,M_\alpha} = \frac{I_x^2\,p^2}{2\,\rho\,A\,d\,I_y\,v^2\,C_{M_\alpha}} &gt; 1, \]
+  <p lang="fr">la forme exacte que donne le manuel. La formule de Miller en découle par proportionnalités. Le moment d’inertie axial est \(I_x = k_x m d^2\) ; le transversal, \(I_y = k_y m d^2 (1 + l^2)\), croît avec le carré de la longueur ; le moment de renversement croît avec la distance entre le centre de pression et le centre de gravité, \(C_{M_\alpha} = c\,l\) ; et la rotation est \(p = 2\pi v/(t\,d)\). En substituant :</p>
+  <p lang="en">the exact form the manual gives. Miller’s formula follows from it by proportionalities. The axial moment of inertia is \(I_x = k_x m d^2\); the transverse one, \(I_y = k_y m d^2 (1 + l^2)\), grows with the square of the length; the overturning moment grows with the distance between the centre of pressure and the centre of gravity, \(C_{M_\alpha} = c\,l\); and the spin is \(p = 2\pi v/(t\,d)\). Substituting:</p>
+  \[ S_g = \frac{8\pi k_x^2}{k_y\,c} \cdot \frac{m}{\rho\,t^2\,d^3\,l\,(1 + l^2)} . \]
+  <p lang="fr">La vitesse s’est éliminée, comme l’annonçait la section 2, et \(\rho\) est au dénominateur, comme le dit la section 5. La constante, 30 dans les unités de Miller et l’air standard, vient de balles dont on connaissait la stabilité, et le facteur \((v_0/2800)^{1/3}\) est un ajustement empirique : \(C_{M_\alpha}\) varie un peu avec le nombre de Mach.</p>
+  <p lang="en">The velocity has cancelled, as section 2 said it would, and \(\rho\) is in the denominator, as section 5 says. The constant, 30 in Miller’s units and standard air, comes from bullets whose stability was known, and the factor \((v_0/2800)^{1/3}\) is an empirical adjustment: \(C_{M_\alpha}\) varies a little with the Mach number.</p>
+  <p lang="fr">Avec l’amortissement, l’équation gagne des termes venant de la portance, de la force de Magnus et des moments d’amortissement. McCoy en tire un facteur de stabilité dynamique \(S_d\), et la condition complète \(1/S_g &lt; S_d\,(2 - S_d)\) : elle exige \(S_g &gt; 1\) et \(0 &lt; S_d &lt; 2\), et plus \(S_d\) s’écarte de 1, plus \(S_g\) doit être grand (manuel, section «&nbsp;Stability Revisited from 6-DOF Theory&nbsp;»).</p>
+  <p lang="en">With damping, the equation gains terms from lift, the Magnus force and the damping moments. McCoy derives from it a dynamic stability factor \(S_d\), and the full condition \(1/S_g &lt; S_d\,(2 - S_d)\): it requires \(S_g &gt; 1\) and \(0 &lt; S_d &lt; 2\), and the further \(S_d\) lies from 1, the larger \(S_g\) must be (manual, section “Stability Revisited from 6-DOF Theory”).</p>
+</section>
+
+<section id="takeaways" class="takeaways">
+  <h2><span lang="fr">À retenir</span><span lang="en">Takeaways</span></h2>
+  <ul lang="fr">
+    <li>\(S_g\) mesure la marge gyroscopique : la balle bascule sous 1, perd du coefficient balistique entre 1 et 1,5, le réalise au-dessus.</li>
+    <li>Le pas entre au carré : \(S_g \propto 1/t^2\). Passer du 1:7,5″ au 1:8″ retire 12&nbsp;% de \(S_g\).</li>
+    <li>La longueur de la balle compte bien plus que son poids : \(S_g\) varie à peu près comme \(l^{-3}\). Il faut la longueur publiée.</li>
+    <li>La vitesse compte peu, l’air beaucoup : \(S_g \propto T/P\). Le cas défavorable est le jour le plus froid, au niveau de la mer.</li>
+    <li>La valeur de Miller est celle de la bouche, le minimum du vol ; la stabilité dynamique, au passage du transsonique, est une autre condition.</li>
+    <li>Entre deux pas, le plus rapide.</li>
+  </ul>
+  <ul lang="en">
+    <li>\(S_g\) measures the gyroscopic margin: the bullet tumbles below 1, loses ballistic coefficient between 1 and 1.5, achieves it above.</li>
+    <li>The twist enters squared: \(S_g \propto 1/t^2\). Going from the 1:7.5″ to the 1:8″ takes 12 % off \(S_g\).</li>
+    <li>The length of the bullet matters far more than its weight: \(S_g\) varies roughly as \(l^{-3}\). The published length is needed.</li>
+    <li>Velocity matters little, the air a great deal: \(S_g \propto T/P\). The unfavourable case is the coldest day, at sea level.</li>
+    <li>Miller’s value is the muzzle one, the minimum of the flight; dynamic stability, through the transonic, is another condition.</li>
+    <li>Between two twists, the faster.</li>
+  </ul>
+</section>
+
+<section id="exercises">
+  <h2><span lang="fr">Exercices</span><span lang="en">Exercises</span></h2>
+  <ol class="exercises">
+    <li>
+      <p lang="fr">Une carabine en .223 Rem au pas de 1:9″, le plus répandu sur les carabines de série, peut-elle tirer la Sierra 77&nbsp;gr MatchKing (25,3&nbsp;mm, 0,996″) à 838&nbsp;m/s (2750&nbsp;fps)&nbsp;? Et en 1:8″, en 1:7″&nbsp;? Le premier exemple se modifie pour le calculer.</p>
+      <p lang="en">Can a .223 Rem rifle with a 1:9″ twist, the most common on factory rifles, shoot the Sierra 77 gr MatchKing (0.996 in) at 2750 fps? And in a 1:8″, in a 1:7″? The first example can be changed to compute it.</p>
+      <details><summary><span lang="fr">Solution</span><span lang="en">Solution</span></summary>
+        <p lang="fr">\(S_g\) = 1,37 en 1:9″, 1,73 en 1:8″, 2,27 en 1:7″. Le 1:9″ tire la 77&nbsp;gr, mais en stabilité marginale : même par 30&nbsp;°C, il ne dépasse pas 1,44 au niveau de la mer, et la balle y perd du coefficient balistique. Le 1:8″ suffit ; le 1:7″ des armes en 5,56&nbsp;mm modernes laisse une marge large.</p>
+        <p lang="en">\(S_g\) = 1.37 in the 1:9″, 1.73 in the 1:8″, 2.27 in the 1:7″. The 1:9″ shoots the 77 gr, but with marginal stability: even at 86 °F it stays at 1.44 at sea level, and the bullet loses ballistic coefficient. The 1:8″ is enough; the 1:7″ of modern 5.56 mm rifles leaves a wide margin.</p>
+      </details>
+    </li>
+    <li>
+      <p lang="fr">Le tireur de la question part tirer à 1000&nbsp;m d’altitude, avec le 1:8″. Jusqu’à quelle température sa balle y garde-t-elle \(S_g \ge 1{,}5\)&nbsp;?</p>
+      <p lang="en">The shooter of the question goes to shoot at 3000 ft, with the 1:8″. Down to what temperature does his bullet keep \(S_g \ge 1.5\) there?</p>
+      <details><summary><span lang="fr">Solution</span><span lang="en">Solution</span></summary>
+        <p lang="fr">À 1000&nbsp;m et 15&nbsp;°C, \(S_g\) = 1,57. Il varie comme la température absolue : il vaut 1,5 à \(288{,}15 \times 1{,}5 / 1{,}569 = 275{,}5\)&nbsp;K, soit 2&nbsp;°C environ. En altitude, le 1:8″ suffit donc tant qu’il ne gèle pas ; au niveau de la mer, il faudrait 37&nbsp;°C.</p>
+        <p lang="en">At 3000 ft and 59 °F, \(S_g\) = 1.55. It varies as the absolute temperature: it is 1.5 at \(518.67 \times 1.5 / 1.553 = 501\) °R, about 41 °F. At altitude, the 1:8″ is therefore enough as long as it is not cold; at sea level, it would take 99 °F.</p>
+      </details>
+    </li>
+    <li>
+      <p lang="fr">Certaines sources portent la constante de Greenhill à 180 au-dessus de 2800&nbsp;fps. Pour la même 105&nbsp;gr tirée plus vite, à 899&nbsp;m/s (2950&nbsp;fps), quel pas cette variante donne-t-elle, et que vaut \(S_g\) à ce pas&nbsp;? Et avec la constante 150&nbsp;?</p>
+      <p lang="en">Some sources raise Greenhill’s constant to 180 above 2800 fps. For the same 105 gr fired faster, at 2950 fps, what twist does this variant give, and what is \(S_g\) at that twist? And with the constant 150?</p>
+      <details><summary><span lang="fr">Solution</span><span lang="en">Solution</span></summary>
+        <p lang="fr">La variante donne \(180 \times 0{,}243^2 / 1{,}256 = 8{,}46\) pouces, où \(S_g\) = 1,29 : sous le seuil de 1,5. La constante 150 donne 7,05 pouces et \(S_g\) = 1,85. La variante n’est pas de Greenhill, et elle prescrit ici un pas trop lent : la règle d’origine ne contient aucune vitesse, et ces corrections arbitraires ne suivent pas la variation réelle du moment de renversement (manuel, annexe «&nbsp;Greenhill’s Formula and Twist Rate Selection&nbsp;»).</p>
+        <p lang="en">The variant gives \(180 \times 0.243^2 / 1.256 = 8.46\) inches, where \(S_g\) = 1.29: below the 1.5 threshold. The constant 150 gives 7.05 inches and \(S_g\) = 1.85. The variant is not Greenhill’s, and here it prescribes too slow a twist: the original rule contains no velocity, and such arbitrary corrections do not follow the real variation of the overturning moment (manual, appendix “Greenhill’s Formula and Twist Rate Selection”).</p>
+      </details>
+    </li>
+    <li class="advanced">
+      <p lang="fr">À masse fixée, montrer que \(\mathrm{d}\ln S_g / \mathrm{d}\ln l = -(1 + 3l^2)/(1 + l^2)\), et l’évaluer pour la 105&nbsp;gr. Comparer ce que donne cette approximation au premier ordre pour une erreur de ±6&nbsp;% sur la longueur au calcul exact.</p>
+      <p lang="en">At fixed mass, show that \(\mathrm{d}\ln S_g / \mathrm{d}\ln l = -(1 + 3l^2)/(1 + l^2)\), and evaluate it for the 105 gr. Compare what this first-order approximation gives for a ±6 % error in length with the exact computation.</p>
+      <details><summary><span lang="fr">Solution</span><span lang="en">Solution</span></summary>
+        <p lang="fr">\(S_g \propto 1/(l + l^3)\), donc \(\mathrm{d}\ln S_g/\mathrm{d}\ln l = -l\,(1 + 3l^2)/(l + l^3) = -(1 + 3l^2)/(1 + l^2)\). À \(l = 5{,}169\), cela vaut −2,93 : proche de −3 dès que \(l^2 \gg 1\), d’où le \(l^{-3}\) de la section 7. Au premier ordre, ±6&nbsp;% de longueur font ∓17,6&nbsp;% de \(S_g\) ; le calcul exact donne −16&nbsp;% pour une balle 6&nbsp;% plus longue et +20&nbsp;% pour une balle 6&nbsp;% plus courte. L’écart est asymétrique parce que \(S_g\) est convexe en \(l\).</p>
+        <p lang="en">\(S_g \propto 1/(l + l^3)\), hence \(\mathrm{d}\ln S_g/\mathrm{d}\ln l = -l\,(1 + 3l^2)/(l + l^3) = -(1 + 3l^2)/(1 + l^2)\). At \(l = 5.169\), it is −2.93: close to −3 as soon as \(l^2 \gg 1\), hence the \(l^{-3}\) of section 7. To first order, ±6 % in length makes ∓17.6 % in \(S_g\); the exact computation gives −16 % for a bullet 6 % longer and +20 % for one 6 % shorter. The gap is asymmetric because \(S_g\) is convex in \(l\).</p>
+      </details>
+    </li>
+    <li class="advanced">
+      <p lang="fr">Avec les deux fréquences de la section 8, exprimer le rapport \(\omega_{\text{rapide}}/\omega_{\text{lente}}\) en fonction de \(S_g\) seul. Que vaut-il pour \(S_g = 1{,}58\)&nbsp;? Que devient-il quand \(S_g \to 1\), et quand \(S_g\) est grand&nbsp;?</p>
+      <p lang="en">With the two frequencies of section 8, express the ratio \(\omega_{\text{fast}}/\omega_{\text{slow}}\) in terms of \(S_g\) alone. What is it for \(S_g = 1.58\)? What does it become as \(S_g \to 1\), and when \(S_g\) is large?</p>
+      <details><summary><span lang="fr">Solution</span><span lang="en">Solution</span></summary>
+        <p lang="fr">\(\omega_\pm = \frac{I_x p}{2 I_y}\bigl(1 \pm \sqrt{1 - 1/S_g}\bigr)\), donc le rapport vaut \(\bigl(1 + \sqrt{1 - 1/S_g}\bigr)/\bigl(1 - \sqrt{1 - 1/S_g}\bigr)\), soit 4,09 pour \(S_g = 1{,}58\). Quand \(S_g \to 1\), la racine tend vers 0 et le rapport vers 1 : les deux mouvements se confondent, puis deviennent complexes sous 1, et la balle bascule. Quand \(S_g\) est grand, \(\sqrt{1 - 1/S_g} \approx 1 - 1/(2S_g)\) et le rapport tend vers \(4\,S_g\) : la nutation devient très rapide devant la précession.</p>
+        <p lang="en">\(\omega_\pm = \frac{I_x p}{2 I_y}\bigl(1 \pm \sqrt{1 - 1/S_g}\bigr)\), so the ratio is \(\bigl(1 + \sqrt{1 - 1/S_g}\bigr)/\bigl(1 - \sqrt{1 - 1/S_g}\bigr)\), that is 4.09 for \(S_g = 1.58\). As \(S_g \to 1\), the root tends to 0 and the ratio to 1: the two motions merge, then turn complex below 1, and the bullet tumbles. When \(S_g\) is large, \(\sqrt{1 - 1/S_g} \approx 1 - 1/(2S_g)\) and the ratio tends to \(4\,S_g\): nutation becomes very fast compared with precession.</p>
+      </details>
+    </li>
+  </ol>
+</section>
+
+<section id="code">
+  <h2><span lang="fr">Le code de la leçon</span><span lang="en">The code of the lesson</span></h2>
+  <p lang="fr">Tout le code de cette page est dans le dépôt <a href="https://github.com/fbastin/BallisticsGuide">BallisticsGuide</a>, à côté du manuel et du solveur : les calculs dans <a href="stabilite.mjs" target="_blank"><code>lessons/02-stabilite/stabilite.mjs</code></a>, les exemples dans <code>lessons/02-stabilite/examples/</code>, et les tests, qui vérifient chaque nombre de la page contre le manuel et la page du wiki, dans <a href="stabilite.test.mjs" target="_blank"><code>stabilite.test.mjs</code></a>. La physique n’est pas réécrite : la formule de Miller, son inverse et la règle de Greenhill sont celles de <code>src/CompetitionBallistics.js</code>, qu’emploient le calculateur et l’outil de pas du site. Avec Node.js 20 ou plus récent, <code>node --test lessons/</code> lance les tests, et <code>node lessons/02-stabilite/examples/miller.fr.mjs</code> exécute un exemple.</p>
+  <p lang="en">All the code of this page is in the <a href="https://github.com/fbastin/BallisticsGuide">BallisticsGuide</a> repository, next to the manual and the solver: the computations in <a href="stabilite.mjs" target="_blank"><code>lessons/02-stabilite/stabilite.mjs</code></a>, the examples in <code>lessons/02-stabilite/examples/</code>, and the tests, which check every number of the page against the manual and the wiki page, in <a href="stabilite.test.mjs" target="_blank"><code>stabilite.test.mjs</code></a>. The physics is not rewritten: Miller’s formula, its inverse and Greenhill’s rule are those of <code>src/CompetitionBallistics.js</code>, used by the site’s calculator and twist tool. With Node.js 20 or later, <code>node --test lessons/</code> runs the tests, and <code>node lessons/02-stabilite/examples/miller.en.mjs</code> runs an example.</p>
+</section>
+
+<section id="references">
+  <h2><span lang="fr">Pour aller plus loin</span><span lang="en">Further reading</span></h2>
+  <ul class="refs">
+    <li><span lang="fr">Le <a href="../../doc/ballistics_manual.pdf">manuel du guide</a> : section «&nbsp;Gyroscopic Stability Factor&nbsp;» (formule de Miller, seuils), annexe «&nbsp;Greenhill’s Formula and Twist Rate Selection&nbsp;», section «&nbsp;Stability Revisited from 6-DOF Theory&nbsp;» (forme exacte, stabilité dynamique), et l’exemple complet en 6&nbsp;mm BR, étape 2.</span><span lang="en">The <a href="../../doc/ballistics_manual.pdf">guide’s manual</a>: section “Gyroscopic Stability Factor” (Miller’s formula, thresholds), appendix “Greenhill’s Formula and Twist Rate Selection”, section “Stability Revisited from 6-DOF Theory” (exact form, dynamic stability), and the complete 6mm BR example, step 2.</span></li>
+    <li><span lang="fr">Le wiki : <a href="/wiki/doku.php?id=technique:stabilite_gyroscopique">Stabilité gyroscopique et pas de rayure</a>, avec les pas courants et la dérive gyroscopique ; l’outil <a href="/pas-de-rayure.php">Pas de rayure &amp; stabilité</a>, qui fait ces calculs dans les deux sens.</span><span lang="en">The wiki: <a href="/wiki/doku.php?id=technique:stabilite_gyroscopique">Stabilité gyroscopique et pas de rayure</a> (in French), with usual twists and spin drift; the <a href="/pas-de-rayure.php">twist and stability tool</a>, which does these computations both ways.</span></li>
+    <li>Miller, D. — “A New Rule for Estimating Rifling Twist: An Aid to Choosing Bullets and Rifles”, <i>Precision Shooting</i>, <span lang="fr">mars 2005, p. 43-48.</span><span lang="en">March 2005, pp. 43–48.</span></li>
+    <li>Miller, D. G. — “Where did Greenhill’s twist rule come from?”, <i>International Journal of Impact Engineering</i>, 32 (11), 2006, <span lang="fr">p. 1786-1799.</span><span lang="en">pp. 1786–1799.</span></li>
+    <li>Greenhill, A. G. — “On the rotation required for the stability of an elongated projectile”, <i>Minutes of Proceedings of the Royal Artillery Institution</i>, 10, 1879, <span lang="fr">p. 577-593 ; <a href="/books/libres/greenhill_1879_rotation_stability_elongated_projectile.pdf">l’article d’origine</a>, dans la bibliothèque du site.</span><span lang="en">pp. 577–593; <a href="/books/libres/greenhill_1879_rotation_stability_elongated_projectile.pdf">the original article</a>, in the site’s library.</span></li>
+    <li>Litz, B. — <i>Applied Ballistics for Long Range Shooting</i>, <span lang="fr">3ᵉ éd., Applied Ballistics, 2015 (seuil de 1,5, p. 161 ; perte de coefficient balistique à \(S_g = 1{,}07\), fig. 10.3, p. 163) ; et «&nbsp;Twist Rate Stability Calculator Updated&nbsp;», Berger Bullets, 2014 (perte de 9&nbsp;% à \(S_g = 1{,}2\)).</span><span lang="en">3rd ed., Applied Ballistics, 2015 (threshold of 1.5, p. 161; ballistic coefficient loss at \(S_g = 1.07\), fig. 10.3, p. 163); and “Twist Rate Stability Calculator Updated”, Berger Bullets, 2014 (9 % loss at \(S_g = 1.2\)).</span></li>
+    <li>McCoy, R. L. — <i>Modern Exterior Ballistics</i>, <span lang="fr">2ᵉ éd., Schiffer, 2012 : théorie linéaire du lacet, et \(S_g\) le long du vol d’une .308 de 168&nbsp;gr (p. 197-198).</span><span lang="en">2nd ed., Schiffer, 2012: linear theory of yaw, and \(S_g\) along the flight of a .308 168 gr (pp. 197–198).</span></li>
+    <li>Courtney, M. &amp; Miller, D. — “A Stability Formula for Plastic-Tipped Bullets”, <i>Precision Shooting</i>, <span lang="fr">janvier 2012 (<a href="https://arxiv.org/abs/1410.5340">arXiv:1410.5340</a>).</span><span lang="en">January 2012 (<a href="https://arxiv.org/abs/1410.5340">arXiv:1410.5340</a>).</span></li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="bottom">
+  <a href="../index.html"><span lang="fr">← Toutes les leçons</span><span lang="en">← All lessons</span></a>
+</footer>
+
+<script src="../shared/vendor/katex/katex.min.js"></script>
+<script src="../shared/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="../shared/vendor/codemirror.min.js"></script>
+<script type="module" src="figures.mjs"></script>
+</body>
+</html>

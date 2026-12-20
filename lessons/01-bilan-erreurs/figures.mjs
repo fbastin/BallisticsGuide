@@ -1,34 +1,12 @@
 // The two figures of lesson 01: the error budget, with a slider for each uncertainty, and
 // the target where simulated shots land. Both read the same uncertainties and range: move a
 // slider in the first, fire again in the second.
-import { start, onLang, L, lang, h, num, slider, math } from '../shared/lesson.mjs';
+import { start, onLang, L, lang, h, num, slider, math, svgEl as s, hostWidth, onResize } from '../shared/lesson.mjs';
 import { budget, totals, rss, simulateShots, meanImpact, SIGMA, YD, IN } from './budget.mjs';
 import { MRG32k3a } from '../lib/random.mjs';
 
 start();
 
-const NS = 'http://www.w3.org/2000/svg';
-const s = (tag, attrs = {}, text) => {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (text != null) e.textContent = text;
-  return e;
-};
-
-// A drawing's own width is its host's, up to a maximum: the picture is drawn to the width it
-// is shown at instead of being scaled, so its text keeps its size (a 640-wide drawing shown
-// 330 pixels wide on a phone had labels 6 pixels high; shown 1000 wide in the site's page,
-// 19 pixels).
-const hostWidth = (host, max) => Math.round(Math.min(max, Math.max(280, host.clientWidth || max)));
-// Redraws when that width changes (a phone turned, a window resized), once per frame.
-function onResize(host, max, redraw) {
-  if (typeof ResizeObserver !== 'function') return;
-  let last = hostWidth(host, max), pending = 0;
-  new ResizeObserver(() => {
-    if (pending || hostWidth(host, max) === last) return;
-    pending = requestAnimationFrame(() => { pending = 0; last = hostWidth(host, max); redraw(); });
-  }).observe(host);
-}
 // The bars use any width they are given; the plot of the shots is square, so wider than
 // 640 it would only add empty margins: it stays 640 at most, centred (.chart.impacts).
 const BARS_MAX = 960, SHOTS_MAX = 640;

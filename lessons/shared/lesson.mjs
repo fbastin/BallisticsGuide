@@ -84,6 +84,31 @@ export function slider({ label, min, max, step, value, format, onInput }) {
   return { el, get value() { return +input.value; } };
 }
 
+// ---------- figures ----------
+
+export const SVG_NS = 'http://www.w3.org/2000/svg';
+export const svgEl = (tag, attrs = {}, text) => {
+  const e = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+};
+
+// A drawing's own width is its host's, up to a maximum: the picture is drawn to the width it
+// is shown at instead of being scaled, so its text keeps its size (a 640-wide drawing shown
+// 330 pixels wide on a phone had labels 6 pixels high; shown 1000 wide in the site's page,
+// 19 pixels).
+export const hostWidth = (host, max) => Math.round(Math.min(max, Math.max(280, host.clientWidth || max)));
+// Redraws when that width changes (a phone turned, a window resized), once per frame.
+export function onResize(host, max, redraw) {
+  if (typeof ResizeObserver !== 'function') return;
+  let last = hostWidth(host, max), pending = 0;
+  new ResizeObserver(() => {
+    if (pending || hostWidth(host, max) === last) return;
+    pending = requestAnimationFrame(() => { pending = 0; last = hostWidth(host, max); redraw(); });
+  }).observe(host);
+}
+
 // ---------- the code that runs ----------
 
 // The worker is a file of the site, shared/runner.mjs, not a blob: tireur.org's Content-
