@@ -203,7 +203,7 @@ end
 # the manual's 1:7.5 (fixed in the manual in v3.8, here only afterwards).
 const COMMON_BULLETS = Dict{String, BulletProfile}(
     "Berger 105 Hybrid (6mm)" => BulletProfile("Berger 105 Hybrid (6mm)", 105.0, 0.243, 0.275, 1.256, 7.5),
-    "Berger 140 Hybrid (6.5mm)" => BulletProfile("Berger 140 Hybrid (6.5mm)", 140.0, 0.264, 0.311, 1.34, 8.0),
+    "Berger 140 Hybrid (6.5mm)" => BulletProfile("Berger 140 Hybrid (6.5mm)", 140.0, 0.264, 0.311, 1.407, 8.0),
     "Hornady 147 ELD-M (6.5mm)" => BulletProfile("Hornady 147 ELD-M (6.5mm)", 147.0, 0.264, 0.351, 1.42, 7.5),
     "Berger 180 Hybrid (7mm)" => BulletProfile("Berger 180 Hybrid (7mm)", 180.0, 0.284, 0.350, 1.50, 8.5),
     "Sierra 175 MK (.308)" => BulletProfile("Sierra 175 MK (.308)", 175.0, 0.308, 0.243, 1.24, 10.0),
@@ -2044,7 +2044,7 @@ Base.@kwdef struct ShotParameters6DOF
     # Bullet physical
     mass_grains::Float64        = 140.0
     caliber_in::Float64         = 0.264
-    bullet_length_in::Float64   = 1.34
+    bullet_length_in::Float64   = 1.407     # Berger 140 gr Hybrid Target (reference chart)
 
     # Launch
     muzzle_vel_fps::Float64     = 2700.0
@@ -3732,7 +3732,7 @@ params = ShotParameters(
     wind_angle_deg  = 90.0,
     target_range_yd = 1000.0,
     twist_in        = 8.0,
-    bullet_length_in = 1.34,
+    bullet_length_in = 1.407,
     latitude_deg    = 45.0,
     azimuth_deg     = 90.0,
 )

@@ -9,8 +9,11 @@
 # 0,06 po (l'arrondi du dixieme).
 #
 # LE CAS. 6,5 Creedmoor, 140 gr, CB G7 0,311, 2700 fps, zero a 100 yd,
-# atmosphere OACI, cible a 1000 yd. La table ne donne ni le pas ni la
-# longueur : 1:8 et 1,35 po redonnent ses 8,1 po de derive gyroscopique. Les
+# atmosphere OACI, cible a 1000 yd, pas 1:8, balle de 1,407 po : la longueur
+# que publie Berger pour la 140 gr Hybrid Target (Bullet Reference Charts,
+# reference 26414). Jusqu'au 2026-12-19 la table ne donnait ni le pas ni la
+# longueur, et ce fichier prenait 1,35 po, choisi pour redonner ses 8,1 po de
+# derive gyroscopique ; la longueur publiee en donne 7,6. Les
 # lignes verticales gardent l'angle de depart de la charge nominale, comme une
 # arme zerotee une fois (l'ecart de zero est rattrape par elevation_moa).
 #
@@ -53,7 +56,7 @@ import .CompetitionBallistics.ExteriorBallistics: ShotParameters, solve_trajecto
 const POUCES = 39.37007874
 const R = 914.4                                 # 1000 yd
 const BASE = ShotParameters(mass_grains = 140.0, caliber_in = 0.264, bc = 0.311, muzzle_vel_fps = 2700.0,
-                            twist_in = 8.0, bullet_length_in = 1.35, target_range_yd = 1040.0,
+                            twist_in = 8.0, bullet_length_in = 1.407, target_range_yd = 1040.0,
                             enable_coriolis = false, enable_spin_drift = false)
 
 function a_la_distance(p, champ; x = R)
@@ -92,7 +95,7 @@ lignes = [
      demi(dT -> a_la_distance(angle_fixe(ShotParameters(BASE; temp_F = 59 + dT)), :drop_m), -10, 10)),
     ("Distance +-5 yd", "V", 2.8,
      demi(mal_estimee, -5, 5)),
-    ("Derive gyroscopique", "H", 8.1,
+    ("Derive gyroscopique", "H", 7.6,
      abs(a_la_distance(ShotParameters(BASE; enable_spin_drift = true), :spin_drift_m)) * POUCES),
     ("Coriolis 45 N, tir vers l'est", "V", 2.5,
      abs(a_la_distance(ShotParameters(BASE; enable_coriolis = true, azimuth_deg = 90.0), :drop_m)

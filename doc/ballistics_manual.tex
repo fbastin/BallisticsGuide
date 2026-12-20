@@ -151,7 +151,7 @@ with Reloading Guide and Julia Implementations}\\[2cm]
 {\large\itshape Merging Core Theory, Advanced Effects, and Practical Shooting Tools\\
 Drag Models (G1--G8), Coriolis \& E\"otv\"os Effects, Spin Drift,\\
 Aerodynamic Jump, Wind Deflection, and Handloading Data}\\[1.5cm]
-{\large Version 3.17 --- \today}
+{\large Version 3.18 --- \today}
 \end{titlepage}
 
 \begin{abstract}
@@ -192,6 +192,8 @@ Version 3.15 (2026-12-10) brings six additions to the exterior-ballistics solver
 Version 3.16 (2026-12-10) tests the wind-jump factor outside the five bullets it was fitted on (Section~\ref{sec:wind_jump}). It holds on the 7.62\,mm M80 and on the .50 M33 and M8 (0.81 to 1.08 times the rule), but put the jump of a .22\,LR match bullet 47\,\% too high against McCoy's own 6-DOF wind study of 1990: 13\,mm at 50\,m for 10\,mph instead of 9. The factor is now capped at that bullet's value, which only affects bullets shorter than 3.07 calibres. Tracers lie outside the rule (the M62 jumps 76\,\% more), as they lie outside the spin-drift band.
 
 Version 3.17 (2026-12-19) follows a second complete review of the manual against its sources. Errors corrected: the energy released by a burning charge is $C f z/(\gamma-1)$, not $C f z$, the impetus $f = RT_0$ not being an energy per unit mass (Corner, p.~144); the form function is Corner's, $z = \xi(1+\theta-\theta\xi)$, in which a positive $\theta$ is degressive --- the former $\xi(1+\theta\xi)$ burnt $1+\theta$ of the charge and inverted the signs; both are corrected in the libraries. The aerodynamic jump formula attributed to McCoy was not his and is replaced by his linear-theory form. In the 6-DOF chapter, the signs of the moment equations now match the solver, and the quaternion matrix is stated as the body-to-inertial one it is. The 6mm BR worked example is recomputed with the vertical jump of the crosswind, on since version~3.15 (34.6 MOA at 1000 yards instead of 34.4). In the error budget, the range row now dials the elevation for the estimated range, as the dispersion chapter defines it: 2.8 inches instead of 4.5 for 5 yards, so that without a rangefinder the range comes level with the wind rather than ahead of it. Smaller corrections: the history of the drag functions (adopted 1942--1952 from chronograph firings, not radar), the spin-drift percentages (stated against Litz's original form), the 5.56\,mm inertia errors, a schematic drag figure whose values were wrong, and some thirty figures, pages and wordings. The title drops the word ``Consolidated''.
+
+Version 3.18 (2026-12-19) corrects the length of the Berger 140\,gr Hybrid Target, the bullet of the 6.5~Creedmoor reference load. The libraries and the code examples gave 1.34\,in, and the error budget 1.35\,in, chosen to reproduce its spin drift; Berger publishes 1.407\,in \citep{berger_charts}. At 2700\,fps in a 1:8 twist, $S_g$ falls from 1.81 to 1.57, still above the 1.5 threshold of full BC, and the spin drift at 1000 yards from 8.1 to 7.6 inches (Tables~\ref{tab:drop_65cm} and~\ref{tab:error_budget}). The other rows of the error budget and its totals do not change.
 \end{abstract}
 
 \pagenumbering{roman}
@@ -1544,7 +1546,7 @@ params = ShotParameters(
     muzzle_vel_fps=2700.0, zero_range_yd=100.0,
     wind_speed_mph=10.0, wind_angle_deg=90.0,
     target_range_yd=1000.0,
-    twist_in=8.0, bullet_length_in=1.34,
+    twist_in=8.0, bullet_length_in=1.407,
 )
 trajectory_table(params, step_yd=100)
 \end{lstlisting}
@@ -2126,7 +2128,7 @@ aero = AeroCoefficients6DOF(
 
 params6 = ShotParameters6DOF(
     mass_grains=140.0, caliber_in=0.264,
-    bullet_length_in=1.34,
+    bullet_length_in=1.407,
     muzzle_vel_fps=2700.0, twist_in=8.0,
     initial_yaw_deg=0.5,  # typical muzzle yaw
     aero=aero,
@@ -2584,7 +2586,7 @@ Berger 300 Hyb .338 & 300 & .338 & 0.818 & 0.419 & 0.375 & 1:9.4 \\
 
 \begin{table}[H]
 \centering
-\caption{Trajectory: 6.5 CM, 140 gr Berger Hybrid, BC$_{\text{G7}}$ = 0.311, $v_0$ = 2700 fps, 100 yd zero, sea level standard atmosphere. Drop and come-up in calm air; the 10 mph column is the deflection of a full-value crosswind alone.}
+\caption{Trajectory: 6.5 CM, 140 gr Berger Hybrid, BC$_{\text{G7}}$ = 0.311, $v_0$ = 2700 fps, 100 yd zero, sea level standard atmosphere. Drop and come-up in calm air; the 10 mph column is the deflection of a full-value crosswind alone; the spin drift is for a 1:8 twist and the bullet length Berger publishes, 1.407 in.}
 \label{tab:drop_65cm}
 \small
 \begin{tabular}{@{}rrrrrrrr@{}}
@@ -2593,15 +2595,15 @@ Berger 300 Hyb .338 & 300 & .338 & 0.818 & 0.419 & 0.375 & 1:9.4 \\
 \textbf{(yd)} & \textbf{(in)} & \textbf{(MOA)} & \textbf{(fps)} & \textbf{(ft-lb)} & \textbf{(s)} & \textbf{(in)} & \textbf{(in)} \\
 \midrule
 100 & 0.0 & 0.0 & 2553 & 2026 & 0.114 & 0.6 & 0.1 \\
-200 & $-$3.8 & 1.8 & 2411 & 1807 & 0.235 & 2.3 & 0.3 \\
-300 & $-$13.7 & 4.3 & 2273 & 1606 & 0.363 & 5.3 & 0.6 \\
-400 & $-$30.2 & 7.2 & 2140 & 1424 & 0.499 & 9.7 & 1.1 \\
-500 & $-$54.4 & 10.4 & 2012 & 1258 & 0.644 & 15.5 & 1.7 \\
-600 & $-$87.1 & 13.9 & 1888 & 1108 & 0.798 & 23.1 & 2.5 \\
-700 & $-$129.6 & 17.7 & 1768 & 971 & 0.962 & 32.4 & 3.5 \\
-800 & $-$183.3 & 21.9 & 1651 & 847 & 1.138 & 43.8 & 4.7 \\
-900 & $-$249.7 & 26.5 & 1538 & 735 & 1.326 & 57.4 & 6.3 \\
-1000 & $-$330.9 & 31.6 & 1428 & 634 & 1.529 & 73.5 & 8.1 \\
+200 & $-$3.8 & 1.8 & 2411 & 1807 & 0.235 & 2.3 & 0.2 \\
+300 & $-$13.7 & 4.3 & 2273 & 1606 & 0.363 & 5.3 & 0.5 \\
+400 & $-$30.2 & 7.2 & 2140 & 1424 & 0.499 & 9.7 & 1.0 \\
+500 & $-$54.4 & 10.4 & 2012 & 1258 & 0.644 & 15.5 & 1.6 \\
+600 & $-$87.1 & 13.9 & 1888 & 1108 & 0.798 & 23.1 & 2.3 \\
+700 & $-$129.6 & 17.7 & 1768 & 971 & 0.962 & 32.4 & 3.3 \\
+800 & $-$183.3 & 21.9 & 1651 & 847 & 1.138 & 43.8 & 4.4 \\
+900 & $-$249.7 & 26.5 & 1538 & 735 & 1.326 & 57.4 & 5.8 \\
+1000 & $-$330.9 & 31.6 & 1428 & 634 & 1.529 & 73.5 & 7.6 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2703,7 +2705,7 @@ Let's define the terms:
 
 \begin{table}[H]
 \centering
-\caption{Error budget: 6.5 Creedmoor, 140 gr, BC$_{\text{G7}}$ = 0.311, 2700 fps, 1:8 twist, bullet 1.35 in long, at 1000 yd, 100 yd zero, ICAO standard atmosphere. Shift of the impact for each uncertainty, computed with the 3-DOF solver; the vertical rows keep the launch angle of the nominal load, as a rifle zeroed once does. Each uncertainty is one standard deviation. Wind rows: 10\,mph of full crosswind, or from $60^{\circ}$ for the direction; the BC's horizontal shift is in that 10\,mph crosswind. Regenerated by \texttt{validation\_bilan.jl}.}
+\caption{Error budget: 6.5 Creedmoor, 140 gr, BC$_{\text{G7}}$ = 0.311, 2700 fps, 1:8 twist, bullet 1.407 in long (Berger), at 1000 yd, 100 yd zero, ICAO standard atmosphere. Shift of the impact for each uncertainty, computed with the 3-DOF solver; the vertical rows keep the launch angle of the nominal load, as a rifle zeroed once does. Each uncertainty is one standard deviation. Wind rows: 10\,mph of full crosswind, or from $60^{\circ}$ for the direction; the BC's horizontal shift is in that 10\,mph crosswind. Regenerated by \texttt{validation\_bilan.jl}.}
 \label{tab:error_budget}
 \footnotesize
 \begin{tabular}{@{}lcccp{4.4cm}@{}}
@@ -2716,7 +2718,7 @@ Wind speed & 2 mph & 0.7 (jump) & 14.7 & between Litz's medium and low confidenc
 Wind direction & $10^{\circ}$ & --- & 6.3 & assumed; no source \\
 Air temperature (density) & 10\,\degF & 2.9 & --- & unmeasured temperature (ARL) \\
 Range estimation & 5 yd & 2.8 & --- & Litz, medium confidence; elevation dialled for the estimated range \\
-Spin drift (uncompensated) & --- & --- & 8.1 & systematic \\
+Spin drift (uncompensated) & --- & --- & 7.6 & systematic \\
 Coriolis ($45^{\circ}$N) & --- & $\pm$2.5 (E/W) & 2.5 & systematic \\
 \bottomrule
 \end{tabular}
@@ -3192,7 +3194,7 @@ params = ShotParameters(
     muzzle_vel_fps=2700.0, zero_range_yd=100.0,
     wind_speed_mph=10.0, wind_angle_deg=90.0,
     target_range_yd=1000.0,
-    twist_in=8.0, bullet_length_in=1.34,
+    twist_in=8.0, bullet_length_in=1.407,
 )
 trajectory_table(params, step_yd=100)
 

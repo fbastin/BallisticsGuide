@@ -115,7 +115,7 @@ begin
     sg = miller_stability(
         mass_gr = 140.0,
         caliber_in = 0.264,
-        bullet_length_in = 1.34,
+        bullet_length_in = 1.407,
         twist_in = 8.0,
         muzzle_vel_fps = 2700.0,
         temp_F = 59.0,
@@ -133,7 +133,7 @@ begin
     println("\n147 gr ELD-M in 1:8 twist: Sg = $(round(sg_147, digits=2))")
 
     # Greenhill's formula for comparison
-    twist_gh = greenhill_twist(0.264, 1.34, C=150.0)
+    twist_gh = greenhill_twist(0.264, 1.407, C=150.0)
     println("Greenhill recommended twist: 1:$(round(twist_gh, digits=1)) inches")
 end
 
@@ -345,7 +345,7 @@ params_65cm = ShotParameters(
     # Spin: 1:8 RH twist
     twist_in        = 8.0,
     twist_direction = 1,
-    bullet_length_in = 1.34,
+    bullet_length_in = 1.407,
 
     # Location: mid-latitude
     latitude_deg    = 45.0,
@@ -426,7 +426,7 @@ md"""
 begin
     cartridges = [
         ("6.5 CM 140 Hybrid",  ShotParameters(mass_grains=140.0, caliber_in=0.264, bc=0.311,
-            drag_model=:G7, muzzle_vel_fps=2700.0, twist_in=8.0, bullet_length_in=1.34,
+            drag_model=:G7, muzzle_vel_fps=2700.0, twist_in=8.0, bullet_length_in=1.407,
             wind_speed_mph=10.0, wind_angle_deg=90.0, target_range_yd=1000.0)),
         (".308 Win 175 SMK",   ShotParameters(mass_grains=175.0, caliber_in=0.308, bc=0.259,
             drag_model=:G7, muzzle_vel_fps=2600.0, twist_in=10.0, bullet_length_in=1.24,
@@ -661,7 +661,7 @@ begin
     params6 = ShotParameters6DOF(
         mass_grains     = 140.0,
         caliber_in      = 0.264,
-        bullet_length_in = 1.34,
+        bullet_length_in = 1.407,
         muzzle_vel_fps  = 2700.0,
         twist_in        = 8.0,
         twist_direction = 1,
@@ -676,7 +676,7 @@ begin
     println("=== 6-DOF Parameters ===")
     m_6 = grains_to_kg(140.0)
     d_6 = inches_to_m(0.264)
-    L_6 = inches_to_m(1.34)
+    L_6 = inches_to_m(1.407)
     Ix, Iy = moments_of_inertia(m_6, d_6, L_6)
     p0 = initial_spin_rate(fps_to_ms(2700.0), inches_to_m(8.0))
 
@@ -730,7 +730,7 @@ begin
     Sg_exact = gyroscopic_stability_6dof(Ix, p0, rho_std, A_6, d_6, Iy,
                                           fps_to_ms(2700.0), CMa)
     Sg_miller = miller_stability(mass_gr=140.0, caliber_in=0.264,
-                                  bullet_length_in=1.34, twist_in=8.0,
+                                  bullet_length_in=1.407, twist_in=8.0,
                                   muzzle_vel_fps=2700.0)
 
     println("=== Stability Comparison ===")
@@ -791,7 +791,7 @@ begin
         pressure_is_sea_level=true,
         wind_speed_mph=0.0,  # calm — we'll add wind separately
         target_range_yd=1200.0,
-        twist_in=8.0, twist_direction=1, bullet_length_in=1.34,
+        twist_in=8.0, twist_direction=1, bullet_length_in=1.407,
         latitude_deg=39.0,   # Colorado
         azimuth_deg=180.0,   # firing South
     )

@@ -46,7 +46,7 @@ app.layout = html_div() do
             # 2026-12-09 the app left them at the library defaults (1.24 in, 1:10) whatever
             # the bullet chosen.
             html_label("Bullet Length (inches):"),
-            dcc_input(id="length", type="number", value=1.34, step=0.001),
+            dcc_input(id="length", type="number", value=1.407, step=0.001),
 
             html_label("Twist (inches per turn, right-hand):"),
             dcc_input(id="twist", type="number", value=8.0, step=0.1),
@@ -120,7 +120,7 @@ callback!(app,
     Input("bullet-dropdown", "value")
 ) do bullet_name
     if isnothing(bullet_name) || !haskey(COMMON_BULLETS, bullet_name)
-        return 140.0, 0.264, 0.311, 1.34, 8.0
+        return 140.0, 0.264, 0.311, 1.407, 8.0
     end
     profile = COMMON_BULLETS[bullet_name]
     return profile.mass_gr, profile.caliber_in, profile.bc_g7,

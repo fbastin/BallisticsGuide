@@ -3,7 +3,7 @@
   "produit_par": "scripts/gen_ballistics_reference.py",
   "bibliotheque": "py-ballisticcalc 2.3.1",
   "moteur": "rk4_engine",
-  "date": "2026-12-10",
+  "date": "2026-12-19",
   "avertissement": "Deuxième avis, pas oracle. En cas de divergence, ARBITRER contre les tables publiées (Litz, McCoy) ou la DOPE mesurée."
  },
  "cas": [
@@ -107,7 +107,7 @@
    "bc": 0.311,
    "dragModel": "G7",
    "muzzleVelFps": 2700,
-   "bulletLengthIn": 1.34,
+   "bulletLengthIn": 1.407,
    "sightHeightIn": 1.5,
    "zeroRangeYd": 100,
    "maxRangeYd": 1200,
@@ -475,7 +475,7 @@
    "bc": 0.311,
    "dragModel": "G7",
    "muzzleVelFps": 2700,
-   "bulletLengthIn": 1.34,
+   "bulletLengthIn": 1.407,
    "sightHeightIn": 1.5,
    "zeroRangeYd": 100,
    "maxRangeYd": 1200,
@@ -577,7 +577,7 @@
    "bc": 0.311,
    "dragModel": "G7",
    "muzzleVelFps": 2700,
-   "bulletLengthIn": 1.34,
+   "bulletLengthIn": 1.407,
    "sightHeightIn": 1.5,
    "zeroRangeYd": 100,
    "maxRangeYd": 1200,
@@ -679,7 +679,7 @@
    "bc": 0.311,
    "dragModel": "G7",
    "muzzleVelFps": 2700,
-   "bulletLengthIn": 1.34,
+   "bulletLengthIn": 1.407,
    "sightHeightIn": 1.5,
    "zeroRangeYd": 100,
    "maxRangeYd": 1200,
@@ -780,7 +780,7 @@
    "bc": 0.311,
    "dragModel": "G7",
    "muzzleVelFps": 2700,
-   "bulletLengthIn": 1.34,
+   "bulletLengthIn": 1.407,
    "sightHeightIn": 1.5,
    "zeroRangeYd": 100,
    "maxRangeYd": 1200,
@@ -881,7 +881,7 @@
    "bc": 0.311,
    "dragModel": "G7",
    "muzzleVelFps": 2700,
-   "bulletLengthIn": 1.34,
+   "bulletLengthIn": 1.407,
    "sightHeightIn": 1.5,
    "zeroRangeYd": 100,
    "maxRangeYd": 1200,
@@ -1091,7 +1091,7 @@
    "bc": 0.311,
    "dragModel": "G7",
    "muzzleVelFps": 2700,
-   "bulletLengthIn": 1.34,
+   "bulletLengthIn": 1.407,
    "sightHeightIn": 1.5,
    "zeroRangeYd": 100,
    "maxRangeYd": 1200,
@@ -1101,84 +1101,84 @@
     {
      "yd": 100,
      "drop_in": 0.0,
-     "windage_in": 0.071,
+     "windage_in": 0.0653,
      "vel_fps": 2553.2292,
      "tof_s": 0.114261
     },
     {
      "yd": 200,
      "drop_in": -3.8373,
-     "windage_in": 0.266,
+     "windage_in": 0.2447,
      "vel_fps": 2410.9113,
      "tof_s": 0.23518
     },
     {
      "yd": 300,
      "drop_in": -13.6609,
-     "windage_in": 0.5895,
+     "windage_in": 0.5424,
      "vel_fps": 2273.211,
      "tof_s": 0.363331
     },
     {
      "yd": 400,
      "drop_in": -30.2185,
-     "windage_in": 1.055,
+     "windage_in": 0.9705,
      "vel_fps": 2140.3128,
      "tof_s": 0.499344
     },
     {
      "yd": 500,
      "drop_in": -54.3731,
-     "windage_in": 1.68,
+     "windage_in": 1.5456,
      "vel_fps": 2012.0649,
      "tof_s": 0.643914
     },
     {
      "yd": 600,
      "drop_in": -87.1252,
-     "windage_in": 2.487,
+     "windage_in": 2.288,
      "vel_fps": 1887.9819,
      "tof_s": 0.797842
     },
     {
      "yd": 700,
      "drop_in": -129.6441,
-     "windage_in": 3.5029,
+     "windage_in": 3.2226,
      "vel_fps": 1767.6469,
      "tof_s": 0.962071
     },
     {
      "yd": 800,
      "drop_in": -183.3073,
-     "windage_in": 4.761,
+     "windage_in": 4.38,
      "vel_fps": 1650.8118,
      "tof_s": 1.137706
     },
     {
      "yd": 900,
      "drop_in": -249.7514,
-     "windage_in": 6.3015,
+     "windage_in": 5.7972,
      "vel_fps": 1537.3939,
      "tof_s": 1.326045
     },
     {
      "yd": 1000,
      "drop_in": -330.9366,
-     "windage_in": 8.1738,
+     "windage_in": 7.5196,
      "vel_fps": 1427.4838,
      "tof_s": 1.528602
     },
     {
      "yd": 1100,
      "drop_in": -429.2263,
-     "windage_in": 10.4379,
+     "windage_in": 9.6025,
      "vel_fps": 1321.4674,
      "tof_s": 1.747112
     },
     {
      "yd": 1200,
      "drop_in": -547.4823,
-     "windage_in": 13.1666,
+     "windage_in": 12.1129,
      "vel_fps": 1220.1024,
      "tof_s": 1.98352
     }
@@ -1192,7 +1192,7 @@
    "bc": 0.311,
    "dragModel": "G7",
    "muzzleVelFps": 2700,
-   "bulletLengthIn": 1.34,
+   "bulletLengthIn": 1.407,
    "sightHeightIn": 1.5,
    "zeroRangeYd": 100,
    "maxRangeYd": 1200,
@@ -1294,7 +1294,7 @@
    "bc": 0.311,
    "dragModel": "G7",
    "muzzleVelFps": 2700,
-   "bulletLengthIn": 1.34,
+   "bulletLengthIn": 1.407,
    "sightHeightIn": 1.5,
    "zeroRangeYd": 100,
    "maxRangeYd": 1200,
@@ -1396,7 +1396,7 @@
    "bc": 0.311,
    "dragModel": "G7",
    "muzzleVelFps": 2700,
-   "bulletLengthIn": 1.34,
+   "bulletLengthIn": 1.407,
    "sightHeightIn": 1.5,
    "zeroRangeYd": 100,
    "maxRangeYd": 1200,

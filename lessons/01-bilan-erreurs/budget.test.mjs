@@ -32,7 +32,7 @@ test('every row of the manual’s table, within 0.06 in', () => {
   const table = { velocity: 3.1, bc: 5.8, bcWind: 3.0, wind: 14.7, windJump: 0.7, direction: 6.3, temperature: 2.9, range: 2.8 };
   for (const [id, v] of Object.entries(table)) assert.ok(Math.abs(inch(b[id][0]) - v) <= 0.06, `${id}: ${inch(b[id][0])} in, the manual says ${v}`);
   const B = biases(one);
-  for (const [id, v] of Object.entries({ spinDrift: 8.1, coriolisV: 2.5, coriolisH: 2.5 })) {
+  for (const [id, v] of Object.entries({ spinDrift: 7.6, coriolisV: 2.5, coriolisH: 2.5 })) {
     assert.ok(Math.abs(inch(B[id][0]) - v) <= 0.06, `${id}: ${inch(B[id][0])} in, the manual says ${v}`);
   }
 });
@@ -66,7 +66,7 @@ const LENGTHS = [
   ['BC row', b.bc[0], 1, 2, '14,8', '5.84'],
   ['BC in the wind', b.bcWind[0], 1, 2, '7,7', '3.03'],
   ['wind speed', b.wind[0], 1, 2, '37,3', '14.69'],
-  ['wind jump', b.windJump[0], 1, 2, '1,9', '0.73'],
+  ['wind jump', b.windJump[0], 1, 2, '1,8', '0.70'],
   ['direction', b.direction[0], 1, 2, '16,1', '6.32'],
   ['temperature', b.temperature[0], 1, 2, '7,4', '2.90'],
   ['range', b.range[0], 1, 2, '7,1', '2.81'],
@@ -84,7 +84,7 @@ const LENGTHS = [
   ['a(R) d', Math.abs(aR) * 5 * YD, 2, 2, '4,20', '1.65'],
   ['old minus new', naive - b.range[0], 2, 2, '4,20', '1.65'],
   ['horizontal, Litz medium', tot({ windMph: 1.25 }).H[0], 1, 1, '29,3', '11.6'],
-  ['spin drift', biases(one).spinDrift[0], 1, 1, '20,5', '8.1'],
+  ['spin drift', biases(one).spinDrift[0], 1, 1, '19,3', '7.6'],
   ['Coriolis, horizontal', biases(one).coriolisH[0], 1, 1, '6,5', '2.6'],
   ['Coriolis, vertical', biases(one).coriolisV[0], 1, 1, '6,4', '2.5'],
   ['cant 1°', cantShift(R, 1), 1, 1, '16,4', '6.5'],
@@ -92,7 +92,7 @@ const LENGTHS = [
   ['zero error 0.09 mil', R * 2 * Math.PI / 6400 * 0.09, 1, 1, '8,1', '3.2'],
   ['aim 0.1 mil', R * 2 * Math.PI / 6400 * 0.1, 1, 1, '9,0', '3.5'],
   ['velocity 15 fps', at({ velocityFps: 15 }).velocity[0], 1, 2, '11,7', '4.59'],
-  ['vertical, velocity 15 fps', tot({ velocityFps: 15 }).V[0], 1, 2, '21,6', '8.49'],
+  ['vertical, velocity 15 fps', tot({ velocityFps: 15 }).V[0], 1, 1, '21,6', '8.5'],
   ['second-order term, 50 yd (upward)', bias50, 2, 2, '1,85', '0.73'],
   ['vertical, 50 yd', tot({ rangeYd: 50 }).V[0], 0, 0, '74', '29'],
   ['sampling error, N = 1000', SV / Math.sqrt(2000), 1, 2, '0,4', '0.17'],
@@ -145,10 +145,10 @@ test('1000 simulated shots give back the root sum of squares (the numbers of sec
   const sv = rss(['velocity', 'bc', 'windJump', 'temperature', 'range'].map(id => b[id][0]));
   const sh = rss(['wind', 'bcWind'].map(id => b[id][0]));
   const V = sd(shots.map(p => p.v)), H = sd(shots.map(p => p.h));
-  assert.equal(fr(cm(V), 1), '19,2'); assert.equal(en(inch(V), 2), '7.55');
+  assert.equal(fr(cm(V), 1), '19,2'); assert.equal(en(inch(V), 2), '7.54');
   assert.equal(fr(cm(H), 1), '38,2'); assert.equal(en(inch(H), 2), '15.03');
   assert.equal(fr(cm(sh), 1), '38,1'); assert.equal(en(inch(sh), 2), '15.00');
-  assert.equal(en(inch(sv), 2), '7.77');
+  assert.equal(en(inch(sv), 2), '7.76');
   const q = shots.map(p => ((p.v - c.v) / sv) ** 2 + ((p.h - c.h) / sh) ** 2);
   assert.equal(en(100 * q.filter(x => x <= 1).length / 1000, 0), '40');
   assert.equal(en(100 * q.filter(x => x <= 4).length / 1000, 0), '87');

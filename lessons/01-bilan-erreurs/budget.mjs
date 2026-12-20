@@ -12,12 +12,12 @@ import { ExteriorBallistics as E, BallisticUtils as U } from '../lib/ballistics.
 export const YD = 0.9144;                 // m
 export const IN = 0.0254;                 // m
 
-// 6.5 Creedmoor, 140 gr, BC G7 0.311, 2700 fps, 1:8 twist, bullet 1.35 in, zero at 100 yd,
+// 6.5 Creedmoor, 140 gr, BC G7 0.311, 2700 fps, 1:8 twist, bullet 1.407 in (Berger), zero at 100 yd,
 // ICAO standard atmosphere. Coriolis and spin drift are off: they are biases, studied apart.
 // The trajectory runs a little past 1000 yd, for the range-estimation row.
 export const CASE = Object.freeze({
   massGrains: 140, caliberIn: 0.264, bc: 0.311, dragModel: 'G7', muzzleVelFps: 2700,
-  twistIn: 8, bulletLengthIn: 1.35, zeroRangeYd: 100, targetRangeYd: 1100,
+  twistIn: 8, bulletLengthIn: 1.407, zeroRangeYd: 100, targetRangeYd: 1100,
   enableCoriolis: false, enableSpinDrift: false,
 });
 
@@ -177,7 +177,7 @@ export function simulateShots(R, sigma, n, rng) {
 
 // Where the nominal load hits in the mean wind, with the range known: the centre the
 // simulated shots scatter around. Its vertical is not zero: 10 mph of crosswind also moves
-// the bullet up or down (the wind jump, about 3.7 in here), and the shooter holds for the
+// the bullet up or down (the wind jump, about 3.5 in here), and the shooter holds for the
 // wind he reads, not for its jump.
 export const meanImpact = R => shoot(R, { windSpeedMph: WIND_MPH }, 0, dopeOf(R));
 

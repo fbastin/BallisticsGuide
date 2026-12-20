@@ -68,7 +68,7 @@ GRILLE = [
          bulletLengthIn=1.240, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1100),
     dict(id="65cm-140-g7-nu", desc="6.5 Creedmoor 140 gr G7 0,311 @ 2700 fps — nu",
          massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
-         bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200),
+         bulletLengthIn=1.407, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200),
     dict(id="338lm-300-g7-nu", desc=".338 Lapua Magnum 300 gr G7 0,419 @ 2750 fps — nu",
          massGrains=300, caliberIn=0.338, bc=0.419, dragModel="G7", muzzleVelFps=2750,
          bulletLengthIn=1.820, sightHeightIn=2.2, zeroRangeYd=100, maxRangeYd=1500),
@@ -88,11 +88,11 @@ GRILLE = [
     # pression ou la température sort ici, pas au niveau de la mer.
     dict(id="65cm-140-g7-chaud-haut", desc="6.5 CM 140 gr — 30 °C, 850 hPa station, 50 % HR",
          massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
-         bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
+         bulletLengthIn=1.407, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
          tempF=86.0, pressureInhg=25.10, humidityPct=50),
     dict(id="65cm-140-g7-froid", desc="6.5 CM 140 gr — −15 °C, 1030 hPa, 0 % HR",
          massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
-         bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
+         bulletLengthIn=1.407, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
          tempF=5.0, pressureInhg=30.42, humidityPct=0),
 
     # -- Le vent -----------------------------------------------------------------
@@ -101,11 +101,11 @@ GRILLE = [
     # arrière. Un cas à 90° seul n'aurait jamais montré l'inversion.
     dict(id="65cm-140-g7-vent90", desc="6.5 CM 140 gr — vent 10 mph à 90°",
          massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
-         bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
+         bulletLengthIn=1.407, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
          windSpeedMph=10, windAngleDeg=90),
     dict(id="65cm-140-g7-vent45", desc="6.5 CM 140 gr — vent 10 mph à 45°",
          massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
-         bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
+         bulletLengthIn=1.407, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
          windSpeedMph=10, windAngleDeg=45),
     # Vent par zones (ajouté le 2026-12-10, McCoy BRL-R-1900 éq. 21) : 10 mph de gauche
     # jusqu'à 300 yd, 15 mph de droite à 30° de l'axe (composante axiale) jusqu'à 700,
@@ -119,7 +119,7 @@ GRILLE = [
     # Décaler nos limites de 4 à 5 ft ramène l'écart sous 0,05 po (vérifié le 2026-12-10).
     dict(id="65cm-140-g7-vent-zones", desc="6.5 CM 140 gr — vent par zones (3 zones)",
          massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
-         bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
+         bulletLengthIn=1.407, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
          windZones=[dict(untilYd=300, speedMph=10, angleDeg=90),
                     dict(untilYd=700, speedMph=15, angleDeg=240),
                     dict(untilYd=100000, speedMph=5, angleDeg=90)]),
@@ -134,7 +134,7 @@ GRILLE = [
          twistIn=10, enableSpinDrift=True),
     dict(id="65cm-140-g7-spin", desc="6.5 CM 140 gr — dérive gyroscopique, pas 1:8\"",
          massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
-         bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
+         bulletLengthIn=1.407, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
          twistIn=8, enableSpinDrift=True),
 
     # -- Coriolis -----------------------------------------------------------------
@@ -143,16 +143,16 @@ GRILLE = [
     # inversé sans que rien ne le voie.
     dict(id="65cm-140-g7-coriolis-est", desc="6.5 CM 140 gr — Coriolis, 45° N, azimut 90° (Est)",
          massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
-         bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
+         bulletLengthIn=1.407, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
          latitudeDeg=45, azimuthDeg=90, enableCoriolis=True),
     dict(id="65cm-140-g7-coriolis-ouest", desc="6.5 CM 140 gr — Coriolis, 45° N, azimut 270° (Ouest)",
          massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
-         bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
+         bulletLengthIn=1.407, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
          latitudeDeg=45, azimuthDeg=270, enableCoriolis=True),
     # Hémisphère sud : la dérive horizontale change de côté.
     dict(id="65cm-140-g7-coriolis-sud", desc="6.5 CM 140 gr — Coriolis, 33° S, azimut 0° (Nord)",
          massGrains=140, caliberIn=0.264, bc=0.311, dragModel="G7", muzzleVelFps=2700,
-         bulletLengthIn=1.340, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
+         bulletLengthIn=1.407, sightHeightIn=1.5, zeroRangeYd=100, maxRangeYd=1200,
          latitudeDeg=-33, azimuthDeg=0, enableCoriolis=True),
 ]
 
