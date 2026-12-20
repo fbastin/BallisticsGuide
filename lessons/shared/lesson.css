@@ -145,7 +145,9 @@ body[data-lang="en"] .lesson section.advanced > h2::after { content: "university
 .lesson .presets button:hover, .lesson .redraw:hover { border-color: var(--accent); color: var(--accent); }
 .lesson .fig-msg:empty { display: none; }
 .lesson .fig-msg { color: var(--accent-2); }
-.lesson table.results { border-collapse: collapse; margin: 0.4rem 0 0.8rem; font-variant-numeric: tabular-nums; }
+/* Under the plot of the shots, centred like it; width: auto against a page that sets every
+   table to 100 % (tireur.org does). */
+.lesson table.results { border-collapse: collapse; width: auto; margin: 0.4rem auto 0.8rem; font-variant-numeric: tabular-nums; }
 .lesson table.results th, .lesson table.results td { padding: 0.2rem 0.7rem 0.2rem 0; text-align: left; font-weight: normal; border: 0; background: none; }
 .lesson table.results th { color: var(--muted); }
 .lesson table.results td:last-child, .lesson table.results tr:first-child th:not(:first-child) { text-align: right; }
@@ -157,6 +159,7 @@ body[data-lang="en"] .lesson section.advanced > h2::after { content: "university
 .lesson .redraw { justify-self: start; }
 
 .lesson .chart { width: 100%; height: auto; display: block; font: 11px var(--sans); }
+.lesson .chart.impacts { max-width: 640px; margin: 0 auto; }
 .lesson .chart .grid line { stroke: var(--rule); stroke-width: 1; }
 .lesson .chart .grid line.v { stroke-dasharray: 2 3; }
 .lesson .chart .grid text, .lesson .chart .axis-label { fill: var(--muted); }

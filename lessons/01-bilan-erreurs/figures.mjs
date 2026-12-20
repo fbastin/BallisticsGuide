@@ -15,19 +15,23 @@ const s = (tag, attrs = {}, text) => {
   return e;
 };
 
-// A drawing's own width is its host's, at most the 640 units the figures were drawn for:
-// on a phone the picture is then drawn narrower instead of being shrunk, and its text keeps
-// its size (a 640-wide drawing shown 330 pixels wide had labels 6 pixels high).
-const hostWidth = host => Math.round(Math.min(640, Math.max(280, host.clientWidth || 640)));
+// A drawing's own width is its host's, up to a maximum: the picture is drawn to the width it
+// is shown at instead of being scaled, so its text keeps its size (a 640-wide drawing shown
+// 330 pixels wide on a phone had labels 6 pixels high; shown 1000 wide in the site's page,
+// 19 pixels).
+const hostWidth = (host, max) => Math.round(Math.min(max, Math.max(280, host.clientWidth || max)));
 // Redraws when that width changes (a phone turned, a window resized), once per frame.
-function onResize(host, redraw) {
+function onResize(host, max, redraw) {
   if (typeof ResizeObserver !== 'function') return;
-  let last = hostWidth(host), pending = 0;
+  let last = hostWidth(host, max), pending = 0;
   new ResizeObserver(() => {
-    if (pending || hostWidth(host) === last) return;
-    pending = requestAnimationFrame(() => { pending = 0; last = hostWidth(host); redraw(); });
+    if (pending || hostWidth(host, max) === last) return;
+    pending = requestAnimationFrame(() => { pending = 0; last = hostWidth(host, max); redraw(); });
   }).observe(host);
 }
+// The bars use any width they are given; the plot of the shots is square, so wider than
+// 640 it would only add empty margins: it stays 640 at most, centred (.chart.impacts).
+const BARS_MAX = 960, SHOTS_MAX = 640;
 
 // ---------- units: metric in French, the manual's units in English ----------
 
@@ -133,7 +137,7 @@ function budgetFigure(fig) {
   function draw(b, t) {
     drawn = [b, t];
     // Narrow, each label goes above its bar, which then has the whole width.
-    const W = hostWidth(chart), narrow = W < 520;
+    const W = hostWidth(chart, BARS_MAX), narrow = W < 520;
     const headH = 22, gap = 14, rowH = narrow ? 36 : 22, labelW = narrow ? 0 : 190, valueW = narrow ? 110 : 140;
     const rows = [];
     for (const g of GROUPS) {
@@ -171,7 +175,7 @@ function budgetFigure(fig) {
   // per frame at most.
   const schedule = () => { if (!pending) pending = requestAnimationFrame(() => { pending = 0; paint(); }); };
   watchers.push(schedule);
-  onResize(chart, () => { if (drawn) draw(...drawn); });
+  onResize(chart, BARS_MAX, () => { if (drawn) draw(...drawn); });
   onLang(() => { paint(); });
   paint();
 }
@@ -224,13 +228,13 @@ function impactsFigure(fig) {
     const { sv, sh, c, R } = ctx;
     // A square plot, wide enough for the 2-sigma ellipse and most shots.
     const half = Math.max(2.6 * Math.max(sv, sh), R * Math.PI / 10800);
-    const W = hostWidth(chart), narrow = W < 560;              // narrow: square, as the plot is
+    const W = hostWidth(chart, SHOTS_MAX), narrow = W < 560;              // narrow: square, as the plot is
     const Hh = narrow ? W : 400, m = { l: narrow ? 44 : 52, r: 12, t: 10, b: 36 };
     const pw = W - m.l - m.r, ph = Hh - m.t - m.b;
     const k = Math.min(pw, ph) / (2 * half);                  // pixels per metre, the same on both axes
     const cx = m.l + pw / 2, cy = m.t + ph / 2;
     const X = hm => cx + (hm - c.h) * k, Y = vm => cy - (vm - c.v) * k;
-    const svg = s('svg', { viewBox: `0 0 ${W} ${Hh}`, class: 'chart', role: 'img', 'aria-label': L({ fr: 'Impacts simulés', en: 'Simulated impacts' }) });
+    const svg = s('svg', { viewBox: `0 0 ${W} ${Hh}`, class: 'chart impacts', role: 'img', 'aria-label': L({ fr: 'Impacts simulés', en: 'Simulated impacts' }) });
     const grid = s('g', { class: 'grid' });
     const tick = niceStep(toLen(half));
     for (let u = -Math.floor(toLen(half) / tick) * tick; u <= toLen(half) + 1e-9; u += tick) {
@@ -272,7 +276,7 @@ function impactsFigure(fig) {
   }
 
   fire.addEventListener('click', () => { seed++; begin(); });
-  onResize(chart, paint);
+  onResize(chart, SHOTS_MAX, paint);
   onLang(paint);
   begin();
 }
