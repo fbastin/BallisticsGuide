@@ -122,9 +122,17 @@ const BallisticUtils = (() => {
   // Miller exige une LONGUEUR ; le tireur connaît un POIDS. Pour une balle de
   // forme et de densité moyenne données, m ~ rho * d^2 * L, donc la longueur en
   // calibres l = L/d varie comme m/d^3. Le coefficient ci-dessous a été calibré
-  // le 2026-07-27 sur neuf balles match chemisées dont la longueur est publiée
-  // par le fabricant (Sierra 55/77/155/175, Berger 105/140/180/185/300), du .224
-  // au .338 : écart maximal 6 % sur la longueur.
+  // le 2026-07-27 sur neuf balles match chemisées, du .224 au .338 : écart
+  // maximal 6 % sur la longueur. Les longueurs ne sont pas toutes publiées par le
+  // fabricant, comme on l'avait écrit : Berger publie les siennes (105/140/180/
+  // 185/300), Sierra aucune. Les Sierra concordaient avec la liste de longueurs
+  // de JBM Ballistics, retirée depuis ; la 175 MK est aussi cotée par Litz
+  // (1,240 po, Applied Ballistics, 3e éd., fig. 16.7) et la 77 MK mesurée par
+  // Ultimate Reloader (0,996 po, moyenne de dix balles, mai 2025). Revu le
+  // 2026-12-20 avec les longueurs Berger corrigées : sur les huit balles dont la
+  // longueur est connue ici (la 55 MK ne l'est plus), la moyenne donne 6,91e-4,
+  // à 0,2 % du coefficient, qui reste ; l'écart maximal est toujours celui de la
+  // 77 MK (+6 %).
   //
   // ATTENTION : c'est une constante de FAMILLE, pas une loi. 6 % d'écart sur la
   // longueur valent +20/-16 % sur Sg. Et la relation se dégrade hors du match
