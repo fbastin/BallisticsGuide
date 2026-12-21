@@ -115,7 +115,7 @@ Pluto.run(notebook="src/BallisticsTutorial.jl")
 
 ## ✅ Replaying the Validation Controls
 
-Four independent controls watch this library. None trusts the others — they are
+Five independent controls watch this library. None trusts the others — they are
 built to catch *different* failure modes:
 
 1. **Parity (Julia ↔ JavaScript)** — the two ports are separate hand-written
@@ -146,12 +146,21 @@ built to catch *different* failure modes:
    the field.
 4. **Analytic cases and convergence** — standard atmosphere density, speed of
    sound, barometric pressure, zero-angle search, form factor identities.
+5. **Published derivations (SymPy)** — the other controls compare numbers; an
+   algebra slip in a derivation (a factor 2, a sign, an exponent) moves no number
+   the solver computes. The chains of reasoning the manual and the lessons ask the
+   reader to follow — from the yaw equation to Miller's formula, from spin drift
+   to √S_g, from the error budget to its root sum of squares — are redone in
+   exact arithmetic, each anchored on the published text: a rewritten formula
+   fails the check until the derivation is reread. `--selftest` injects a fault
+   into each derivation (14 in all) and requires every one to be seen.
 
 ### Prerequisites
 
 * **Julia** ≥ 1.6 (no extra packages: the controls only use the standard library)
 * **Node.js** (any recent version)
-* **Python 3** (standard library only)
+* **Python 3** (standard library only), plus **SymPy 1.12** for
+  `scripts/check_derivations.py` (`pip install sympy==1.12`)
 * To *regenerate* the frozen reference (optional, deliberate): `pip install py-ballisticcalc`
 
 ### Running
@@ -179,15 +188,19 @@ julia scripts/check_6dof_validation.jl --selftest   # guard self-check
 # 5. every number quoted by the lessons, against the solver and the manual
 node --test lessons/
 
-# 6. (optional, deliberate) regenerate the frozen references — they are provenance-stamped
+# 6. the derivations of the manual and the lessons, in exact arithmetic (SymPy)
+python3 scripts/check_derivations.py --selftest   # guard self-check
+python3 scripts/check_derivations.py --verbose    # 8 derivations, 33 steps
+
+# 7. (optional, deliberate) regenerate the frozen references — they are provenance-stamped
 #    (source, version, date) and must not be refreshed casually:
 python3 scripts/gen_ballistics_reference.py   # requires py-ballisticcalc
 python3 scripts/gen_manufacturer_tables.py PATH/benchmark.csv   # checks the file's SHA-256
 ```
 
-Checks 1–5 pass on a healthy checkout, and GitHub Actions runs them on
+Checks 1–6 pass on a healthy checkout, and GitHub Actions runs them on
 every push to `main` and every pull request that touches `src/`, `scripts/`,
-`data/`, `lessons/` or the workflow. The `validation_*.jl` scripts at the root print the
+`data/`, `lessons/`, `doc/` or the workflow. The `validation_*.jl` scripts at the root print the
 longer comparisons behind check 4; they explain, they do not gate. If a divergence appears, the rule is:
 **arbitrate against the published tables (McCoy, Litz) or measured data — never
 align one implementation to the other.** The frozen reference is a second opinion,
