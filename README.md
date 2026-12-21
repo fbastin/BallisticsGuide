@@ -115,7 +115,7 @@ Pluto.run(notebook="src/BallisticsTutorial.jl")
 
 ## ✅ Replaying the Validation Controls
 
-Three independent controls watch this library. None trusts the others — they are
+Four independent controls watch this library. None trusts the others — they are
 built to catch *different* failure modes:
 
 1. **Parity (Julia ↔ JavaScript)** — the two ports are separate hand-written
@@ -131,7 +131,20 @@ built to catch *different* failure modes:
    produced by the independent library `py-ballisticcalc` (3-DOF point-mass,
    RK4 engine): 15 cases, 174 points. A frozen file, not a live call — a
    reference hosted elsewhere is a revocable loan, not a fixture.
-3. **Analytic cases and convergence** — standard atmosphere density, speed of
+3. **Published manufacturer tables (JavaScript ↔ Hornady and Federal)** — the
+   two previous controls compare calculations on inputs we chose. This one
+   replays 519 trajectory tables that Hornady and Federal publish for 251
+   factory loads, with *their* inputs: zero range, sight height, stated
+   atmosphere, the drag model of the printed BC. It sees what a solver-to-solver
+   comparison cannot: a convention held wrongly. Tolerances: 0.1 mil of drop
+   (or 1 % of the drop) and of wind drift per point, 3 % of remaining velocity;
+   on average, a velocity bias within ±0.2 % beyond 300 yd, which a BC off by 1 %
+   breaks. Eight tables that contradict their own page (a sign error, or a table
+   computed with another BC than the one printed, shown by both its drop and its
+   velocity) are listed, with the reason, in a closed list. These tables are
+   computed by their makers: they validate code and conventions, not accuracy in
+   the field.
+4. **Analytic cases and convergence** — standard atmosphere density, speed of
    sound, barometric pressure, zero-angle search, form factor identities.
 
 ### Prerequisites
@@ -154,23 +167,28 @@ python3 scripts/check_js_parity.py            # add --selftest to verify the gua
 python3 scripts/check_ballistics_reference.py --selftest   # guard self-check
 python3 scripts/check_ballistics_reference.py              # 15 cases, 174 points
 
-# 3. the 6-DOF against McCoy's published cases (9.1, 9.2) and §10.11's linear theory,
+# 3. our JavaScript solver vs 519 tables published by Hornady and Federal
+python3 scripts/check_manufacturer_tables.py --selftest    # guard self-check
+python3 scripts/check_manufacturer_tables.py               # 519 tables, 251 loads
+
+# 4. the 6-DOF against McCoy's published cases (9.1, 9.2) and §10.11's linear theory,
 #    with written tolerances; exits 1 on any departure (about ten seconds)
 julia scripts/check_6dof_validation.jl --verbose
 julia scripts/check_6dof_validation.jl --selftest   # guard self-check
 
-# 4. every number quoted by the lessons, against the solver and the manual
+# 5. every number quoted by the lessons, against the solver and the manual
 node --test lessons/
 
-# 5. (optional, deliberate) regenerate the frozen reference — it is provenance-stamped
-#    (library version, engine, date) and must not be refreshed casually:
+# 6. (optional, deliberate) regenerate the frozen references — they are provenance-stamped
+#    (source, version, date) and must not be refreshed casually:
 python3 scripts/gen_ballistics_reference.py   # requires py-ballisticcalc
+python3 scripts/gen_manufacturer_tables.py PATH/benchmark.csv   # checks the file's SHA-256
 ```
 
-Checks 1–4 pass on a healthy checkout, and GitHub Actions runs them on
+Checks 1–5 pass on a healthy checkout, and GitHub Actions runs them on
 every push to `main` and every pull request that touches `src/`, `scripts/`,
 `data/`, `lessons/` or the workflow. The `validation_*.jl` scripts at the root print the
-longer comparisons behind check 3; they explain, they do not gate. If a divergence appears, the rule is:
+longer comparisons behind check 4; they explain, they do not gate. If a divergence appears, the rule is:
 **arbitrate against the published tables (McCoy, Litz) or measured data — never
 align one implementation to the other.** The frozen reference is a second opinion,
 not an oracle; two implementations can share the same error (ours did, for months).
@@ -182,6 +200,14 @@ The theoretical foundations, including all derivations for the 3-DOF and 6-DOF m
 ## ⚖️ License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+One data file is not covered by it: `data/ballistics/manufacturer_tables.json` is
+derived from the *Ballistic Calculator Accuracy Benchmark* v0.1.0
+(<https://ballisticcalculator.com/benchmark>), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); only its published
+reference values and the inputs of each table are kept. The reference values are
+published by Hornady Manufacturing and Federal Ammunition and cited table by table;
+brand names belong to their owners.
 
 ---
 *Created by Fabian Bastin (2026)*

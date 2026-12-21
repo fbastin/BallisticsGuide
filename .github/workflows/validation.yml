@@ -51,6 +51,12 @@ jobs:
       - name: Référence tierce gelée (15 cas, 174 points)
         run: python3 scripts/check_ballistics_reference.py
 
+      - name: Autotest tables des fabricants — le garde doit mordre
+        run: python3 scripts/check_manufacturer_tables.py --selftest
+
+      - name: Tables publiées par Hornady et Federal (519 tables, 251 cartouches)
+        run: python3 scripts/check_manufacturer_tables.py
+
       - name: Cas publiés du 6-DOF (McCoy 9.1, 9.2, théorie linéaire du §10.11)
         run: julia --startup-file=no scripts/check_6dof_validation.jl --verbose
 
