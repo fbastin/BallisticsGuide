@@ -151,7 +151,7 @@ with Reloading Guide and Julia Implementations}\\[2cm]
 {\large\itshape Merging Core Theory, Advanced Effects, and Practical Shooting Tools\\
 Drag Models (G1--G8), Coriolis \& E\"otv\"os Effects, Spin Drift,\\
 Aerodynamic Jump, Wind Deflection, and Handloading Data}\\[1.5cm]
-{\large Version 3.23 --- \today}
+{\large Version 3.24 --- \today}
 \end{titlepage}
 
 \begin{abstract}
@@ -204,6 +204,8 @@ Version 3.21 (2026-12-20) separates the two Lapua 155\,gr bullets of Table~\ref{
 Version 3.22 (2026-12-20) corrects the source that version 3.20 gave for the lengths of the two Hornady ELD-M. It cited a dataset published in December 2026 as a copy of JBM's bullet length list, said to have been withdrawn; only the list's former address answers 404, and the list itself is still hosted by JBM, frozen. The citation now points to the list. The lengths do not change.
 
 Version 3.23 (2026-12-21) cites four sources that the manual used, or its library implemented, without a bibliography entry: McCoy's spark-range reports BRL-MR-3476 \citep{mccoy1985nato556} and BRL-MR-3733 \citep{mccoy1988match}, which give the measured aerodynamic sets and the physical characteristics of Section~\ref{sec:measured_sets} and the wind-jump constant, and the two parts of Courtney and Miller's stability formula for plastic-tipped bullets \citep{courtney2012tipped1,courtney2012tipped2}, which the JavaScript library applies and which the text beside Eq.~\eqref{eq:miller_sg} now describes. Nothing computed changes.
+
+Version 3.24 (2026-12-21) corrects the two Lapua 155\,gr rows of Table~\ref{tab:transonic_ranges}, which version 3.21 had filled from two sources. Lapua's Doppler-radar drag file for the Scenar-L (GB552), dated September 2013, is a copy of the one for the Scenar (GB491), dated December 2008: same curve, same 32.7\,mm length \citep{lapua_qtu_drag}; the Scenar-L files of the 69 and 77\,gr .224 and of the 105\,gr 6\,mm likewise copy their Scenar's. Lapua's 0.230 for the Scenar-L is therefore not a measurement of that bullet, and Lapua's 0.231 for the Scenar, whose origin version 3.21 called unstated, comes from radar: the curve gives a G7 of 0.230 to 0.233 between Mach 2.4 and 1.6. The rule of Table~\ref{tab:bullet_data} now asks for a radar measurement of the bullet itself. The Scenar takes Lapua's 0.231 (it carried Litz's 0.236) and enters the transonic zone at $\approx$790\,m and becomes subsonic at $\approx$940\,m, instead of $\approx$810 and $\approx$970; the Scenar-L takes Litz's 0.221, the only measurement of it, instead of 0.230, and does so at $\approx$760 and $\approx$900\,m, instead of $\approx$790 and $\approx$940. The gap of 20 and 30\,m that version 3.21 reported between the two bullets rested on a value that measures the Scenar, not the Scenar-L. Each row now takes a measurement of its own bullet, by two different methods, and the table shows 30 and 40\,m; Litz, the only source to have measured both, puts the Scenar-L's G7 6.6\,\% below the Scenar's (0.221 against 0.236).
 \end{abstract}
 
 \pagenumbering{roman}
@@ -2575,7 +2577,7 @@ The derivative is taken at a fixed launch angle; Step~6 of the worked example ab
 
 \begin{table}[H]
 \centering
-\caption{Ballistic coefficients of popular competition bullets as their makers publish them: Berger's reference charts \citep{berger_charts}, Hornady's table at Mach 2.25 \citep{hornady_bc} and, for the G1 of the 175 MatchKing, Sierra's catalog \citep{sierra2025catalog}. A maker's G7 is kept when the maker states that it comes from Doppler radar, the measurement Litz himself takes as the reference \citep[pp.~36--37]{litz2015applied}; otherwise it is kept unless it departs from an independent measurement by more than that measurement's precision, about 1\,\%: Sierra's product page gives the 175 MatchKing a G7 of 0.250 \citep{sierra_product_pages}, 2.9\,\% above Litz's measurement, which the table keeps \citep[p.~404]{litz2015applied}. Berger's 0.421 for the 300\,gr Hybrid is within 1\,\% of Litz's 0.417 and stays}
+\caption{Ballistic coefficients of popular competition bullets as their makers publish them: Berger's reference charts \citep{berger_charts}, Hornady's table at Mach 2.25 \citep{hornady_bc} and, for the G1 of the 175 MatchKing, Sierra's catalog \citep{sierra2025catalog}. A maker's G7 is kept when it comes from a Doppler-radar measurement of that very bullet, the measurement Litz himself takes as the reference \citep[pp.~36--37]{litz2015applied}; otherwise it is kept unless it departs from an independent measurement by more than that measurement's precision, about 1\,\%: Sierra's product page gives the 175 MatchKing a G7 of 0.250 \citep{sierra_product_pages}, 2.9\,\% above Litz's measurement, which the table keeps \citep[p.~404]{litz2015applied}. Berger's 0.421 for the 300\,gr Hybrid is within 1\,\% of Litz's 0.417 and stays}
 \label{tab:bullet_data}
 \small
 \begin{tabular}{@{}lcccccc@{}}
@@ -2637,7 +2639,7 @@ As a bullet decelerates through the transonic zone ($0.9 \lesssim \Mach \lesssim
 
 \begin{table}[H]
 \centering
-\caption{Transonic transition ranges for common competition cartridges at sea-level standard conditions, \emph{computed with the solver of Chapter~\ref{ch:solver}} rather than quoted. The transonic zone is taken as $0.9 \lesssim \Mach \lesssim 1.2$, as in Chapter~\ref{ch:exterior} (\SIrange{306}{408}{\meter\per\second} at \SI{15}{\celsius}): the bullet enters it at Mach 1.2 and becomes subsonic at Mach 1.0. Ballistic coefficients from Table~\ref{tab:bullet_data} where listed; the 77 SMK's and the Lapua 155 Scenar's are Litz's measurements \citep[pp.~372, 400]{litz2015applied}, the Scenar-L's is Lapua's, from Doppler radar \citep{lapua_gb552}.}
+\caption{Transonic transition ranges for common competition cartridges at sea-level standard conditions, \emph{computed with the solver of Chapter~\ref{ch:solver}} rather than quoted. The transonic zone is taken as $0.9 \lesssim \Mach \lesssim 1.2$, as in Chapter~\ref{ch:exterior} (\SIrange{306}{408}{\meter\per\second} at \SI{15}{\celsius}): the bullet enters it at Mach 1.2 and becomes subsonic at Mach 1.0. Ballistic coefficients from Table~\ref{tab:bullet_data} where listed; the 77 SMK's and the Lapua 155 Scenar-L's are Litz's measurements \citep[pp.~372, 400]{litz2015applied}, the Lapua 155 Scenar's is Lapua's, from its Doppler-radar drag curve for that bullet \citep{lapua_qtu_drag}.}
 \label{tab:transonic_ranges}
 \small
 \begin{tabular}{@{}llcccc@{}}
@@ -2646,8 +2648,8 @@ As a bullet decelerates through the transonic zone ($0.9 \lesssim \Mach \lesssim
  & & & & \textbf{($\Mach = 1.2$)} & \textbf{($\Mach = 1.0$)} \\
 \midrule
 .223 Rem        & 77 SMK            & 0.193 & 838 & $\approx$630  & $\approx$760 \\
-.308 Win        & 155 Lapua Scenar  & 0.236 & 860 & $\approx$810  & $\approx$970 \\
-.308 Win        & 155 Lapua Scenar-L & 0.230 & 860 & $\approx$790  & $\approx$940 \\
+.308 Win        & 155 Lapua Scenar  & 0.231 & 860 & $\approx$790  & $\approx$940 \\
+.308 Win        & 155 Lapua Scenar-L & 0.221 & 860 & $\approx$760  & $\approx$900 \\
 .308 Win        & 175 SMK           & 0.243 & 775 & $\approx$700  & $\approx$860 \\
 6.5 Creedmoor   & 140 Berger Hybrid & 0.311 & 823 & $\approx$990  & $\approx$1200 \\
 .300 Win Mag    & 185 Berger Jugg   & 0.283 & 943 & $\approx$1110 & $\approx$1300 \\
